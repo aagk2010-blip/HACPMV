@@ -1821,6 +1821,7 @@ html:not([data-theme="dark"]) #view-home #home-hr-section div[style*="font-size:
     <div id="hr-type-chips" style="display:flex;gap:6px;margin-bottom:10px"></div>
 
     <div id="emp-panel-employees">
+      <div id="hr-sync-bar" style="display:none;margin-bottom:8px"><button onclick="openHrSyncModal()" style="width:100%;border:none;background:#eef2ff;color:#3730a3;border-radius:12px;padding:9px 12px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer">🔄 مزامنة بيانات الورشة من موظفي الموقع</button></div>
       <div class="search-box"><span>🔍</span><input type="text" id="search-employee" placeholder="Search by employee name... / بحث باسم الموظف..." oninput="debouncedRefresh()"></div>
       <div style="display:flex;gap:8px;margin-bottom:10px">
         <select id="employee-project-filter" onchange="debouncedRefresh()" style="flex:1;border:none;outline:none;font-family:inherit;background:white;border-radius:30px;padding:10px 16px;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,0.05);cursor:pointer">
@@ -3880,7 +3881,7 @@ function openAddUserModal() {
 function openEditUserModal(idx) {
     var isNew = idx === null;
     var user = isNew ? { id: 'u_' + Date.now(), username: '', password: '', name: '', role: 'custom', active: true,
-        sections: { home:'view', equipment:'view', fuel:'view', maintenance:'view', inventory:'view', rental:'view', map:'none', drivers:'view', employees:'view', equipmentChecks:'add', sites:'none', analytics:'none', reports:'view' }, sites: [] } : APP_USERS[idx];
+        sections: { home:'view', equipment:'view', fuel:'view', maintenance:'view', inventory:'view', rental:'view', map:'none', drivers:'view', employees:'view', hrWorkshop:'view', hrSite:'none', hrContractor:'view', equipmentChecks:'add', sites:'none', analytics:'none', reports:'view' }, sites: [] } : APP_USERS[idx];
 
     var old = document.getElementById('user-edit-modal');
     if (old) old.remove();
@@ -3912,10 +3913,10 @@ function openEditUserModal(idx) {
         '<div id="uem-permissions-section" style="border-top:1px solid #f1f5f9;padding-top:10px">' +
         '<div style="font-size:12px;font-weight:700;color:#374151;margin-bottom:8px">\u{1F511} \u0635\u0644\u0627\u062D\u064A\u0627\u062A \u0627\u0644\u0623\u0642\u0633\u0627\u0645</div>' +
         (function() {
-            var SECS = [['home','\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629'],['equipment','\u0627\u0644\u0645\u0639\u062f\u0627\u062a'],['fuel','\u0627\u0644\u0648\u0642\u0648\u062f'],['maintenance','\u0627\u0644\u0635\u064a\u0627\u0646\u0629'],['inventory','\u0627\u0644\u0645\u062e\u0632\u0646'],['rental','\u0627\u0644\u0625\u064a\u062c\u0627\u0631'],['accounts','الحسابات'],['map','\u062e\u0631\u064a\u0637\u0629 \u0627\u0644\u0645\u0639\u062f\u0627\u062a'],['drivers','الموارد البشرية — السائقين'],['employees','الموارد البشرية — الموظفين'],['equipmentChecks','\u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0644\u0645\u0639\u062f\u0627\u062a \u0627\u0644\u0633\u0631\u064a\u0639\u0629'],['sites','\u0627\u0644\u0645\u0648\u0627\u0642\u0639'],['analytics','\u0627\u0644\u062a\u062d\u0644\u064a\u0644\u0627\u062a'],['reports','\u0627\u0644\u062a\u0642\u0627\u0631\u064a\u0631']];
+            var SECS = [['home','\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629'],['equipment','\u0627\u0644\u0645\u0639\u062f\u0627\u062a'],['fuel','\u0627\u0644\u0648\u0642\u0648\u062f'],['maintenance','\u0627\u0644\u0635\u064a\u0627\u0646\u0629'],['inventory','\u0627\u0644\u0645\u062e\u0632\u0646'],['rental','\u0627\u0644\u0625\u064a\u062c\u0627\u0631'],['accounts','الحسابات'],['map','\u062e\u0631\u064a\u0637\u0629 \u0627\u0644\u0645\u0639\u062f\u0627\u062a'],['drivers','الموارد البشرية — السائقين'],['employees','الموارد البشرية — الموظفين'],['hrWorkshop','↳ موظفو الورشة'],['hrSite','↳ موظفو الموقع'],['hrContractor','↳ موظفو المقاول'],['equipmentChecks','\u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0644\u0645\u0639\u062f\u0627\u062a \u0627\u0644\u0633\u0631\u064a\u0639\u0629'],['sites','\u0627\u0644\u0645\u0648\u0627\u0642\u0639'],['analytics','\u0627\u0644\u062a\u062d\u0644\u064a\u0644\u0627\u062a'],['reports','\u0627\u0644\u062a\u0642\u0627\u0631\u064a\u0631']];
             return SECS.map(function(s) {
                 var key = s[0], label = s[1];
-                var cur = (user.sections || {})[key] || 'none';
+                var cur = hrSecLevelOf(user, key);
                 return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f8fafc">' +
                     '<span style="font-size:12px;font-weight:600;color:#374151">' + label + '</span>' +
                     '<select id="uem-sec-' + key + '" style="padding:4px 8px;border:1px solid #e2e8f0;border-radius:8px;font-family:inherit;font-size:12px">' +
@@ -3971,7 +3972,7 @@ function openEditUserModal(idx) {
     }
 
     // ==== تبديل نوع الحساب: مدير / مستخدم عادي / مشاهدة فقط ====
-    var SECS_ALL = ['home','equipment','fuel','maintenance','inventory','rental','accounts','map','drivers','employees','equipmentChecks','sites','analytics','reports'];
+    var SECS_ALL = ['home','equipment','fuel','maintenance','inventory','rental','accounts','map','drivers','employees','hrWorkshop','hrSite','hrContractor','equipmentChecks','sites','analytics','reports'];
     var roleAdminBtn = document.getElementById('uem-role-admin');
     var roleUserBtn = document.getElementById('uem-role-user');
     var roleViewerBtn = document.getElementById('uem-role-viewer');
@@ -4090,7 +4091,7 @@ function openEditUserModal(idx) {
         });
         if (dup) { showToast('\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0645\u0648\u062C\u0648\u062F \u0645\u0633\u0628\u0642\u0627\u064B', true); return; }
 
-        var SECS = ['home','equipment','fuel','maintenance','inventory','rental','accounts','drivers','employees','equipmentChecks','sites','analytics','reports'];
+        var SECS = ['home','equipment','fuel','maintenance','inventory','rental','accounts','drivers','employees','hrWorkshop','hrSite','hrContractor','equipmentChecks','sites','analytics','reports'];
         var sections = {};
         if (selectedRole === 'admin') {
             SECS.forEach(function(k) { sections[k] = 'full'; });
@@ -4922,6 +4923,22 @@ function canView(section)   { var p=sectionPerm(section); return p==='view'||p==
 function canAdd(section)    { var p=sectionPerm(section); return p==='add'||p==='edit'||p==='full'; }
 function canEdit(section)   { var p=sectionPerm(section); return p==='edit'||p==='full'; }
 function canFull(section)   { return sectionPerm(section)==='full'; }
+// صلاحيات أقسام الموارد البشرية الثلاثة: hrWorkshop (موظفو الورشة) / hrSite (موظفو الموقع) / hrContractor (موظفو المقاول)
+var HR_SECTION_KEYS = ['hrWorkshop', 'hrSite', 'hrContractor'];
+function hrSecLevelOf(user, k) {
+    if (!user) return 'none';
+    if (HR_SECTION_KEYS.indexOf(k) < 0) return (user.sections || {})[k] || 'none';
+    if (user.role === 'admin' || (user.permissions && user.permissions.indexOf && user.permissions.indexOf('all') >= 0)) return 'full';
+    var s = user.sections || {};
+    if (s[k] != null) return s[k];
+    // مستخدمين اتحفظوا قبل الصلاحيات الجديدة: الورشة = صلاحية الموظفين، المقاول = الأعلى بين السائقين والإيجار، الموقع = مخفي لحد ما المدير يديه صلاحية
+    var rank = { none: 0, view: 1, add: 2, edit: 3, full: 4 };
+    if (k === 'hrWorkshop') return s.employees || 'none';
+    if (k === 'hrContractor') return (rank[s.drivers || 'none'] >= rank[s.rental || 'none']) ? (s.drivers || 'none') : (s.rental || 'none');
+    return 'none';
+}
+function hrCanView(k) { var p = hrSecLevelOf(currentUser, k); return p === 'view' || p === 'add' || p === 'edit' || p === 'full'; }
+function hrCanEdit(k) { var p = hrSecLevelOf(currentUser, k); return p === 'edit' || p === 'full'; }
 
 // هل المستخدم الحالي في وضع "مشاهدة فقط" بشكل عام (سواء كان دوره "زائر"،
 // أو مستخدم مخصّص كل أقسامه إما "عرض" أو بدون صلاحية إطلاقًا)؟
@@ -4930,7 +4947,7 @@ function isViewOnlyUser() {
     if (!currentUser) return false;
     if (currentUser.role === 'admin') return false;
     if (currentUser.role === 'viewer') return true;
-    var secs = ['home','equipment','fuel','maintenance','inventory','rental','map','drivers','employees','equipmentChecks','sites','analytics','reports'];
+    var secs = ['home','equipment','fuel','maintenance','inventory','rental','map','drivers','employees','hrWorkshop','hrSite','hrContractor','equipmentChecks','sites','analytics','reports'];
     var sections = currentUser.sections || {};
     return secs.every(function(k) {
         var v = sections[k] || 'none';
@@ -11359,7 +11376,7 @@ function empHrPanelsRender() {
         var box = document.getElementById('emp-sal-list');
         if (box) box.addEventListener('focusout', function() { if (empSalPendingRender) setTimeout(function() { empSalPendingRender = false; empSalRender(); }, 120); });
     }
-    try { hrChromeRender(); if (employeesActiveSubTab === 'contractor') hrContractorRender(); if (employeesActiveSubTab === 'site') siteRender(); } catch (e) {}
+    try { hrApplyAccess(); hrChromeRender(); if (employeesActiveSubTab === 'contractor') hrContractorRender(); if (employeesActiveSubTab === 'site') siteRender(); } catch (e) {}
     if (employeesActiveSubTab === 'employees') { try { empAlertsRender(); if (Date.now() - EMP_ALERT_TS > 300000) { EMP_ALERT_TS = Date.now(); empAlertsLoadAbsent(); } } catch (e) {} }
     if (employeesActiveSubTab === 'attendance') empAttRender();
     else if (employeesActiveSubTab === 'salaries') empSalRender();
@@ -22993,8 +23010,7 @@ function hrContractorRender() {
 function switchEmployeesSubTab(tab) {
     var canAdmin = hasPermission('all') || canEdit('employees');
     if (tab === 'drivers' && !hasPermission('all') && !canView('drivers')) { showToast('غير مصرح بعرض السائقين', true); return; }
-    if (tab === 'site' && !hasPermission('all') && !canView('employees')) { showToast('غير مصرح بعرض موظفي الموقع', true); return; }
-    if (tab === 'contractor' && !hasPermission('all') && !canView('drivers') && !canView('rental')) { showToast('غير مصرح بعرض موظفي المقاول', true); return; }
+    if (!hrCanView(HR_TABS_SEC[tab] || 'hrWorkshop')) { var altTab = hrFirstAllowedTab(); if (altTab && altTab !== tab) { switchEmployeesSubTab(altTab); } else showToast('غير مصرح بعرض هذا القسم', true); return; }
     if ((tab === 'employees' || tab === 'attendance' || tab === 'salaries') && !hasPermission('all') && !canView('employees')) { showToast('غير مصرح بعرض الموظفين', true); return; }
     if (tab === 'salaries' && !canAdmin) { showToast('غير مصرح بعرض الرواتب', true); return; }
     employeesActiveSubTab = tab;
@@ -25945,7 +25961,7 @@ function hrSplitEmployees(arr) {
     employeesData = arr.filter(function(e) { return e.employeeScope !== 'site'; });
     siteEmployeesData = arr.filter(function(e) { return e.employeeScope === 'site'; });
 }
-function siteCanEdit() { return hasPermission('all') || canEdit('employees'); }
+function siteCanEdit() { return hrCanEdit('hrSite'); }
 function siteMonthKeys() { var m = {}; (siteEmployeesData || []).forEach(function(e) { Object.keys(e.sitePeriods || {}).forEach(function(k) { m[k] = (m[k] || 0) + 1; }); }); return m; }
 function siteLatestMonth() { var ks = Object.keys(siteMonthKeys()).sort(); return ks[ks.length - 1] || ''; }
 function siteMonth() {
@@ -26312,6 +26328,96 @@ async function siteExportWages() {
         document.body.appendChild(a); a.click(); setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
         showToast('📤 اتصدّر ملف الأجور (' + rows.length + ' موظف)');
     } catch (e) { showToast('❌ تعذّر إنشاء الملف: ' + (e.message || e), true); }
+}
+
+// ===== أقسام الموارد البشرية الثلاثة: صلاحيات + مزامنة بيانات الورشة من الموقع =====
+var HR_TABS_SEC = { employees: 'hrWorkshop', attendance: 'hrWorkshop', salaries: 'hrWorkshop', drivers: 'hrWorkshop', site: 'hrSite', contractor: 'hrContractor' };
+function hrFirstAllowedTab() {
+    if (hrCanView('hrWorkshop')) return 'employees';
+    if (hrCanView('hrSite')) return 'site';
+    if (hrCanView('hrContractor')) return 'contractor';
+    return '';
+}
+// المستخدم يشوف بس الأقسام اللي اتحددتله؛ لو قسم واحد بس بنخبّي شريط التبديل
+function hrApplyAccess() {
+    var allowed = { company: hrCanView('hrWorkshop'), site: hrCanView('hrSite'), contractor: hrCanView('hrContractor') }, n = 0;
+    document.querySelectorAll('.hr-sec-btn').forEach(function(b) { var ok = !!allowed[b.dataset.sec]; b.style.display = ok ? '' : 'none'; if (ok) n++; });
+    var bar = document.getElementById('hr-sections'); if (bar) bar.style.display = n > 1 ? 'flex' : 'none';
+    var cur = HR_TABS_SEC[employeesActiveSubTab] || 'hrWorkshop';
+    if (!hrCanView(cur)) { var alt = hrFirstAllowedTab(); if (alt) switchEmployeesSubTab(alt); }
+    var sb = document.getElementById('hr-sync-bar'); if (sb) sb.style.display = (hrCanView('hrSite') && (hasPermission('all') || canEdit('employees'))) ? 'block' : 'none';
+}
+// مزامنة بيانات موظفي الورشة المحفوظين من موظفي الموقع (نفس الشخص = نفس البيانات): الاسم، الكود، المسمى، واليومية للشهر
+var HR_SYNC = null;
+function hrSyncMatch(w, key) {
+    var rows = (siteEmployeesData || []).filter(function(e) { return e.sitePeriods && e.sitePeriods[key]; }).map(function(e) { return siteRow(e, key); });
+    var code = String(w.jobCode || '').trim();
+    return (code && rows.find(function(r) { return String(r.code).trim() === code || String(r.jobCode).trim() === code; })) || rows.find(function(r) { return attImpNorm(r.name) === attImpNorm(w.name); }) || null;
+}
+function hrSyncPlan() {
+    var key = HR_SYNC.key, F = HR_SYNC.fields, out = { rows: [], same: 0, none: 0 };
+    (employeesData || []).forEach(function(w) {
+        var s = hrSyncMatch(w, key);
+        if (!s) { out.none++; return; }
+        var d = [], per = (empAllPeriods(w)[key] || {});
+        if (F.name && s.name && String(s.name).trim() !== String(w.name || '').trim()) d.push({ f: 'name', lbl: 'الاسم', from: w.name || '—', to: String(s.name).trim() });
+        if (F.code && s.code && String(s.code).trim() !== String(w.jobCode || '').trim()) d.push({ f: 'jobCode', lbl: 'الكود', from: w.jobCode || '—', to: String(s.code).trim() });
+        if (F.title && s.profession && String(s.profession).trim() !== String(w.title || '').trim()) d.push({ f: 'title', lbl: 'المسمى', from: w.title || '—', to: String(s.profession).trim() });
+        var sw = parseFloat(s.p.wage) || 0;
+        if (F.wage && sw > 0 && sw !== (parseFloat(per.dailyWage) || 0) && !per.locked) d.push({ f: 'wage', lbl: 'اليومية', from: per.dailyWage || '—', to: sw });
+        if (d.length) out.rows.push({ w: w, s: s, d: d }); else out.same++;
+    });
+    return out;
+}
+function openHrSyncModal() {
+    if (!(hasPermission('all') || canEdit('employees')) || !hrCanView('hrSite')) { showToast('⛔ غير مصرح', true); return; }
+    var months = Object.keys(siteMonthKeys()).sort().reverse();
+    if (!months.length) { showToast('مفيش بيانات موظفي موقع للمزامنة منها — استورد شهر الأول', true); return; }
+    HR_SYNC = { key: months[0], fields: { name: true, code: true, title: true, wage: true }, off: {} };
+    var old = document.getElementById('hrsync-modal'); if (old) old.remove();
+    var ov = document.createElement('div'); ov.id = 'hrsync-modal';
+    ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:12px';
+    ov.innerHTML = '<div style="background:#fff;border-radius:16px;padding:16px;width:100%;max-width:540px;direction:rtl;font-family:inherit;max-height:94vh;overflow:auto">' +
+        '<div style="font-size:16px;font-weight:800;color:#0d1b2a;margin-bottom:4px">🔄 مزامنة بيانات الورشة من موظفي الموقع</div>' +
+        '<div style="font-size:11.5px;color:#64748b;line-height:1.7;margin-bottom:10px">بيطابق موظفي الورشة بموظفي الموقع (بالكود ثم بالاسم) وبيحدّث بيانات الورشة لتبقى نفس بيانات الموقع. اختار الشهر والبيانات اللي عايز تتزامن، وشيل علامة ✓ من أي موظف مش عايز تغيّره.</div>' +
+        '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span style="font-size:12.5px;font-weight:700">شهر الموقع:</span><select id="hrsync-month" onchange="HR_SYNC.key=this.value;HR_SYNC.off={};hrSyncRender()" style="flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:8px;font-family:inherit;font-size:13px">' + months.map(function(m) { return '<option>' + m + '</option>'; }).join('') + '</select></div>' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:12.5px">' + [['name', 'الاسم'], ['code', 'الكود'], ['title', 'المسمى الوظيفي'], ['wage', 'اليومية للشهر']].map(function(x) {
+            return '<label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" checked onchange="HR_SYNC.fields.' + x[0] + '=this.checked;hrSyncRender()"> ' + x[1] + '</label>'; }).join('') + '</div>' +
+        '<div id="hrsync-body"></div>' +
+        '<div style="display:flex;gap:8px;margin-top:12px"><button id="hrsync-go" onclick="hrSyncApply()" style="flex:2;padding:12px;background:#059669;color:#fff;border:none;border-radius:12px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer">✅ تحديث</button>' +
+        '<button onclick="document.getElementById(\'hrsync-modal\').remove()" style="flex:1;padding:12px;background:#f1f5f9;color:#475569;border:none;border-radius:12px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer">إغلاق</button></div></div>';
+    document.body.appendChild(ov);
+    hrSyncRender();
+}
+function hrSyncRender() {
+    var body = document.getElementById('hrsync-body'); if (!body || !HR_SYNC) return;
+    var plan = hrSyncPlan(), n = plan.rows.filter(function(r) { return !HR_SYNC.off[r.w.id]; }).length;
+    var chip = function(v, l, c) { return '<div style="flex:1;background:' + c + ';color:#fff;border-radius:11px;padding:7px 4px;text-align:center"><div style="font-size:17px;font-weight:800">' + v + '</div><div style="font-size:10px;opacity:.92">' + l + '</div></div>'; };
+    body.innerHTML = '<div style="display:flex;gap:6px;margin-bottom:8px">' + chip(plan.rows.length, 'هتتحدّث', '#0284c7') + chip(plan.same, 'متطابقين', '#059669') + chip(plan.none, 'مش موجودين في الموقع', '#64748b') + '</div>' +
+        (plan.rows.length ? '<div style="max-height:300px;overflow:auto;border:1px solid #e2e8f0;border-radius:10px">' + plan.rows.map(function(r) {
+            return '<label style="display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-bottom:1px solid #f1f5f9;cursor:pointer"><input type="checkbox" ' + (HR_SYNC.off[r.w.id] ? '' : 'checked') + ' onchange="HR_SYNC.off[\'' + r.w.id + '\']=!this.checked;hrSyncRender()" style="margin-top:3px">' +
+                '<div style="flex:1"><div style="font-weight:800;font-size:12.5px">' + escapeHtml(r.w.name || '') + '</div>' +
+                r.d.map(function(x) { return '<div style="font-size:11.5px;color:#475569">' + x.lbl + ': <span style="color:#b91c1c">' + escapeHtml(String(x.from)) + '</span> ← <b style="color:#047857">' + escapeHtml(String(x.to)) + '</b></div>'; }).join('') + '</div></label>'; }).join('') + '</div>'
+            : '<div style="text-align:center;color:#94a3b8;padding:18px;font-size:13px">بيانات الورشة متطابقة مع الموقع ✅</div>');
+    var go = document.getElementById('hrsync-go'); go.disabled = !n; go.style.opacity = n ? '1' : '.5'; go.textContent = '✅ تحديث ' + n + ' موظف ورشة';
+}
+function hrSyncApply() {
+    if (!HR_SYNC || !(hasPermission('all') || canEdit('employees'))) return;
+    var plan = hrSyncPlan(), key = HR_SYNC.key, n = 0;
+    plan.rows.forEach(function(r) {
+        if (HR_SYNC.off[r.w.id]) return;
+        var upd = { id: r.w.id }, wage = null;
+        r.d.forEach(function(x) { if (x.f === 'wage') wage = x.to; else upd[x.f] = x.to; });
+        if (Object.keys(upd).length > 1) { upd.updatedAt = new Date().toISOString(); saveToFirebase('employees', upd); Object.assign(r.w, upd); }
+        if (wage != null) {
+            var rec = Object.assign(empSalNewRec(r.w, key), empAllPeriods(r.w)[key] || {});
+            rec.dailyWage = wage; empSalSave(r.w, key, rec, 'مزامنة من موظفي الموقع');
+        }
+        n++;
+    });
+    showToast('✅ اتحدّثت بيانات ' + n + ' موظف ورشة من الموقع');
+    var m = document.getElementById('hrsync-modal'); if (m) m.remove();
+    try { debouncedRefresh(); } catch (e) {}
 }
 
 function openIssueVoucherImportModal() {
