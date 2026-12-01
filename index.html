@@ -1987,6 +1987,7 @@ html:not([data-theme="dark"]) #view-home #home-hr-section div[style*="font-size:
   <button id="add-inventory-btn" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">📦</span>إضافة صنف</button>
   <button id="export-inventory-excel-btn" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">📊</span>تصدير Excel</button>
   <button id="order-report-btn" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">📋</span>طلبية نواقص</button>
+  <button onclick="pmOpenGroupsPage()" class="home-quick-btn" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)"><span class="qi">🧩</span>مجموعات الفلاتر</button>
   <button id="fix-filter-category-btn" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)" onclick="fixMiscategorizedFilters()"><span class="qi">🔍</span>تصحيح الفلاتر</button>
   <button id="delete-all-inventory-btn" class="home-quick-btn" style="background:linear-gradient(135deg,#dc2626,#b91c1c)"><span class="qi">🗑️</span>حذف الكل</button>
 </div>
@@ -2225,6 +2226,15 @@ html:not([data-theme="dark"]) #view-home #home-hr-section div[style*="font-size:
           <div style="font-size:11.5px; color:var(--gray); line-height:1.5">تحديث بيانات الشهر بالكامل من كشف الحضور (1/0) أو ملف الأجور: كل شهر مستقل بموظفيه، والبيانات القديمة للشهر نفسه بتتبدّل</div>
         </div>
         <button onclick="openAttendanceDaysImportModal()" style="padding:9px 16px; border:none; border-radius:10px; background:linear-gradient(135deg,#0284c7,#075985); color:white; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; flex-shrink:0; white-space:nowrap">📂 اختيار الملف</button>
+      </div>
+
+      <div style="background:white; border-radius:16px; padding:16px; margin-bottom:12px; display:flex; align-items:center; gap:14px; box-shadow:0 1px 3px rgba(0,0,0,.06); border:1px solid #ede9fe">
+        <div style="width:48px; height:48px; border-radius:12px; background:linear-gradient(135deg,#7c3aed,#5b21b6); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0">🧩</div>
+        <div style="flex:1; min-width:0">
+          <div style="font-weight:800; font-size:14px; color:#0d1b2a; margin-bottom:2px">ملف PM — فلاتر الصيانة</div>
+          <div style="font-size:11.5px; color:var(--gray); line-height:1.5">رفع ملف PM المحدّث لتحديث مجموعات المعدات وأرقام الفلاتر، ومطابقتها تلقائيًا مع آخر ملف SOH لحساب نواقص الفلاتر</div>
+        </div>
+        <button onclick="pmOpenImport()" style="padding:9px 16px; border:none; border-radius:10px; background:linear-gradient(135deg,#7c3aed,#5b21b6); color:white; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; flex-shrink:0; white-space:nowrap">📂 اختيار الملف</button>
       </div>
 
 <div id="import-preview" style="display:none; background:white; border-radius:18px; padding:16px; margin-bottom:16px"><div class="section-title" style="margin-bottom:12px">📋 معاينة البيانات</div><div id="preview-content" class="import-preview"></div><div class="grid-2" style="margin-top:16px; gap:10px"><button id="confirm-import-btn" class="save-btn" style="margin:0; background:linear-gradient(135deg,#0284c7,#075985)">✅ تأكيد الاستيراد</button><button id="cancel-import-btn" class="save-btn" style="margin:0; background:var(--gray)">❌ <span class="i18n-label" data-en="Cancel" data-ar="إلغاء"></span></button></div></div>
@@ -26418,6 +26428,267 @@ function hrSyncApply() {
     showToast('✅ اتحدّثت بيانات ' + n + ' موظف ورشة من الموقع');
     var m = document.getElementById('hrsync-modal'); if (m) m.remove();
     try { debouncedRefresh(); } catch (e) {}
+}
+
+// ===== مجموعات الفلاتر (ملف PM — «فلاتر الصيانه») + مطابقة مع SOH + طلبية نواقص الفلاتر =====
+var PM_TYPES = [
+    { k: 'fuel', lbl: 'فلتر سولار', ico: '⛽', hdr: function(h) { return h.indexOf('سولار') >= 0; } },
+    { k: 'oil', lbl: 'فلتر زيت', ico: '🛢️', hdr: function(h) { return h.indexOf('فلتر زيت') >= 0; } },
+    { k: 'air', lbl: 'فلتر هواء', ico: '💨', hdr: function(h) { return h.indexOf('هواء') >= 0 && h.indexOf('داخلي') < 0; } },
+    { k: 'inner', lbl: 'فلتر هواء داخلي', ico: '🌀', hdr: function(h) { return h.indexOf('هواء داخلي') >= 0; } },
+    { k: 'sep', lbl: 'فلتر فاصل', ico: '💧', hdr: function(h) { return h.indexOf('فاصل') >= 0; } },
+    { k: 'hyd', lbl: 'فلتر هيدروليك', ico: '🔧', hdr: function(h) { return h.indexOf('هيدرول') >= 0; } }
+];
+var pmData = null, pmListening = false, pmOpen = {}, pmCycles = 1;
+function pmKey(s) { return String(s == null ? '' : s).toUpperCase().replace(/[\u0600-\u06FF]/g, '').replace(/[^A-Z0-9]/g, '').replace(/^0+/, ''); }
+function pmPn(raw) {   // «فلتر فاصل FS1983» → FS1983 ، « AF25491» → AF25491
+    var s = String(raw == null ? '' : raw).replace(/[\u0600-\u06FF]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return (!s || /^n\/?a$/i.test(s)) ? '' : s;
+}
+// يقرأ شيت «فلاتر الصيانه»: كل كتلة صفوف متصلة = مجموعة معدات (معدات في B:E + قوايم الفلاتر المتاحة لنفس المجموعة في F…)
+function pmParse(rows) {
+    var hi = -1;
+    for (var r = 0; r < Math.min(rows.length, 30); r++) { if ((rows[r] || []).some(function(c) { return attImpNorm(c).indexOf('الرقم التعريفي') === 0; })) { hi = r; break; } }
+    if (hi < 0) return { error: 'مش لاقي صف العناوين (الرقم التعريفي للمعدة) في الشيت' };
+    var H = (rows[hi] || []).map(function(c) { return attImpNorm(c); }), find = function(f) { for (var c = 0; c < H.length; c++) if (f(H[c])) return c; return -1; };
+    var C = { eq: find(function(h) { return h.indexOf('الرقم التعريفي') === 0; }), type: find(function(h) { return h.indexOf('نوع المعده') === 0; }), oil: find(function(h) { return h.indexOf('كميه الزيت') === 0; }),
+        engine: find(function(h) { return h.toLowerCase().indexOf('engine model') === 0; }), belt: find(function(h) { return h.indexOf('رقم السير') === 0; }) }, fcols = {};
+    PM_TYPES.forEach(function(t) { var c = find(t.hdr); if (c >= 0) fcols[t.k] = c; });
+    if (!Object.keys(fcols).length) return { error: 'مش لاقي أعمدة الفلاتر في الشيت' };
+    var txt = function(row, c) { return (c >= 0 && row[c] != null) ? String(row[c]).trim() : ''; };
+    var groups = [], cur = null;
+    for (var i = hi + 1; i < rows.length; i++) {
+        var row = rows[i] || [];
+        if (!row.some(function(v) { return v != null && String(v).trim() !== ''; })) { cur = null; continue; }
+        if (!cur) { cur = { equipment: [], filters: {}, belts: [] }; groups.push(cur); }
+        if (txt(row, C.eq)) cur.equipment.push({ code: txt(row, C.eq), type: txt(row, C.type), oil: txt(row, C.oil), engine: txt(row, C.engine) });
+        Object.keys(fcols).forEach(function(k) {
+            var pn = pmPn(row[fcols[k]]); if (!pn) return;
+            var list = (cur.filters[k] = cur.filters[k] || []);
+            if (list.some(function(x) { return pmKey(x.pn) === pmKey(pn); })) return;
+            var sv = row[fcols[k] + 1], n = parseFloat(sv);
+            list.push({ pn: pn, sheet: isNaN(n) ? null : n });
+        });
+        var b = txt(row, C.belt);
+        if (b) { var m = b.match(/\(([^)]+)\)/); cur.belts.push({ text: b, pn: m ? m[1].trim() : '' }); }
+    }
+    groups = groups.filter(function(g) { return g.equipment.length; });   // كتل من غير معدات (زي مفتاح الألوان NEED ORDER / OK) مش مجموعات
+    groups.forEach(function(g, ix) {
+        g.sig = g.equipment.length ? g.equipment[0].code.toUpperCase() : 'G' + (ix + 1);
+        var pre = {}; g.equipment.forEach(function(e) { var p = e.code.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase(); if (p) pre[p] = 1; });
+        g.name = 'مجموعة ' + (ix + 1) + (Object.keys(pre).length ? ' — ' + Object.keys(pre).join(' / ') : '');
+    });
+    return { groups: groups, sheetRows: rows.length };
+}
+function pmIndex() {
+    var items = (typeof inventoryItems !== 'undefined' && inventoryItems) || [], idx = {}, descs = [];
+    var add = function(k, it, q) { if (k) (idx[k] = idx[k] || []).push({ it: it, qty: q }); };
+    items.forEach(function(it) {
+        var q = parseFloat(it.qty) || 0;
+        add(pmKey(it.partNo), it, q); add(pmKey(it.fullMaterial), it, q);
+        (it.alts || []).forEach(function(a) { add(pmKey(a && (a.partNo || a.pn)), it, parseFloat(a && a.qty) || 0); });
+        var d = pmKey(String(it.fullDescription || it.name || ''));
+        if (d) descs.push({ it: it, n: d });
+    });
+    return { idx: idx, descs: descs };
+}
+function pmMatch(pn, ix) {
+    var k = pmKey(pn), seen = {}, res = [];
+    if (!k || k === 'NA') return res;
+    (ix.idx[k] || []).forEach(function(m) { var id = m.it.id || m.it.fullMaterial || m.it.partNo; if (!seen[id]) { seen[id] = 1; res.push({ it: m.it, qty: m.qty }); } });
+    if (!res.length && k.length >= 6) ix.descs.forEach(function(d) { if (d.n.indexOf(k) >= 0) { var id = d.it.id || d.it.fullMaterial || d.it.partNo; if (!seen[id]) { seen[id] = 1; res.push({ it: d.it, qty: parseFloat(d.it.qty) || 0 }); } } });
+    return res;
+}
+// لكل مجموعة ولكل نوع فلتر: المطلوب = عدد المعدات × عدد/معدة × عدد الدورات ، والمتوفر = مجموع SOH لكل المقاسات البديلة (من غير تكرار نفس الصنف)
+function pmAnalyze(g, ix, cycles) {
+    var eqN = (g.equipment || []).length, out = [];
+    PM_TYPES.forEach(function(t) {
+        var list = (g.filters || {})[t.k] || []; if (!list.length) return;
+        var per = parseFloat((g.perEq || {})[t.k]); if (isNaN(per) || per < 0) per = 1;
+        var seen = {}, avail = 0, matched = 0, parts = list.map(function(p) {
+            var ms = pmMatch(p.pn, ix), q = 0;
+            ms.forEach(function(m) { var id = m.it.id || m.it.fullMaterial || m.it.partNo; if (!seen[id]) { seen[id] = 1; q += m.qty; } });
+            if (ms.length) matched++;
+            avail += q;
+            return { pn: p.pn, sheet: p.sheet, found: ms.length > 0, qty: q, desc: ms[0] ? String(ms[0].it.fullDescription || ms[0].it.name || '').slice(0, 60) : '' };
+        });
+        var need = Math.round(eqN * per * cycles * 100) / 100;
+        out.push({ t: t, per: per, need: need, avail: avail, short: Math.max(0, need - avail), matched: matched, parts: parts });
+    });
+    return out;
+}
+function pmCanEdit() { return hasPermission('all') || canEdit('inventory'); }
+function pmListen() {
+    if (pmListening || typeof fbDb === 'undefined' || !fbDb) return; pmListening = true;
+    fbDb.ref('appSettings/filterGroups').on('value', function(s) { pmData = s.val() || null; if (document.getElementById('pm-page')) pmRenderPage(); }, function() { pmListening = false; });
+}
+function pmGroupsArr() { var g = (pmData && pmData.groups) || {}; return Object.keys(g).sort(function(a, b) { return (g[a].order || 0) - (g[b].order || 0); }).map(function(k) { var o = g[k]; o.id = k; return o; }); }
+function pmOpenGroupsPage() {
+    if (!hasPermission('all') && !canView('inventory')) { showToast('غير مصرح', true); return; }
+    pmListen();
+    var old = document.getElementById('pm-page'); if (old) old.remove();
+    var pg = document.createElement('div'); pg.id = 'pm-page';
+    pg.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:#f1f5f9;z-index:99990;overflow:auto;direction:rtl;font-family:inherit';
+    document.body.appendChild(pg); pmRenderPage();
+}
+function pmRenderPage() {
+    var pg = document.getElementById('pm-page'); if (!pg) return;
+    var groups = pmGroupsArr(), ix = pmIndex(), edit = pmCanEdit(), tot = { eq: 0, parts: 0, matched: 0, shortLines: 0 };
+    var cards = groups.map(function(g) {
+        var an = pmAnalyze(g, ix, 1), eqN = (g.equipment || []).length, open = !!pmOpen[g.id];
+        an.forEach(function(a) { tot.parts += a.parts.length; tot.matched += a.matched; if (a.short > 0) tot.shortLines++; }); tot.eq += eqN;
+        var pill = function(a) {
+            var c = a.matched === 0 ? '#64748b;background:#f1f5f9' : (a.short > 0 ? '#b91c1c;background:#fee2e2' : '#166534;background:#dcfce7');
+            return '<span style="font-size:10.5px;font-weight:800;border-radius:20px;padding:3px 9px;color:' + c + '">' + a.t.ico + ' ' + a.avail + '/' + a.need + '</span>';
+        };
+        var body = '';
+        if (open) body = '<div style="margin-top:10px">' + an.map(function(a) {
+            var sc = a.matched === 0 ? '#64748b' : (a.short > 0 ? '#b91c1c' : '#047857');
+            return '<div style="border-top:1px solid #e2e8f0;padding:8px 0"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:13px">' + a.t.ico + ' ' + a.t.lbl + '</b>' +
+                '<span style="font-size:11px;color:#64748b">عدد/معدة</span><input type="number" min="0" step="any" value="' + a.per + '" ' + (edit ? '' : 'readonly ') + 'onchange="pmSetPer(\'' + g.id + '\',\'' + a.t.k + '\',this.value)" style="width:54px;padding:4px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-family:inherit">' +
+                '<span style="margin-right:auto;font-size:12px;font-weight:800;color:' + sc + '">المطلوب ' + a.need + ' • المتوفر ' + a.avail + (a.short > 0 ? ' • العجز ' + a.short : ' ✓') + '</span></div>' +
+                '<div style="margin-top:5px">' + a.parts.filter(function(p) { return p.found; }).map(function(p) {
+                    return '<div style="display:flex;align-items:center;gap:8px;padding:3px 0;font-size:12px"><span dir="ltr" style="font-weight:700;min-width:96px">' + escapeHtml(p.pn) + '</span>' +
+                        '<span style="font-weight:800;color:' + (p.qty > 0 ? '#047857' : '#b91c1c') + ';min-width:34px">' + p.qty + '</span><span style="color:#64748b;font-size:11px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapeHtml(p.desc) + '</span>' +
+                        (p.sheet != null ? '<span title="الكمية المدوّنة في الشيت (قديمة)" style="font-size:10px;color:#94a3b8">شيت: ' + p.sheet + '</span>' : '') + '</div>';
+                }).join('') + (function() {
+                    var nf = a.parts.filter(function(p) { return !p.found; });
+                    return nf.length ? '<div style="margin-top:4px;font-size:11px;color:#94a3b8;line-height:1.8">غير موجودة في SOH (' + nf.length + '): <span dir="ltr">' + nf.map(function(p) { return escapeHtml(p.pn) + (p.sheet ? ' (شيت ' + p.sheet + ')' : ''); }).join(' • ') + '</span></div>' : '';
+                })() + '</div></div>';
+        }).join('') + ((g.belts || []).length ? '<div style="border-top:1px solid #e2e8f0;padding:8px 0;font-size:12px"><b>⚙️ السيور:</b> ' + g.belts.map(function(b) { return escapeHtml(b.text); }).join(' • ') + '</div>' : '') + '</div>';
+        return '<div style="background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px rgba(13,27,42,.08)">' +
+            '<div onclick="pmToggle(\'' + g.id + '\')" style="display:flex;align-items:center;gap:8px;cursor:pointer"><div style="font-weight:800;font-size:14px;color:#0d1b2a;flex:1">🧩 ' + escapeHtml(g.name || g.id) + ' <span style="font-size:11px;color:#64748b;font-weight:600">• ' + eqN + ' معدة</span></div>' +
+            (edit ? '<span onclick="event.stopPropagation();pmRename(\'' + g.id + '\')" style="font-size:13px">✏️</span>' : '') + '<span style="color:#64748b">' + (open ? '▲' : '▼') + '</span></div>' +
+            '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">' + (g.equipment || []).map(function(e) { return '<span title="' + escapeHtml([e.type, e.engine, e.oil].filter(Boolean).join(' • ')) + '" style="background:#eef2ff;color:#3730a3;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700">' + escapeHtml(e.code) + '</span>'; }).join('') + '</div>' +
+            '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">' + an.map(pill).join('') + '</div>' + body + '</div>';
+    }).join('');
+    var pct = tot.parts ? Math.round(tot.matched / tot.parts * 100) : 0, meta = (pmData && pmData.meta) || {};
+    var chip = function(v, l, c) { return '<div style="flex:1;background:' + c + ';color:#fff;border-radius:12px;padding:8px 4px;text-align:center"><div style="font-size:17px;font-weight:800">' + v + '</div><div style="font-size:10px;opacity:.92">' + l + '</div></div>'; };
+    pg.innerHTML = '<div style="max-width:720px;margin:0 auto;padding:12px">' +
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><button onclick="document.getElementById(\'pm-page\').remove()" style="border:none;background:#fff;border-radius:10px;padding:8px 12px;font-size:16px;cursor:pointer">✕</button><div style="font-size:17px;font-weight:800;color:#0d1b2a;flex:1">🧩 مجموعات الفلاتر</div></div>' +
+        (groups.length ? '<div style="display:flex;gap:6px;margin-bottom:8px">' + chip(groups.length, 'مجموعة', '#0284c7') + chip(tot.eq, 'معدة', '#7c3aed') + chip(pct + '%', 'مطابق مع SOH', '#059669') + chip(tot.shortLines, 'نوع فلتر ناقص', tot.shortLines ? '#dc2626' : '#64748b') + '</div>' +
+            '<div style="font-size:11px;color:#64748b;margin-bottom:10px;text-align:center">' + (meta.fileName ? '📄 ' + escapeHtml(meta.fileName) + ' — ' : '') + (meta.updatedAt ? 'آخر تحديث ' + new Date(meta.updatedAt).toLocaleDateString('ar-EG') : '') + ' — المتوفر محسوب من آخر ملف SOH مرفوع</div>' : '') +
+        '<div style="display:flex;gap:8px;margin-bottom:12px"><button onclick="pmOpenOrder()" style="flex:1;border:none;background:linear-gradient(135deg,#dc2626,#b45309);color:#fff;border-radius:12px;padding:11px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">📋 طلبية نواقص الفلاتر</button>' +
+        (edit ? '<button onclick="pmOpenImport()" style="flex:1;border:none;background:linear-gradient(135deg,#0284c7,#075985);color:#fff;border-radius:12px;padding:11px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">📥 تحديث من ملف PM</button>' : '') + '</div>' +
+        (groups.length ? cards : '<div style="text-align:center;color:#94a3b8;padding:40px 10px;font-size:13px">لا توجد مجموعات فلاتر بعد — ارفع ملف PM (شيت «فلاتر الصيانه») من «📥 تحديث من ملف PM» أو من صفحة الاستيراد</div>') + '</div>';
+}
+function pmToggle(id) { pmOpen[id] = !pmOpen[id]; pmRenderPage(); }
+function pmSetPer(gid, k, v) { if (!pmCanEdit()) return; v = parseFloat(v); if (isNaN(v) || v < 0) v = 1; fbDb.ref('appSettings/filterGroups/groups/' + gid + '/perEq/' + k).set(v); }
+function pmRename(gid) {
+    var g = ((pmData && pmData.groups) || {})[gid]; if (!g) return;
+    var n = prompt('اسم المجموعة:', g.name || ''); if (n && n.trim()) fbDb.ref('appSettings/filterGroups/groups/' + gid + '/name').set(n.trim());
+}
+// ---- طلبية نواقص الفلاتر
+function pmOrderRows() {
+    var ix = pmIndex(), rows = [];
+    pmGroupsArr().forEach(function(g) {
+        pmAnalyze(g, ix, pmCycles).forEach(function(a) {
+            if (a.short <= 0) return;
+            var rec = a.parts.filter(function(p) { return p.found; }).slice(0, 3).map(function(p) { return p.pn; });
+            if (!rec.length) rec = a.parts.slice(0, 3).map(function(p) { return p.pn; });
+            rows.push({ group: g.name || g.id, eq: (g.equipment || []).length, type: a.t.lbl, need: a.need, avail: a.avail, short: a.short, rec: rec.join(' / '), known: a.matched > 0 });
+        });
+    });
+    return rows;
+}
+function pmOpenOrder() {
+    var old = document.getElementById('pm-order'); if (old) old.remove();
+    var ov = document.createElement('div'); ov.id = 'pm-order';
+    ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:99995;display:flex;align-items:center;justify-content:center;padding:12px';
+    ov.innerHTML = '<div style="background:#fff;border-radius:16px;padding:14px;width:100%;max-width:640px;direction:rtl;font-family:inherit;max-height:94vh;overflow:auto"><div style="font-size:16px;font-weight:800;color:#0d1b2a;margin-bottom:4px">📋 طلبية نواقص الفلاتر</div>' +
+        '<div style="font-size:11.5px;color:#64748b;line-height:1.7;margin-bottom:8px">المطلوب = عدد معدات المجموعة × عدد الفلتر لكل معدة × عدد الدورات. المتوفر = مجموع SOH لكل المقاسات البديلة في المجموعة.</div>' +
+        '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><span style="font-size:12.5px;font-weight:700">عدد دورات الصيانة المطلوب تغطيتها:</span><input type="number" min="1" max="12" value="' + pmCycles + '" onchange="pmCycles=Math.max(1,parseInt(this.value)||1);pmRenderOrder()" style="width:64px;padding:7px;border:1px solid #cbd5e1;border-radius:9px;text-align:center;font-family:inherit"></div>' +
+        '<div id="pm-order-body"></div><div style="display:flex;gap:8px;margin-top:12px"><button onclick="pmPrintOrder()" style="flex:1;padding:11px;background:#0284c7;color:#fff;border:none;border-radius:12px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">🖨️ طباعة</button>' +
+        '<button onclick="pmExportOrder()" style="flex:1;padding:11px;background:#059669;color:#fff;border:none;border-radius:12px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">📊 Excel</button>' +
+        '<button onclick="document.getElementById(\'pm-order\').remove()" style="flex:1;padding:11px;background:#f1f5f9;color:#475569;border:none;border-radius:12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer">إغلاق</button></div></div>';
+    document.body.appendChild(ov); pmRenderOrder();
+}
+function pmRenderOrder() {
+    var b = document.getElementById('pm-order-body'); if (!b) return; var rows = pmOrderRows();
+    var th = 'padding:6px 4px;font-size:11px;color:#64748b;text-align:center;border-bottom:1px solid #e2e8f0', td = 'padding:6px 4px;font-size:12px;text-align:center;border-bottom:1px solid #f1f5f9';
+    b.innerHTML = rows.length ? '<div style="font-size:12px;font-weight:800;color:#b91c1c;margin-bottom:6px">' + rows.length + ' بند ناقص — إجمالي العجز ' + rows.reduce(function(s, r) { return s + r.short; }, 0) + ' فلتر</div><div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="' + th + '">المجموعة</th><th style="' + th + '">النوع</th><th style="' + th + '">مطلوب</th><th style="' + th + '">متوفر</th><th style="' + th + '">العجز</th><th style="' + th + '">الأرقام المقترحة للطلب</th></tr></thead><tbody>' +
+        rows.map(function(r) { return '<tr><td style="' + td + ';text-align:right">' + escapeHtml(r.group) + '</td><td style="' + td + '">' + escapeHtml(r.type) + '</td><td style="' + td + '">' + r.need + '</td><td style="' + td + '">' + r.avail + '</td><td style="' + td + ';font-weight:800;color:#b91c1c">' + r.short + '</td><td style="' + td + ';font-size:11px" dir="ltr">' + escapeHtml(r.rec) + (r.known ? '' : ' ⚠️') + '</td></tr>'; }).join('') + '</tbody></table></div><div style="font-size:10.5px;color:#94a3b8;margin-top:6px">⚠️ = مفيش أي مقاس من النوع ده موجود في ملف SOH، الأرقام المقترحة من قايمة الشيت.</div>'
+        : '<div style="text-align:center;color:#047857;padding:24px;font-size:13px;font-weight:700">✅ مفيش نواقص — المتوفر في SOH يغطي المطلوب</div>';
+}
+function pmPrintOrder() {
+    var rows = pmOrderRows(); if (!rows.length) { showToast('مفيش نواقص للطباعة', true); return; }
+    var w = window.open('', '_blank'); if (!w) { showToast('اسمح بالنوافذ المنبثقة', true); return; }
+    var who = (currentUser && (currentUser.name || currentUser.username)) || 'مستخدم', now = new Date();
+    w.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>طلبية نواقص الفلاتر</title><style>@page{size:A4 portrait;margin:8mm}body{font-family:Arial;direction:rtl;font-size:11px}table{width:100%;border-collapse:collapse}th{background:#0d1b2a;color:#fff;padding:5px;font-size:10.5px}td{padding:4px 5px;border-bottom:1px solid #e2e8f0;text-align:center}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.foot{margin-top:14px;text-align:center;font-size:9.5px;color:#475569;border-top:1px solid #cbd5e1;padding-top:4px}</style></head><body>' +
+        reportHeaderHtml('طلبية نواقص الفلاتر', 'تغطية ' + pmCycles + ' دورة صيانة — حسب آخر SOH') +
+        '<table><thead><tr><th>#</th><th>المجموعة</th><th>النوع</th><th>مطلوب</th><th>متوفر</th><th>العجز</th><th>الأرقام المقترحة</th></tr></thead><tbody>' +
+        rows.map(function(r, i) { return '<tr><td>' + (i + 1) + '</td><td style="text-align:right">' + escapeHtml(r.group) + '</td><td>' + escapeHtml(r.type) + '</td><td>' + r.need + '</td><td>' + r.avail + '</td><td><b>' + r.short + '</b></td><td dir="ltr">' + escapeHtml(r.rec) + '</td></tr>'; }).join('') +
+        '</tbody></table><div class="foot">تم إصدار التقرير آليًا من برنامج EMS - SAP بتاريخ ' + now.toLocaleDateString('ar-EG') + ' ' + now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + ' بواسطة ' + escapeHtml(who) + '</div><script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script></body></html>');
+    w.document.close();
+}
+function pmExportOrder() {
+    var rows = pmOrderRows(); if (!rows.length) { showToast('مفيش نواقص للتصدير', true); return; }
+    var aoa = [['المجموعة', 'عدد المعدات', 'نوع الفلتر', 'المطلوب', 'المتوفر (SOH)', 'العجز', 'الأرقام المقترحة للطلب']].concat(rows.map(function(r) { return [r.group, r.eq, r.type, r.need, r.avail, r.short, r.rec]; }));
+    var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'نواقص الفلاتر'); XLSX.writeFile(wb, 'طلبية نواقص الفلاتر.xlsx');
+}
+// ---- استيراد ملف PM (تحديث): بيستبدل مجموعات الفلاتر بالكامل ويحتفظ بأسماء المجموعات وإعدادات عدد/معدة
+var PM_IMP = null;
+function pmOpenImport() {
+    if (!pmCanEdit()) { showToast('⛔ غير مصرح', true); return; }
+    pmListen(); PM_IMP = null;
+    var old = document.getElementById('pm-import'); if (old) old.remove();
+    var ov = document.createElement('div'); ov.id = 'pm-import';
+    ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:99996;display:flex;align-items:center;justify-content:center;padding:12px';
+    ov.innerHTML = '<div style="background:#fff;border-radius:16px;padding:16px;width:100%;max-width:540px;direction:rtl;font-family:inherit;max-height:94vh;overflow:auto"><div style="font-size:16px;font-weight:800;color:#0d1b2a;margin-bottom:4px">🧩 تحديث مجموعات الفلاتر من ملف PM</div>' +
+        '<div style="font-size:11.5px;color:#64748b;line-height:1.7;margin-bottom:10px">ارفع ملف PM اللي بيتدوّن فيه يوميًا. البرنامج بيقرا شيت «فلاتر الصيانه» (المجموعات والمعدات وأرقام الفلاتر) ويستبدل المجموعات المحفوظة بيها، ويحتفظ بأسماء المجموعات وإعدادات «عدد/معدة». المتوفر بيتحسب من ملف SOH مش من أرقام الشيت.</div>' +
+        '<input type="file" id="pm-file" accept=".xlsx,.xls" style="width:100%;margin-bottom:10px"><div id="pm-imp-body"></div>' +
+        '<div style="display:flex;gap:8px;margin-top:12px"><button id="pm-go" onclick="pmImportApply()" disabled style="flex:2;padding:12px;background:#059669;color:#fff;border:none;border-radius:12px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;opacity:.5">✅ تحديث المجموعات</button>' +
+        '<button onclick="document.getElementById(\'pm-import\').remove()" style="flex:1;padding:12px;background:#f1f5f9;color:#475569;border:none;border-radius:12px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer">إغلاق</button></div></div>';
+    document.body.appendChild(ov);
+    document.getElementById('pm-file').onchange = function() { if (this.files && this.files[0]) pmImportFile(this.files[0]); };
+}
+function pmImportFile(file) {
+    var body = document.getElementById('pm-imp-body'); body.innerHTML = '<div style="color:#64748b;font-size:13px">⏳ جاري قراءة الملف…</div>';
+    var rd = new FileReader();
+    rd.onload = function(ev) {
+        try {
+            var wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' }), res = null, last = '';
+            var names = wb.SheetNames.slice().sort(function(a, b) { return (attImpNorm(b).indexOf('فلاتر') >= 0 ? 1 : 0) - (attImpNorm(a).indexOf('فلاتر') >= 0 ? 1 : 0); });
+            for (var i = 0; i < names.length && !res; i++) {
+                var p = pmParse(XLSX.utils.sheet_to_json(wb.Sheets[names[i]], { header: 1, raw: true, defval: null }));
+                if (p.error) last = p.error; else if (p.groups.length) { res = p; res.sheet = names[i]; }
+            }
+            if (!res) { body.innerHTML = '<div style="color:#dc2626;font-size:13px">❌ ' + escapeHtml(last || 'مفيش مجموعات فلاتر في الملف') + '</div>'; return; }
+            PM_IMP = { res: res, file: file.name }; pmImportRender();
+        } catch (e) { body.innerHTML = '<div style="color:#dc2626;font-size:13px">❌ تعذّرت قراءة الملف: ' + escapeHtml(e.message || '') + '</div>'; }
+    };
+    rd.readAsArrayBuffer(file);
+}
+function pmImportRender() {
+    var body = document.getElementById('pm-imp-body'), res = PM_IMP.res, ix = pmIndex(), parts = 0, matched = 0, unmatched = [];
+    var rows = res.groups.map(function(g) {
+        var an = pmAnalyze(g, ix, 1), np = 0, nm = 0;
+        an.forEach(function(a) { np += a.parts.length; nm += a.matched; a.parts.forEach(function(p) { if (!p.found && unmatched.length < 400) unmatched.push(p.pn); }); });
+        parts += np; matched += nm;
+        return '<tr><td style="padding:5px;font-size:12px;text-align:right;border-bottom:1px solid #f1f5f9">' + escapeHtml(g.name) + '</td><td style="padding:5px;font-size:12px;text-align:center;border-bottom:1px solid #f1f5f9">' + g.equipment.length + '</td><td style="padding:5px;font-size:12px;text-align:center;border-bottom:1px solid #f1f5f9">' + np + '</td><td style="padding:5px;font-size:12px;text-align:center;border-bottom:1px solid #f1f5f9;color:' + (nm ? '#047857' : '#94a3b8') + '">' + nm + '</td></tr>';
+    }).join('');
+    var chip = function(v, l, c) { return '<div style="flex:1;background:' + c + ';color:#fff;border-radius:11px;padding:7px 4px;text-align:center"><div style="font-size:17px;font-weight:800">' + v + '</div><div style="font-size:10px;opacity:.92">' + l + '</div></div>'; };
+    var inv = (typeof inventoryItems !== 'undefined' && inventoryItems) ? inventoryItems.length : 0;
+    body.innerHTML = '<div style="font-size:12px;color:#334155;margin-bottom:8px">📄 ' + escapeHtml(PM_IMP.file) + ' — شيت «' + escapeHtml(res.sheet) + '»</div>' +
+        '<div style="display:flex;gap:6px;margin-bottom:8px">' + chip(res.groups.length, 'مجموعة', '#0284c7') + chip(res.groups.reduce(function(s, g) { return s + g.equipment.length; }, 0), 'معدة', '#7c3aed') + chip(parts, 'رقم فلتر', '#475569') + chip(matched, 'مطابق مع SOH', '#059669') + '</div>' +
+        (inv ? '' : '<div style="font-size:11.5px;color:#92400e;background:#fffbeb;border-radius:10px;padding:7px 10px;margin-bottom:8px">⚠️ مفيش أصناف في المخزن حاليًا — ارفع ملف SOH الأول عشان المطابقة تشتغل.</div>') +
+        '<div style="max-height:230px;overflow:auto;border:1px solid #e2e8f0;border-radius:10px"><table style="width:100%;border-collapse:collapse"><thead style="background:#f8fafc"><tr><th style="padding:6px;font-size:11px;color:#64748b">المجموعة</th><th style="padding:6px;font-size:11px;color:#64748b">معدات</th><th style="padding:6px;font-size:11px;color:#64748b">أرقام</th><th style="padding:6px;font-size:11px;color:#64748b">مطابق</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    var go = document.getElementById('pm-go'); go.disabled = false; go.style.opacity = '1';
+}
+function pmImportApply() {
+    if (!PM_IMP || !pmCanEdit()) return;
+    var old = (pmData && pmData.groups) || {}, oldArr = Object.keys(old).map(function(k) { return old[k]; }), groups = {}, who = (currentUser && (currentUser.name || currentUser.username)) || '';
+    PM_IMP.res.groups.forEach(function(g, i) {
+        var prev = oldArr.find(function(o) { return o.sig && o.sig === g.sig; });
+        var rec = { order: i + 1, sig: g.sig, name: (prev && prev.name) || g.name, equipment: g.equipment, filters: g.filters };
+        if (g.belts.length) rec.belts = g.belts;
+        if (prev && prev.perEq) rec.perEq = prev.perEq;
+        groups['g' + (i + 1)] = rec;
+    });
+    fbDb.ref('appSettings/filterGroups').set({ meta: { updatedAt: new Date().toISOString(), fileName: PM_IMP.file, updatedBy: who }, groups: groups }).then(function() {
+        showToast('✅ اتحدّثت مجموعات الفلاتر (' + PM_IMP.res.groups.length + ' مجموعة)');
+        var m = document.getElementById('pm-import'); if (m) m.remove();
+    }).catch(function(e) { showToast('❌ فشل الحفظ: ' + (e && e.message || e), true); });
 }
 
 function openIssueVoucherImportModal() {
