@@ -26430,7 +26430,8 @@ function hrSyncApply() {
     try { debouncedRefresh(); } catch (e) {}
 }
 
-// ===== مجموعات الفلاتر (ملف PM — «فلاتر الصيانه») + مطابقة مع SOH + طلبية نواقص الفلاتر =====
+// ===== مجموعات الفلاتر (ملف PM — شيت «فلاتر الصيانه») : نفس الشيت + رصيد SOH الفعلي + طلبية النواقص =====
+// الطلبية بتعتمد على المجموعات وأرصدة SOH بس (من غير أي ربط بين الأصناف والمعدات أو خطط الصيانة)
 var PM_TYPES = [
     { k: 'fuel', lbl: 'فلتر سولار', ico: '⛽', hdr: function(h) { return h.indexOf('سولار') >= 0; } },
     { k: 'oil', lbl: 'فلتر زيت', ico: '🛢️', hdr: function(h) { return h.indexOf('فلتر زيت') >= 0; } },
@@ -26439,13 +26440,14 @@ var PM_TYPES = [
     { k: 'sep', lbl: 'فلتر فاصل', ico: '💧', hdr: function(h) { return h.indexOf('فاصل') >= 0; } },
     { k: 'hyd', lbl: 'فلتر هيدروليك', ico: '🔧', hdr: function(h) { return h.indexOf('هيدرول') >= 0; } }
 ];
-var pmData = null, pmListening = false, pmOpen = {}, pmCycles = 1;
+var PM_ST = { need: { lbl: 'NEED ORDER', c: '#b91c1c', bg: '#fee2e2' }, warn: { lbl: 'WARNING', c: '#a16207', bg: '#fef9c3' }, ok: { lbl: 'OK', c: '#166534', bg: '#dcfce7' } };
+var pmData = null, pmListening = false, pmOpen = {};
 function pmKey(s) { return String(s == null ? '' : s).toUpperCase().replace(/[\u0600-\u06FF]/g, '').replace(/[^A-Z0-9]/g, '').replace(/^0+/, ''); }
-function pmPn(raw) {   // «فلتر فاصل FS1983» → FS1983 ، « AF25491» → AF25491
+function pmPn(raw) {   // «فلتر فاصل FS1983» → FS1983 ، «N/A» → ''
     var s = String(raw == null ? '' : raw).replace(/[\u0600-\u06FF]+/g, ' ').replace(/\s+/g, ' ').trim();
     return (!s || /^n\/?a$/i.test(s)) ? '' : s;
 }
-// يقرأ شيت «فلاتر الصيانه»: كل كتلة صفوف متصلة = مجموعة معدات (معدات في B:E + قوايم الفلاتر المتاحة لنفس المجموعة في F…)
+// يقرأ الشيت بنفس ترتيب صفوفه: كل كتلة صفوف متصلة = مجموعة، وكل صف = (معدة اختيارية) + أرقام الفلاتر اللي فيه
 function pmParse(rows) {
     var hi = -1;
     for (var r = 0; r < Math.min(rows.length, 30); r++) { if ((rows[r] || []).some(function(c) { return attImpNorm(c).indexOf('الرقم التعريفي') === 0; })) { hi = r; break; } }
@@ -26460,26 +26462,33 @@ function pmParse(rows) {
     for (var i = hi + 1; i < rows.length; i++) {
         var row = rows[i] || [];
         if (!row.some(function(v) { return v != null && String(v).trim() !== ''; })) { cur = null; continue; }
-        if (!cur) { cur = { equipment: [], filters: {}, belts: [] }; groups.push(cur); }
-        if (txt(row, C.eq)) cur.equipment.push({ code: txt(row, C.eq), type: txt(row, C.type), oil: txt(row, C.oil), engine: txt(row, C.engine) });
+        if (!cur) { cur = { rows: [], belts: [] }; groups.push(cur); }
+        var o = {};
+        if (txt(row, C.eq)) o.e = { code: txt(row, C.eq), type: txt(row, C.type), oil: txt(row, C.oil), engine: txt(row, C.engine) };
         Object.keys(fcols).forEach(function(k) {
             var pn = pmPn(row[fcols[k]]); if (!pn) return;
-            var list = (cur.filters[k] = cur.filters[k] || []);
-            if (list.some(function(x) { return pmKey(x.pn) === pmKey(pn); })) return;
-            var sv = row[fcols[k] + 1], n = parseFloat(sv);
-            list.push({ pn: pn, sheet: isNaN(n) ? null : n });
+            var n = parseFloat(row[fcols[k] + 1]); (o.c = o.c || {})[k] = { pn: pn, sheet: isNaN(n) ? null : n };
         });
-        var b = txt(row, C.belt);
-        if (b) { var m = b.match(/\(([^)]+)\)/); cur.belts.push({ text: b, pn: m ? m[1].trim() : '' }); }
+        if (o.e || o.c) cur.rows.push(o);
+        var b = txt(row, C.belt); if (b) { var m = b.match(/\(([^)]+)\)/); cur.belts.push({ text: b, pn: m ? m[1].trim() : '' }); }
     }
-    groups = groups.filter(function(g) { return g.equipment.length; });   // كتل من غير معدات (زي مفتاح الألوان NEED ORDER / OK) مش مجموعات
+    groups = groups.filter(function(g) { return g.rows.some(function(x) { return x.e; }); });   // كتل من غير معدات (زي مفتاح الألوان) مش مجموعات
     groups.forEach(function(g, ix) {
-        g.sig = g.equipment.length ? g.equipment[0].code.toUpperCase() : 'G' + (ix + 1);
-        var pre = {}; g.equipment.forEach(function(e) { var p = e.code.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase(); if (p) pre[p] = 1; });
+        var eq = g.rows.filter(function(x) { return x.e; }).map(function(x) { return x.e; });
+        g.sig = eq[0].code.toUpperCase();
+        var pre = {}; eq.forEach(function(e) { var p = e.code.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase(); if (p) pre[p] = 1; });
         g.name = 'مجموعة ' + (ix + 1) + (Object.keys(pre).length ? ' — ' + Object.keys(pre).join(' / ') : '');
     });
     return { groups: groups, sheetRows: rows.length };
 }
+function pmRowsOf(g) {   // يدعم الشكل القديم (equipment + filters) لو كان محفوظ
+    if (g.rows) return g.rows;
+    var eq = g.equipment || [], f = g.filters || {}, n = eq.length, rows = [];
+    Object.keys(f).forEach(function(k) { n = Math.max(n, (f[k] || []).length); });
+    for (var i = 0; i < n; i++) { var o = {}; if (eq[i]) o.e = eq[i]; Object.keys(f).forEach(function(k) { if (f[k] && f[k][i]) (o.c = o.c || {})[k] = f[k][i]; }); rows.push(o); }
+    return rows;
+}
+function pmEquipment(g) { return pmRowsOf(g).filter(function(r) { return r.e; }).map(function(r) { return r.e; }); }
 function pmIndex() {
     var items = (typeof inventoryItems !== 'undefined' && inventoryItems) || [], idx = {}, descs = [];
     var add = function(k, it, q) { if (k) (idx[k] = idx[k] || []).push({ it: it, qty: q }); };
@@ -26487,10 +26496,9 @@ function pmIndex() {
         var q = parseFloat(it.qty) || 0;
         add(pmKey(it.partNo), it, q); add(pmKey(it.fullMaterial), it, q);
         (it.alts || []).forEach(function(a) { add(pmKey(a && (a.partNo || a.pn)), it, parseFloat(a && a.qty) || 0); });
-        var d = pmKey(String(it.fullDescription || it.name || ''));
-        if (d) descs.push({ it: it, n: d });
+        var d = pmKey(String(it.fullDescription || it.name || '')); if (d) descs.push({ it: it, n: d });
     });
-    return { idx: idx, descs: descs };
+    return { idx: idx, descs: descs, count: items.length };
 }
 function pmMatch(pn, ix) {
     var k = pmKey(pn), seen = {}, res = [];
@@ -26499,21 +26507,26 @@ function pmMatch(pn, ix) {
     if (!res.length && k.length >= 6) ix.descs.forEach(function(d) { if (d.n.indexOf(k) >= 0) { var id = d.it.id || d.it.fullMaterial || d.it.partNo; if (!seen[id]) { seen[id] = 1; res.push({ it: d.it, qty: parseFloat(d.it.qty) || 0 }); } } });
     return res;
 }
-// لكل مجموعة ولكل نوع فلتر: المطلوب = عدد المعدات × عدد/معدة × عدد الدورات ، والمتوفر = مجموع SOH لكل المقاسات البديلة (من غير تكرار نفس الصنف)
-function pmAnalyze(g, ix, cycles) {
-    var eqN = (g.equipment || []).length, out = [];
+function pmDefMin() { var v = parseFloat(pmData && pmData.meta && pmData.meta.defaultMin); return isNaN(v) || v < 0 ? 2 : v; }
+// لكل مجموعة ولكل نوع فلتر: الرصيد = مجموع SOH لأرقام النوع ده في المجموعة (بدائل لبعض، من غير تكرار نفس الصنف)
+// الحالة: أقل من الحد الأدنى = NEED ORDER ، يساويه = WARNING ، أكبر = OK ، وكمية الطلب = الحد الأدنى − الرصيد
+function pmAnalyze(g, ix) {
+    var rows = pmRowsOf(g), out = [];
     PM_TYPES.forEach(function(t) {
-        var list = (g.filters || {})[t.k] || []; if (!list.length) return;
-        var per = parseFloat((g.perEq || {})[t.k]); if (isNaN(per) || per < 0) per = 1;
-        var seen = {}, avail = 0, matched = 0, parts = list.map(function(p) {
+        var seenPn = {}, parts = [];
+        rows.forEach(function(r) { var c = r.c && r.c[t.k]; if (c && !seenPn[pmKey(c.pn)]) { seenPn[pmKey(c.pn)] = 1; parts.push(c); } });
+        if (!parts.length) return;
+        var seen = {}, pooled = 0, matched = 0, byKey = {};
+        parts.forEach(function(p) {
             var ms = pmMatch(p.pn, ix), q = 0;
             ms.forEach(function(m) { var id = m.it.id || m.it.fullMaterial || m.it.partNo; if (!seen[id]) { seen[id] = 1; q += m.qty; } });
             if (ms.length) matched++;
-            avail += q;
-            return { pn: p.pn, sheet: p.sheet, found: ms.length > 0, qty: q, desc: ms[0] ? String(ms[0].it.fullDescription || ms[0].it.name || '').slice(0, 60) : '' };
+            pooled += q;
+            byKey[pmKey(p.pn)] = { found: ms.length > 0, qty: q, desc: ms[0] ? String(ms[0].it.fullDescription || ms[0].it.name || '').slice(0, 60) : '', sheet: p.sheet };
         });
-        var need = Math.round(eqN * per * cycles * 100) / 100;
-        out.push({ t: t, per: per, need: need, avail: avail, short: Math.max(0, need - avail), matched: matched, parts: parts });
+        var mn = parseFloat((g.min || {})[t.k]); if (isNaN(mn) || mn < 0) mn = pmDefMin();
+        var st = pooled < mn ? 'need' : (pooled === mn ? 'warn' : 'ok');
+        out.push({ t: t, min: mn, pooled: pooled, st: st, order: Math.max(0, mn - pooled), matched: matched, parts: parts, by: byKey });
     });
     return out;
 }
@@ -26533,100 +26546,123 @@ function pmOpenGroupsPage() {
 }
 function pmRenderPage() {
     var pg = document.getElementById('pm-page'); if (!pg) return;
-    var groups = pmGroupsArr(), ix = pmIndex(), edit = pmCanEdit(), tot = { eq: 0, parts: 0, matched: 0, shortLines: 0 };
+    var scrollY = pg.scrollTop, groups = pmGroupsArr(), ix = pmIndex(), edit = pmCanEdit(), tot = { eq: 0, need: 0, warn: 0 };
     var cards = groups.map(function(g) {
-        var an = pmAnalyze(g, ix, 1), eqN = (g.equipment || []).length, open = !!pmOpen[g.id];
-        an.forEach(function(a) { tot.parts += a.parts.length; tot.matched += a.matched; if (a.short > 0) tot.shortLines++; }); tot.eq += eqN;
-        var pill = function(a) {
-            var c = a.matched === 0 ? '#64748b;background:#f1f5f9' : (a.short > 0 ? '#b91c1c;background:#fee2e2' : '#166534;background:#dcfce7');
-            return '<span style="font-size:10.5px;font-weight:800;border-radius:20px;padding:3px 9px;color:' + c + '">' + a.t.ico + ' ' + a.avail + '/' + a.need + '</span>';
-        };
+        var an = pmAnalyze(g, ix), eq = pmEquipment(g), open = !!pmOpen[g.id], rows = pmRowsOf(g);
+        tot.eq += eq.length; an.forEach(function(a) { if (a.st === 'need') tot.need++; else if (a.st === 'warn') tot.warn++; });
+        var pill = function(a) { var s = PM_ST[a.st]; return '<span style="font-size:10.5px;font-weight:800;border-radius:20px;padding:3px 9px;color:' + s.c + ';background:' + s.bg + '">' + a.t.ico + ' ' + a.pooled + '/' + a.min + '</span>'; };
         var body = '';
-        if (open) body = '<div style="margin-top:10px">' + an.map(function(a) {
-            var sc = a.matched === 0 ? '#64748b' : (a.short > 0 ? '#b91c1c' : '#047857');
-            return '<div style="border-top:1px solid #e2e8f0;padding:8px 0"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:13px">' + a.t.ico + ' ' + a.t.lbl + '</b>' +
-                '<span style="font-size:11px;color:#64748b">عدد/معدة</span><input type="number" min="0" step="any" value="' + a.per + '" ' + (edit ? '' : 'readonly ') + 'onchange="pmSetPer(\'' + g.id + '\',\'' + a.t.k + '\',this.value)" style="width:54px;padding:4px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-family:inherit">' +
-                '<span style="margin-right:auto;font-size:12px;font-weight:800;color:' + sc + '">المطلوب ' + a.need + ' • المتوفر ' + a.avail + (a.short > 0 ? ' • العجز ' + a.short : ' ✓') + '</span></div>' +
-                '<div style="margin-top:5px">' + a.parts.filter(function(p) { return p.found; }).map(function(p) {
-                    return '<div style="display:flex;align-items:center;gap:8px;padding:3px 0;font-size:12px"><span dir="ltr" style="font-weight:700;min-width:96px">' + escapeHtml(p.pn) + '</span>' +
-                        '<span style="font-weight:800;color:' + (p.qty > 0 ? '#047857' : '#b91c1c') + ';min-width:34px">' + p.qty + '</span><span style="color:#64748b;font-size:11px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapeHtml(p.desc) + '</span>' +
-                        (p.sheet != null ? '<span title="الكمية المدوّنة في الشيت (قديمة)" style="font-size:10px;color:#94a3b8">شيت: ' + p.sheet + '</span>' : '') + '</div>';
-                }).join('') + (function() {
-                    var nf = a.parts.filter(function(p) { return !p.found; });
-                    return nf.length ? '<div style="margin-top:4px;font-size:11px;color:#94a3b8;line-height:1.8">غير موجودة في SOH (' + nf.length + '): <span dir="ltr">' + nf.map(function(p) { return escapeHtml(p.pn) + (p.sheet ? ' (شيت ' + p.sheet + ')' : ''); }).join(' • ') + '</span></div>' : '';
-                })() + '</div></div>';
-        }).join('') + ((g.belts || []).length ? '<div style="border-top:1px solid #e2e8f0;padding:8px 0;font-size:12px"><b>⚙️ السيور:</b> ' + g.belts.map(function(b) { return escapeHtml(b.text); }).join(' • ') + '</div>' : '') + '</div>';
+        if (open) {
+            var th = 'background:#1e3a5f;color:#fff;padding:5px 6px;font-size:10.5px;white-space:nowrap;text-align:center;border:1px solid #cbd5e1';
+            var td = 'padding:4px 6px;font-size:11px;text-align:center;border:1px solid #e2e8f0;white-space:nowrap';
+            var head = '<tr><th style="' + th + '">المعدة</th><th style="' + th + '">النوع</th><th style="' + th + '">زيت</th><th style="' + th + '">المحرك</th>' + an.map(function(a) { return '<th style="' + th + '">' + a.t.ico + ' ' + a.t.lbl + '</th><th style="' + th + ';background:#0d1b2a">SOH</th>'; }).join('') + '</tr>';
+            var trs = rows.map(function(r) {
+                var e = r.e || {};
+                return '<tr><td style="' + td + ';font-weight:800;background:#eef2ff">' + escapeHtml(e.code || '') + '</td><td style="' + td + ';font-size:10px">' + escapeHtml(e.type || '') + '</td><td style="' + td + '">' + escapeHtml(e.oil || '') + '</td><td style="' + td + ';font-size:10px">' + escapeHtml(e.engine || '') + '</td>' +
+                    an.map(function(a) {
+                        var c = r.c && r.c[a.t.k]; if (!c) return '<td style="' + td + '"></td><td style="' + td + '"></td>';
+                        var m = a.by[pmKey(c.pn)] || {};
+                        var cell = !m.found ? '<span style="color:#94a3b8">N/A</span>' : (m.qty > 0 ? '<b style="color:#166534">' + m.qty + '</b>' : '<b style="color:#b91c1c">0</b>');
+                        return '<td dir="ltr" style="' + td + '">' + escapeHtml(c.pn) + '</td><td title="' + escapeHtml(m.desc || 'غير موجود في SOH') + (c.sheet != null ? ' — الشيت القديم: ' + c.sheet : '') + '" style="' + td + ';background:' + (!m.found ? '#f8fafc' : (m.qty > 0 ? '#dcfce7' : '#fee2e2')) + '">' + cell + '</td>';
+                    }).join('') + '</tr>';
+            }).join('');
+            var ctl = an.map(function(a) {
+                var s = PM_ST[a.st];
+                return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid #e2e8f0"><b style="font-size:12.5px;min-width:120px">' + a.t.ico + ' ' + a.t.lbl + '</b>' +
+                    '<span style="font-size:11.5px;color:#475569">الرصيد <b>' + a.pooled + '</b></span><span style="font-size:11px;color:#64748b">الحد الأدنى</span>' +
+                    '<input type="number" min="0" step="any" value="' + a.min + '" ' + (edit ? '' : 'readonly ') + 'onchange="pmSetMin(\'' + g.id + '\',\'' + a.t.k + '\',this.value)" style="width:56px;padding:4px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-family:inherit">' +
+                    '<span style="font-size:11px;font-weight:800;border-radius:8px;padding:3px 10px;color:' + s.c + ';background:' + s.bg + '">' + s.lbl + '</span>' + (a.order > 0 ? '<span style="font-size:12px;font-weight:800;color:#b91c1c">اطلب ' + a.order + '</span>' : '') + '</div>';
+            }).join('');
+            body = '<div style="margin-top:10px;overflow:auto;border-radius:10px;border:1px solid #e2e8f0"><table style="border-collapse:collapse;min-width:100%"><thead>' + head + '</thead><tbody>' + trs + '</tbody></table></div>' +
+                ((g.belts || []).length ? '<div style="font-size:11.5px;margin-top:6px"><b>⚙️ السيور:</b> ' + g.belts.map(function(b) { return escapeHtml(b.text); }).join(' • ') + '</div>' : '') + '<div style="margin-top:8px">' + ctl + '</div>';
+        }
         return '<div style="background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px rgba(13,27,42,.08)">' +
-            '<div onclick="pmToggle(\'' + g.id + '\')" style="display:flex;align-items:center;gap:8px;cursor:pointer"><div style="font-weight:800;font-size:14px;color:#0d1b2a;flex:1">🧩 ' + escapeHtml(g.name || g.id) + ' <span style="font-size:11px;color:#64748b;font-weight:600">• ' + eqN + ' معدة</span></div>' +
+            '<div onclick="pmToggle(\'' + g.id + '\')" style="display:flex;align-items:center;gap:8px;cursor:pointer"><div style="font-weight:800;font-size:14px;color:#0d1b2a;flex:1">🧩 ' + escapeHtml(g.name || g.id) + ' <span style="font-size:11px;color:#64748b;font-weight:600">• ' + eq.length + ' معدة</span></div>' +
             (edit ? '<span onclick="event.stopPropagation();pmRename(\'' + g.id + '\')" style="font-size:13px">✏️</span>' : '') + '<span style="color:#64748b">' + (open ? '▲' : '▼') + '</span></div>' +
-            '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">' + (g.equipment || []).map(function(e) { return '<span title="' + escapeHtml([e.type, e.engine, e.oil].filter(Boolean).join(' • ')) + '" style="background:#eef2ff;color:#3730a3;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700">' + escapeHtml(e.code) + '</span>'; }).join('') + '</div>' +
+            '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">' + eq.map(function(e) { return '<span style="background:#eef2ff;color:#3730a3;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700">' + escapeHtml(e.code) + '</span>'; }).join('') + '</div>' +
             '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">' + an.map(pill).join('') + '</div>' + body + '</div>';
     }).join('');
-    var pct = tot.parts ? Math.round(tot.matched / tot.parts * 100) : 0, meta = (pmData && pmData.meta) || {};
+    var meta = (pmData && pmData.meta) || {};
     var chip = function(v, l, c) { return '<div style="flex:1;background:' + c + ';color:#fff;border-radius:12px;padding:8px 4px;text-align:center"><div style="font-size:17px;font-weight:800">' + v + '</div><div style="font-size:10px;opacity:.92">' + l + '</div></div>'; };
-    pg.innerHTML = '<div style="max-width:720px;margin:0 auto;padding:12px">' +
-        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><button onclick="document.getElementById(\'pm-page\').remove()" style="border:none;background:#fff;border-radius:10px;padding:8px 12px;font-size:16px;cursor:pointer">✕</button><div style="font-size:17px;font-weight:800;color:#0d1b2a;flex:1">🧩 مجموعات الفلاتر</div></div>' +
-        (groups.length ? '<div style="display:flex;gap:6px;margin-bottom:8px">' + chip(groups.length, 'مجموعة', '#0284c7') + chip(tot.eq, 'معدة', '#7c3aed') + chip(pct + '%', 'مطابق مع SOH', '#059669') + chip(tot.shortLines, 'نوع فلتر ناقص', tot.shortLines ? '#dc2626' : '#64748b') + '</div>' +
-            '<div style="font-size:11px;color:#64748b;margin-bottom:10px;text-align:center">' + (meta.fileName ? '📄 ' + escapeHtml(meta.fileName) + ' — ' : '') + (meta.updatedAt ? 'آخر تحديث ' + new Date(meta.updatedAt).toLocaleDateString('ar-EG') : '') + ' — المتوفر محسوب من آخر ملف SOH مرفوع</div>' : '') +
-        '<div style="display:flex;gap:8px;margin-bottom:12px"><button onclick="pmOpenOrder()" style="flex:1;border:none;background:linear-gradient(135deg,#dc2626,#b45309);color:#fff;border-radius:12px;padding:11px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">📋 طلبية نواقص الفلاتر</button>' +
-        (edit ? '<button onclick="pmOpenImport()" style="flex:1;border:none;background:linear-gradient(135deg,#0284c7,#075985);color:#fff;border-radius:12px;padding:11px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">📥 تحديث من ملف PM</button>' : '') + '</div>' +
+    pg.innerHTML = '<div style="max-width:900px;margin:0 auto;padding:12px">' +
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><button onclick="document.getElementById(\'pm-page\').remove()" style="border:none;background:#fff;border-radius:10px;padding:8px 12px;font-size:16px;cursor:pointer">✕</button><div style="font-size:17px;font-weight:800;color:#0d1b2a;flex:1">🧩 مجموعات الفلاتر (PM)</div></div>' +
+        (groups.length ? '<div style="display:flex;gap:6px;margin-bottom:8px">' + chip(groups.length, 'مجموعة', '#0284c7') + chip(tot.eq, 'معدة', '#7c3aed') + chip(tot.need, 'NEED ORDER', tot.need ? '#dc2626' : '#64748b') + chip(tot.warn, 'WARNING', tot.warn ? '#ca8a04' : '#64748b') + '</div>' +
+            '<div style="font-size:11px;color:#64748b;margin-bottom:8px;text-align:center">' + (meta.fileName ? '📄 ' + escapeHtml(meta.fileName) + ' — ' : '') + (meta.updatedAt ? 'آخر تحديث للمجموعات ' + new Date(meta.updatedAt).toLocaleDateString('ar-EG') + ' — ' : '') + 'الأرصدة من آخر ملف SOH (' + ix.count + ' صنف)</div>' : '') +
+        '<div style="display:flex;gap:8px;margin-bottom:8px;align-items:center;flex-wrap:wrap"><button onclick="pmOpenOrder()" style="flex:1;min-width:160px;border:none;background:linear-gradient(135deg,#dc2626,#b45309);color:#fff;border-radius:12px;padding:11px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">📋 طلبية نواقص الفلاتر</button>' +
+        (edit ? '<button onclick="pmOpenImport()" style="flex:1;min-width:160px;border:none;background:linear-gradient(135deg,#0284c7,#075985);color:#fff;border-radius:12px;padding:11px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">📥 تحديث من ملف PM</button>' : '') + '</div>' +
+        (groups.length ? '<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#475569;margin-bottom:12px;background:#fff;border-radius:12px;padding:8px 12px"><span>الحد الأدنى الافتراضي لكل نوع فلتر في المجموعة:</span><input type="number" min="0" step="any" value="' + pmDefMin() + '" ' + (edit ? '' : 'readonly ') + 'onchange="pmSetDefMin(this.value)" style="width:56px;padding:4px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-family:inherit"><span style="color:#94a3b8;font-size:11px">أقل = NEED ORDER • يساوي = WARNING • أكبر = OK</span></div>' : '') +
         (groups.length ? cards : '<div style="text-align:center;color:#94a3b8;padding:40px 10px;font-size:13px">لا توجد مجموعات فلاتر بعد — ارفع ملف PM (شيت «فلاتر الصيانه») من «📥 تحديث من ملف PM» أو من صفحة الاستيراد</div>') + '</div>';
+    pg.scrollTop = scrollY;
 }
 function pmToggle(id) { pmOpen[id] = !pmOpen[id]; pmRenderPage(); }
-function pmSetPer(gid, k, v) { if (!pmCanEdit()) return; v = parseFloat(v); if (isNaN(v) || v < 0) v = 1; fbDb.ref('appSettings/filterGroups/groups/' + gid + '/perEq/' + k).set(v); }
+function pmSetMin(gid, k, v) { if (!pmCanEdit()) return; v = parseFloat(v); if (isNaN(v) || v < 0) v = pmDefMin(); fbDb.ref('appSettings/filterGroups/groups/' + gid + '/min/' + k).set(v); }
+function pmSetDefMin(v) { if (!pmCanEdit()) return; v = parseFloat(v); if (isNaN(v) || v < 0) v = 2; fbDb.ref('appSettings/filterGroups/meta/defaultMin').set(v); }
 function pmRename(gid) {
     var g = ((pmData && pmData.groups) || {})[gid]; if (!g) return;
     var n = prompt('اسم المجموعة:', g.name || ''); if (n && n.trim()) fbDb.ref('appSettings/filterGroups/groups/' + gid + '/name').set(n.trim());
 }
-// ---- طلبية نواقص الفلاتر
+// ---- طلبية نواقص الفلاتر: كل نوع فلتر في مجموعة حالته NEED ORDER (الرصيد أقل من الحد الأدنى)
 function pmOrderRows() {
     var ix = pmIndex(), rows = [];
     pmGroupsArr().forEach(function(g) {
-        pmAnalyze(g, ix, pmCycles).forEach(function(a) {
-            if (a.short <= 0) return;
-            var rec = a.parts.filter(function(p) { return p.found; }).slice(0, 3).map(function(p) { return p.pn; });
-            if (!rec.length) rec = a.parts.slice(0, 3).map(function(p) { return p.pn; });
-            rows.push({ group: g.name || g.id, eq: (g.equipment || []).length, type: a.t.lbl, need: a.need, avail: a.avail, short: a.short, rec: rec.join(' / '), known: a.matched > 0 });
+        pmAnalyze(g, ix).forEach(function(a) {
+            if (a.order <= 0) return;
+            var rec = a.parts.filter(function(p) { return a.by[pmKey(p.pn)].found; }).slice(0, 3).map(function(p) { return p.pn; }), known = rec.length > 0;
+            if (!known) rec = a.parts.slice(0, 3).map(function(p) { return p.pn; });
+            rows.push({ group: g.name || g.id, type: a.t.lbl, min: a.min, avail: a.pooled, order: a.order, rec: rec.join(' / '), main: rec[0] || '', known: known });
         });
     });
     return rows;
+}
+// إجمالي الطلب لكل رقم فلتر مقترح (لو مجموعتين محتاجين نفس الرقم بيتجمعوا)
+function pmOrderTotals(rows) {
+    var m = {}; rows.forEach(function(r) { var k = pmKey(r.main) || r.main; (m[k] = m[k] || { pn: r.main, type: r.type, qty: 0, groups: [] }); m[k].qty += r.order; if (m[k].groups.indexOf(r.group) < 0) m[k].groups.push(r.group); });
+    return Object.keys(m).map(function(k) { return m[k]; }).sort(function(a, b) { return b.qty - a.qty; });
 }
 function pmOpenOrder() {
     var old = document.getElementById('pm-order'); if (old) old.remove();
     var ov = document.createElement('div'); ov.id = 'pm-order';
     ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:99995;display:flex;align-items:center;justify-content:center;padding:12px';
-    ov.innerHTML = '<div style="background:#fff;border-radius:16px;padding:14px;width:100%;max-width:640px;direction:rtl;font-family:inherit;max-height:94vh;overflow:auto"><div style="font-size:16px;font-weight:800;color:#0d1b2a;margin-bottom:4px">📋 طلبية نواقص الفلاتر</div>' +
-        '<div style="font-size:11.5px;color:#64748b;line-height:1.7;margin-bottom:8px">المطلوب = عدد معدات المجموعة × عدد الفلتر لكل معدة × عدد الدورات. المتوفر = مجموع SOH لكل المقاسات البديلة في المجموعة.</div>' +
-        '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><span style="font-size:12.5px;font-weight:700">عدد دورات الصيانة المطلوب تغطيتها:</span><input type="number" min="1" max="12" value="' + pmCycles + '" onchange="pmCycles=Math.max(1,parseInt(this.value)||1);pmRenderOrder()" style="width:64px;padding:7px;border:1px solid #cbd5e1;border-radius:9px;text-align:center;font-family:inherit"></div>' +
+    ov.innerHTML = '<div style="background:#fff;border-radius:16px;padding:14px;width:100%;max-width:680px;direction:rtl;font-family:inherit;max-height:94vh;overflow:auto"><div style="font-size:16px;font-weight:800;color:#0d1b2a;margin-bottom:4px">📋 طلبية نواقص الفلاتر</div>' +
+        '<div style="font-size:11.5px;color:#64748b;line-height:1.7;margin-bottom:8px">بتدخل الطلبية كل نوع فلتر في مجموعة رصيده في SOH (مجموع أرقامه البديلة) أقل من الحد الأدنى. كمية الطلب = الحد الأدنى − الرصيد. بدون أي اعتماد على المعدات أو خطط الصيانة.</div>' +
         '<div id="pm-order-body"></div><div style="display:flex;gap:8px;margin-top:12px"><button onclick="pmPrintOrder()" style="flex:1;padding:11px;background:#0284c7;color:#fff;border:none;border-radius:12px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">🖨️ طباعة</button>' +
         '<button onclick="pmExportOrder()" style="flex:1;padding:11px;background:#059669;color:#fff;border:none;border-radius:12px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">📊 Excel</button>' +
         '<button onclick="document.getElementById(\'pm-order\').remove()" style="flex:1;padding:11px;background:#f1f5f9;color:#475569;border:none;border-radius:12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer">إغلاق</button></div></div>';
     document.body.appendChild(ov); pmRenderOrder();
 }
+function pmOrderTable(rows, th, td) {
+    return '<table style="width:100%;border-collapse:collapse"><thead><tr><th style="' + th + '">المجموعة</th><th style="' + th + '">النوع</th><th style="' + th + '">الحد الأدنى</th><th style="' + th + '">الرصيد</th><th style="' + th + '">اطلب</th><th style="' + th + '">الأرقام المقترحة</th></tr></thead><tbody>' +
+        rows.map(function(r) { return '<tr><td style="' + td + ';text-align:right">' + escapeHtml(r.group) + '</td><td style="' + td + '">' + escapeHtml(r.type) + '</td><td style="' + td + '">' + r.min + '</td><td style="' + td + '">' + r.avail + '</td><td style="' + td + ';font-weight:800;color:#b91c1c">' + r.order + '</td><td style="' + td + ';font-size:11px" dir="ltr">' + escapeHtml(r.rec) + (r.known ? '' : ' ⚠️') + '</td></tr>'; }).join('') + '</tbody></table>';
+}
 function pmRenderOrder() {
-    var b = document.getElementById('pm-order-body'); if (!b) return; var rows = pmOrderRows();
+    var b = document.getElementById('pm-order-body'); if (!b) return; var rows = pmOrderRows(), tots = pmOrderTotals(rows);
     var th = 'padding:6px 4px;font-size:11px;color:#64748b;text-align:center;border-bottom:1px solid #e2e8f0', td = 'padding:6px 4px;font-size:12px;text-align:center;border-bottom:1px solid #f1f5f9';
-    b.innerHTML = rows.length ? '<div style="font-size:12px;font-weight:800;color:#b91c1c;margin-bottom:6px">' + rows.length + ' بند ناقص — إجمالي العجز ' + rows.reduce(function(s, r) { return s + r.short; }, 0) + ' فلتر</div><div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="' + th + '">المجموعة</th><th style="' + th + '">النوع</th><th style="' + th + '">مطلوب</th><th style="' + th + '">متوفر</th><th style="' + th + '">العجز</th><th style="' + th + '">الأرقام المقترحة للطلب</th></tr></thead><tbody>' +
-        rows.map(function(r) { return '<tr><td style="' + td + ';text-align:right">' + escapeHtml(r.group) + '</td><td style="' + td + '">' + escapeHtml(r.type) + '</td><td style="' + td + '">' + r.need + '</td><td style="' + td + '">' + r.avail + '</td><td style="' + td + ';font-weight:800;color:#b91c1c">' + r.short + '</td><td style="' + td + ';font-size:11px" dir="ltr">' + escapeHtml(r.rec) + (r.known ? '' : ' ⚠️') + '</td></tr>'; }).join('') + '</tbody></table></div><div style="font-size:10.5px;color:#94a3b8;margin-top:6px">⚠️ = مفيش أي مقاس من النوع ده موجود في ملف SOH، الأرقام المقترحة من قايمة الشيت.</div>'
-        : '<div style="text-align:center;color:#047857;padding:24px;font-size:13px;font-weight:700">✅ مفيش نواقص — المتوفر في SOH يغطي المطلوب</div>';
+    b.innerHTML = rows.length ? '<div style="font-size:12px;font-weight:800;color:#b91c1c;margin-bottom:6px">' + rows.length + ' بند NEED ORDER — إجمالي ' + rows.reduce(function(s, r) { return s + r.order; }, 0) + ' فلتر</div><div style="overflow:auto">' + pmOrderTable(rows, th, td) + '</div>' +
+        '<div style="font-size:12px;font-weight:800;color:#0d1b2a;margin:12px 0 6px">إجمالي الطلب بالرقم المقترح (الأول في كل بند)</div><div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="' + th + '">رقم الفلتر</th><th style="' + th + '">النوع</th><th style="' + th + '">الكمية</th><th style="' + th + '">المجموعات</th></tr></thead><tbody>' +
+        tots.map(function(r) { return '<tr><td style="' + td + ';font-weight:800" dir="ltr">' + escapeHtml(r.pn) + '</td><td style="' + td + '">' + escapeHtml(r.type) + '</td><td style="' + td + ';font-weight:800;color:#b91c1c">' + r.qty + '</td><td style="' + td + ';font-size:10.5px">' + escapeHtml(r.groups.join(' • ')) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+        '<div style="font-size:10.5px;color:#94a3b8;margin-top:6px">⚠️ = مفيش أي رقم من النوع ده موجود في ملف SOH، الأرقام المقترحة من قايمة الشيت.</div>'
+        : '<div style="text-align:center;color:#047857;padding:24px;font-size:13px;font-weight:700">✅ مفيش نواقص — كل الأنواع رصيدها في SOH مش أقل من الحد الأدنى</div>';
 }
 function pmPrintOrder() {
     var rows = pmOrderRows(); if (!rows.length) { showToast('مفيش نواقص للطباعة', true); return; }
     var w = window.open('', '_blank'); if (!w) { showToast('اسمح بالنوافذ المنبثقة', true); return; }
-    var who = (currentUser && (currentUser.name || currentUser.username)) || 'مستخدم', now = new Date();
-    w.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>طلبية نواقص الفلاتر</title><style>@page{size:A4 portrait;margin:8mm}body{font-family:Arial;direction:rtl;font-size:11px}table{width:100%;border-collapse:collapse}th{background:#0d1b2a;color:#fff;padding:5px;font-size:10.5px}td{padding:4px 5px;border-bottom:1px solid #e2e8f0;text-align:center}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.foot{margin-top:14px;text-align:center;font-size:9.5px;color:#475569;border-top:1px solid #cbd5e1;padding-top:4px}</style></head><body>' +
-        reportHeaderHtml('طلبية نواقص الفلاتر', 'تغطية ' + pmCycles + ' دورة صيانة — حسب آخر SOH') +
-        '<table><thead><tr><th>#</th><th>المجموعة</th><th>النوع</th><th>مطلوب</th><th>متوفر</th><th>العجز</th><th>الأرقام المقترحة</th></tr></thead><tbody>' +
-        rows.map(function(r, i) { return '<tr><td>' + (i + 1) + '</td><td style="text-align:right">' + escapeHtml(r.group) + '</td><td>' + escapeHtml(r.type) + '</td><td>' + r.need + '</td><td>' + r.avail + '</td><td><b>' + r.short + '</b></td><td dir="ltr">' + escapeHtml(r.rec) + '</td></tr>'; }).join('') +
-        '</tbody></table><div class="foot">تم إصدار التقرير آليًا من برنامج EMS - SAP بتاريخ ' + now.toLocaleDateString('ar-EG') + ' ' + now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + ' بواسطة ' + escapeHtml(who) + '</div><script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script></body></html>');
+    var who = (currentUser && (currentUser.name || currentUser.username)) || 'مستخدم', now = new Date(), tots = pmOrderTotals(rows);
+    var th = 'background:#0d1b2a;color:#fff;padding:5px;font-size:10.5px', td = 'padding:4px 5px;border-bottom:1px solid #e2e8f0;text-align:center';
+    w.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>طلبية نواقص الفلاتر</title><style>@page{size:A4 portrait;margin:8mm}body{font-family:Arial;direction:rtl;font-size:11px}table{width:100%;border-collapse:collapse;margin-bottom:12px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.foot{margin-top:14px;text-align:center;font-size:9.5px;color:#475569;border-top:1px solid #cbd5e1;padding-top:4px}</style></head><body>' +
+        reportHeaderHtml('طلبية نواقص الفلاتر', 'حسب آخر ملف SOH') + pmOrderTable(rows, th, td) +
+        '<h4 style="margin:8px 0">إجمالي الطلب بالرقم المقترح</h4><table><thead><tr><th style="' + th + '">رقم الفلتر</th><th style="' + th + '">النوع</th><th style="' + th + '">الكمية</th><th style="' + th + '">المجموعات</th></tr></thead><tbody>' +
+        tots.map(function(r) { return '<tr><td style="' + td + '" dir="ltr"><b>' + escapeHtml(r.pn) + '</b></td><td style="' + td + '">' + escapeHtml(r.type) + '</td><td style="' + td + '"><b>' + r.qty + '</b></td><td style="' + td + '">' + escapeHtml(r.groups.join(' • ')) + '</td></tr>'; }).join('') + '</tbody></table>' +
+        '<div class="foot">تم إصدار التقرير آليًا من برنامج EMS - SAP بتاريخ ' + now.toLocaleDateString('ar-EG') + ' ' + now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + ' بواسطة ' + escapeHtml(who) + '</div><script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script></body></html>');
     w.document.close();
 }
 function pmExportOrder() {
     var rows = pmOrderRows(); if (!rows.length) { showToast('مفيش نواقص للتصدير', true); return; }
-    var aoa = [['المجموعة', 'عدد المعدات', 'نوع الفلتر', 'المطلوب', 'المتوفر (SOH)', 'العجز', 'الأرقام المقترحة للطلب']].concat(rows.map(function(r) { return [r.group, r.eq, r.type, r.need, r.avail, r.short, r.rec]; }));
-    var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'نواقص الفلاتر'); XLSX.writeFile(wb, 'طلبية نواقص الفلاتر.xlsx');
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['المجموعة', 'نوع الفلتر', 'الحد الأدنى', 'الرصيد (SOH)', 'اطلب', 'الأرقام المقترحة']].concat(rows.map(function(r) { return [r.group, r.type, r.min, r.avail, r.order, r.rec]; }))), 'نواقص الفلاتر');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['رقم الفلتر', 'النوع', 'الكمية', 'المجموعات']].concat(pmOrderTotals(rows).map(function(r) { return [r.pn, r.type, r.qty, r.groups.join(' • ')]; }))), 'إجمالي الطلب');
+    XLSX.writeFile(wb, 'طلبية نواقص الفلاتر.xlsx');
 }
-// ---- استيراد ملف PM (تحديث): بيستبدل مجموعات الفلاتر بالكامل ويحتفظ بأسماء المجموعات وإعدادات عدد/معدة
+// ---- استيراد ملف PM (تحديث دوري): بيستبدل المجموعات بالكامل ويحتفظ بأسماء المجموعات والحد الأدنى
 var PM_IMP = null;
 function pmOpenImport() {
     if (!pmCanEdit()) { showToast('⛔ غير مصرح', true); return; }
@@ -26635,7 +26671,7 @@ function pmOpenImport() {
     var ov = document.createElement('div'); ov.id = 'pm-import';
     ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:99996;display:flex;align-items:center;justify-content:center;padding:12px';
     ov.innerHTML = '<div style="background:#fff;border-radius:16px;padding:16px;width:100%;max-width:540px;direction:rtl;font-family:inherit;max-height:94vh;overflow:auto"><div style="font-size:16px;font-weight:800;color:#0d1b2a;margin-bottom:4px">🧩 تحديث مجموعات الفلاتر من ملف PM</div>' +
-        '<div style="font-size:11.5px;color:#64748b;line-height:1.7;margin-bottom:10px">ارفع ملف PM اللي بيتدوّن فيه يوميًا. البرنامج بيقرا شيت «فلاتر الصيانه» (المجموعات والمعدات وأرقام الفلاتر) ويستبدل المجموعات المحفوظة بيها، ويحتفظ بأسماء المجموعات وإعدادات «عدد/معدة». المتوفر بيتحسب من ملف SOH مش من أرقام الشيت.</div>' +
+        '<div style="font-size:11.5px;color:#64748b;line-height:1.7;margin-bottom:10px">ارفع ملف PM المحدّث. البرنامج بيقرا شيت «فلاتر الصيانه» بنفس ترتيب صفوفه ويستبدل المجموعات المحفوظة، ويحتفظ بأسماء المجموعات وقيم الحد الأدنى. الأرصدة بتتحسب دايمًا من آخر ملف SOH مرفوع (مش من أرقام الشيت).</div>' +
         '<input type="file" id="pm-file" accept=".xlsx,.xls" style="width:100%;margin-bottom:10px"><div id="pm-imp-body"></div>' +
         '<div style="display:flex;gap:8px;margin-top:12px"><button id="pm-go" onclick="pmImportApply()" disabled style="flex:2;padding:12px;background:#059669;color:#fff;border:none;border-radius:12px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;opacity:.5">✅ تحديث المجموعات</button>' +
         '<button onclick="document.getElementById(\'pm-import\').remove()" style="flex:1;padding:12px;background:#f1f5f9;color:#475569;border:none;border-radius:12px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer">إغلاق</button></div></div>';
@@ -26660,19 +26696,18 @@ function pmImportFile(file) {
     rd.readAsArrayBuffer(file);
 }
 function pmImportRender() {
-    var body = document.getElementById('pm-imp-body'), res = PM_IMP.res, ix = pmIndex(), parts = 0, matched = 0, unmatched = [];
+    var body = document.getElementById('pm-imp-body'), res = PM_IMP.res, ix = pmIndex(), parts = 0, matched = 0, need = 0;
+    var td = 'padding:5px;font-size:12px;text-align:center;border-bottom:1px solid #f1f5f9';
     var rows = res.groups.map(function(g) {
-        var an = pmAnalyze(g, ix, 1), np = 0, nm = 0;
-        an.forEach(function(a) { np += a.parts.length; nm += a.matched; a.parts.forEach(function(p) { if (!p.found && unmatched.length < 400) unmatched.push(p.pn); }); });
-        parts += np; matched += nm;
-        return '<tr><td style="padding:5px;font-size:12px;text-align:right;border-bottom:1px solid #f1f5f9">' + escapeHtml(g.name) + '</td><td style="padding:5px;font-size:12px;text-align:center;border-bottom:1px solid #f1f5f9">' + g.equipment.length + '</td><td style="padding:5px;font-size:12px;text-align:center;border-bottom:1px solid #f1f5f9">' + np + '</td><td style="padding:5px;font-size:12px;text-align:center;border-bottom:1px solid #f1f5f9;color:' + (nm ? '#047857' : '#94a3b8') + '">' + nm + '</td></tr>';
+        var an = pmAnalyze(g, ix), np = 0, nm = 0, nn = 0; an.forEach(function(a) { np += a.parts.length; nm += a.matched; if (a.st === 'need') nn++; });
+        parts += np; matched += nm; need += nn;
+        return '<tr><td style="' + td + ';text-align:right">' + escapeHtml(g.name) + '</td><td style="' + td + '">' + g.rows.filter(function(r) { return r.e; }).length + '</td><td style="' + td + '">' + np + '</td><td style="' + td + ';color:' + (nm ? '#047857' : '#94a3b8') + '">' + nm + '</td><td style="' + td + ';color:' + (nn ? '#b91c1c' : '#94a3b8') + '">' + nn + '</td></tr>';
     }).join('');
     var chip = function(v, l, c) { return '<div style="flex:1;background:' + c + ';color:#fff;border-radius:11px;padding:7px 4px;text-align:center"><div style="font-size:17px;font-weight:800">' + v + '</div><div style="font-size:10px;opacity:.92">' + l + '</div></div>'; };
-    var inv = (typeof inventoryItems !== 'undefined' && inventoryItems) ? inventoryItems.length : 0;
     body.innerHTML = '<div style="font-size:12px;color:#334155;margin-bottom:8px">📄 ' + escapeHtml(PM_IMP.file) + ' — شيت «' + escapeHtml(res.sheet) + '»</div>' +
-        '<div style="display:flex;gap:6px;margin-bottom:8px">' + chip(res.groups.length, 'مجموعة', '#0284c7') + chip(res.groups.reduce(function(s, g) { return s + g.equipment.length; }, 0), 'معدة', '#7c3aed') + chip(parts, 'رقم فلتر', '#475569') + chip(matched, 'مطابق مع SOH', '#059669') + '</div>' +
-        (inv ? '' : '<div style="font-size:11.5px;color:#92400e;background:#fffbeb;border-radius:10px;padding:7px 10px;margin-bottom:8px">⚠️ مفيش أصناف في المخزن حاليًا — ارفع ملف SOH الأول عشان المطابقة تشتغل.</div>') +
-        '<div style="max-height:230px;overflow:auto;border:1px solid #e2e8f0;border-radius:10px"><table style="width:100%;border-collapse:collapse"><thead style="background:#f8fafc"><tr><th style="padding:6px;font-size:11px;color:#64748b">المجموعة</th><th style="padding:6px;font-size:11px;color:#64748b">معدات</th><th style="padding:6px;font-size:11px;color:#64748b">أرقام</th><th style="padding:6px;font-size:11px;color:#64748b">مطابق</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+        '<div style="display:flex;gap:6px;margin-bottom:8px">' + chip(res.groups.length, 'مجموعة', '#0284c7') + chip(parts, 'رقم فلتر', '#475569') + chip(matched, 'موجود في SOH', '#059669') + chip(need, 'NEED ORDER', need ? '#dc2626' : '#64748b') + '</div>' +
+        (ix.count ? '' : '<div style="font-size:11.5px;color:#92400e;background:#fffbeb;border-radius:10px;padding:7px 10px;margin-bottom:8px">⚠️ مفيش أصناف في المخزن حاليًا — ارفع ملف SOH الأول عشان الأرصدة تظهر.</div>') +
+        '<div style="max-height:230px;overflow:auto;border:1px solid #e2e8f0;border-radius:10px"><table style="width:100%;border-collapse:collapse"><thead style="background:#f8fafc"><tr><th style="padding:6px;font-size:11px;color:#64748b">المجموعة</th><th style="padding:6px;font-size:11px;color:#64748b">معدات</th><th style="padding:6px;font-size:11px;color:#64748b">أرقام</th><th style="padding:6px;font-size:11px;color:#64748b">في SOH</th><th style="padding:6px;font-size:11px;color:#64748b">NEED ORDER</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
     var go = document.getElementById('pm-go'); go.disabled = false; go.style.opacity = '1';
 }
 function pmImportApply() {
@@ -26680,12 +26715,13 @@ function pmImportApply() {
     var old = (pmData && pmData.groups) || {}, oldArr = Object.keys(old).map(function(k) { return old[k]; }), groups = {}, who = (currentUser && (currentUser.name || currentUser.username)) || '';
     PM_IMP.res.groups.forEach(function(g, i) {
         var prev = oldArr.find(function(o) { return o.sig && o.sig === g.sig; });
-        var rec = { order: i + 1, sig: g.sig, name: (prev && prev.name) || g.name, equipment: g.equipment, filters: g.filters };
+        var rec = { order: i + 1, sig: g.sig, name: (prev && prev.name) || g.name, rows: g.rows };
         if (g.belts.length) rec.belts = g.belts;
-        if (prev && prev.perEq) rec.perEq = prev.perEq;
+        if (prev && prev.min) rec.min = prev.min;
         groups['g' + (i + 1)] = rec;
     });
-    fbDb.ref('appSettings/filterGroups').set({ meta: { updatedAt: new Date().toISOString(), fileName: PM_IMP.file, updatedBy: who }, groups: groups }).then(function() {
+    var meta = { updatedAt: new Date().toISOString(), fileName: PM_IMP.file, updatedBy: who }; if (pmData && pmData.meta && pmData.meta.defaultMin != null) meta.defaultMin = pmData.meta.defaultMin;
+    fbDb.ref('appSettings/filterGroups').set({ meta: meta, groups: groups }).then(function() {
         showToast('✅ اتحدّثت مجموعات الفلاتر (' + PM_IMP.res.groups.length + ' مجموعة)');
         var m = document.getElementById('pm-import'); if (m) m.remove();
     }).catch(function(e) { showToast('❌ فشل الحفظ: ' + (e && e.message || e), true); });
