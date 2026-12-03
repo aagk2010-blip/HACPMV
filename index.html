@@ -1986,7 +1986,6 @@ html:not([data-theme="dark"]) #view-home #home-hr-section div[style*="font-size:
   <div id="view-inventory" style="display:none"><div style="padding:14px"><div class="search-box" style="margin-bottom:8px"><span>🔍</span><input type="text" id="search-inventory" placeholder="بحث باسم أو رقم قطعة..."></div><div class="search-box"><span>🏷️</span><select id="category-filter"><option value="all">جميع الأصناف</option><option value="filter">فلاتر</option><option value="oil">زيوت</option><option value="tire">إطارات</option><option value="spare">قطع غيار</option><option value="other">أخرى</option></select></div><div class="home-quick-actions" style="padding:0 0 10px">
   <button id="add-inventory-btn" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">📦</span>إضافة صنف</button>
   <button id="export-inventory-excel-btn" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">📊</span>تصدير Excel</button>
-  <button id="order-report-btn" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">📋</span>طلبية نواقص</button>
   <button onclick="pmOpenGroupsPage()" class="home-quick-btn" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)"><span class="qi">🧩</span>مجموعات الفلاتر</button>
   <button id="fix-filter-category-btn" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)" onclick="fixMiscategorizedFilters()"><span class="qi">🔍</span>تصحيح الفلاتر</button>
   <button id="delete-all-inventory-btn" class="home-quick-btn" style="background:linear-gradient(135deg,#dc2626,#b91c1c)"><span class="qi">🗑️</span>حذف الكل</button>
@@ -4715,6 +4714,7 @@ var dataRetentionSettings = {
 };
 let maintenanceSchedules = [];
 let inventoryItems = [];
+var INV_LINKS_ENABLED = false; // الربط بين الفلاتر وبعضها وبين المعدات ملغي — الاعتماد على «مجموعات الفلاتر» فقط (البيانات القديمة محفوظة في Firebase ولم تُحذف)
 let equipmentFilterLinks = [];
 let equipmentOilLinks = [];
 let filterAlternatives = [];
@@ -5844,7 +5844,7 @@ function parseDateFromExcel(dateValue) {
 }
 
 function totalQty(item) {
-    return (item.qty || 0) + ((item.alts || []).reduce(function(sum, alt) { return sum + (alt.qty || 0); }, 0));
+    return (item && item.qty) || 0;
 }
 
 function getTotalAvailableWithAlternatives(filterId) {
@@ -6297,19 +6297,24 @@ function attachFirebaseListeners() {
     });
     
     listen('equipmentFilterLinks', function(snapshot) {
+        if (!INV_LINKS_ENABLED) return;
         equipmentFilterLinks = snapshotToArray(snapshot);
         debouncedRefresh();
     });
     
     listen('equipmentOilLinks', function(snapshot) {
+        if (!INV_LINKS_ENABLED) return;
         equipmentOilLinks = snapshotToArray(snapshot);
         debouncedRefresh();
     });
     
     listen('filterAlternatives', function(snapshot) {
+        if (!INV_LINKS_ENABLED) return;
         filterAlternatives = snapshotToArray(snapshot);
         debouncedRefresh();
     });
+
+    try { pmListen(); } catch (e) {}
 
     listen('pmHistory', function(snapshot) {
         pmHistory = snapshot.val() || {};
@@ -8488,16 +8493,6 @@ function openEquipmentDetail(id) {
         '<div><div class="detail-label"><span class="i18n-label" data-en="Last Maintenance" data-ar="آخر صيانة"></span></div><div class="detail-value">' + escapeHtml(equipment.lastMaintenanceDate || '—') + '</div></div>' +
         '<div><div class="detail-label"><span class="i18n-label" data-en="Meter at Last Maintenance" data-ar="العداد عند آخر صيانة"></span></div><div class="detail-value">' + (equipment.lastMaintenanceHours || 0) + ' س</div></div>' +
         '</div></div>';
-    
-    if (filtersHtml || oilsHtml || true) {
-        contentHtml += '<div class="detail-section"><div style="display:flex;justify-content:space-between;align-items:center"><div class="detail-label" style="margin:0">🔧 ' + RL('Filters &amp; oils used in this equipment&#39;s maintenance', 'الفلاتر والزيوت المستخدمة في صيانة هذه المعدة') + '</div>' +
-            (hasPermission('all') ? '<button onclick="openManageEquipmentFiltersModal(\'' + equipment.id + '\')" style="padding:6px 12px;border:none;border-radius:10px;background:linear-gradient(135deg,#0284c7,#075985);color:white;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap">⚙️ ' + RL('Manage', 'إدارة') + '</button>' : '') +
-            '</div>' +
-            (filtersHtml ? '<div style="margin-top:8px"><div style="font-size:11px;font-weight:700;color:#475569">🔧 ' + RL('Filters', 'الفلاتر') + '</div>' + filtersHtml + '</div>' : '') +
-            (oilsHtml ? '<div style="margin-top:8px"><div style="font-size:11px;font-weight:700;color:#475569">🛢️ ' + RL('Oils', 'الزيوت') + '</div>' + oilsHtml + '</div>' : '') +
-            (!filtersHtml && !oilsHtml ? '<div style="font-size:11.5px;color:#94a3b8;margin-top:6px">' + RL('No filters or oils linked to this equipment yet — press \"Manage\" to add them, so the shortage order can be calculated correctly', 'لا توجد فلاتر أو زيوت مربوطة بهذه المعدة بعد — اضغط \"⚙️ إدارة\" لإضافتها، عشان تقدر طلبية النواقص تتحسب صح') + '</div>' : '') +
-            '</div>';
-    }
     if (schedules.length) {
         contentHtml += '<div class="detail-section"><div class="detail-label">🔧 ' + RL('Scheduled Maintenance', 'الصيانات المجدولة') + '</div>' +
             schedules.map(function(s) {
@@ -8937,25 +8932,14 @@ function generateEquipmentMaintenanceOrder(eqId) {
     var equipment = equipmentData.find(function(e) { return e.id === eqId; });
     if (!equipment) return;
     
-    var neededFilters = equipmentFilterLinks.filter(function(l) { return l.equipmentId === equipment.code; }).map(function(link) {
-        var filterItem = inventoryItems.find(function(i) { return i.partNo === link.filterPartNo; });
-        return filterItem ? {
-            name: filterItem.name,
-            partNo: filterItem.partNo,
-            needed: link.quantityPerChange || 1,
-            qty: link.quantityPerChange || 1
-        } : null;
-    }).filter(Boolean);
-    
-    var neededOils = equipmentOilLinks.filter(function(l) { return l.equipmentId === equipment.code; }).map(function(link) {
-        var oilItem = inventoryItems.find(function(i) { return i.partNo === link.oilPartNo; });
-        return oilItem ? {
-            name: oilItem.name,
-            partNo: oilItem.partNo,
-            needed: link.quantityPerChange || 1,
-            qty: link.quantityPerChange || 1
-        } : null;
-    }).filter(Boolean);
+    // القطع من «مجموعات الفلاتر» (الأرقام المسجلة للمعدة دي في ملف PM) — مفيش ربط بالمخزن
+    pmListen();
+    var neededFilters = pmPartsForEquipment(equipment.code).map(function(p) {
+        return { name: p.lbl, partNo: p.pn, needed: 1, qty: 1 };
+    });
+    var neededOils = [];
+    if (!neededFilters.length) showToast('لا توجد فلاتر مسجلة لهذه المعدة في «مجموعات الفلاتر» (أو المجموعات لسه بتتحمّل)', true);
+
     
     var html = '<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>أمر صيانة ' + escapeHtml(equipment.code) + '</title>' +
         '<style>body{font-family:Arial;padding:20px}h1{color:#0d1b2a}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:8px;text-align:center}th{background:#0d1b2a;color:white}</style>' +
@@ -14655,55 +14639,28 @@ function renderInventory() {
                    (i.partNo && i.partNo.toLowerCase().indexOf(searchText) !== -1);
         });
     }
-    var filterNeeds = calculateAllFiltersNeeded();
-    var oilNeeds = calculateAllOilsNeeded();
-    var enhancedNeeds = calculateEnhancedOrderNeeds();
+    // الكروت بتعرض المخزون فقط — مفيش ربط بالمعدات ولا بدائل (الاعتماد على «مجموعات الفلاتر» للطلبيات)
     container.innerHTML = filtered.map(function(item) {
-        var total = totalQty(item);
-        var needed = 0;
-        if (item.category === 'filter') needed = filterNeeds[item.id] || 0;
-        else if (item.category === 'oil') needed = oilNeeds[item.id] || 0;
-        var linkedEq = item.category === 'filter' ? equipmentFilterLinks.filter(function(l) { return l.filterPartNo === item.partNo; }) : equipmentOilLinks.filter(function(l) { return l.oilPartNo === item.partNo; });
-        var linkedHtml = linkedEq.map(function(l) {
-            var eq = equipmentData.find(function(e) { return e.code === l.equipmentId; });
-            return eq ? escapeHtml(eq.name) + ' (' + (l.quantityPerChange || 1) + (item.category === 'oil' ? ' لتر' : '/صيانة') + ')' : '';
-        }).filter(Boolean).join(', ');
-        var alternatives = filterAlternatives.filter(function(alt) { return alt.mainFilterId === item.id; }).map(function(alt) {
-            var altItem = inventoryItems.find(function(i) { return i.id === alt.alternativeFilterId; });
-            return altItem ? { name: altItem.name, partNo: altItem.partNo, qty: altItem.qty || 0 } : null;
-        }).filter(Boolean);
-        var linkedAltsQty = alternatives.reduce(function(s, a) { return s + a.qty; }, 0);
-        var enhancedAvailable = enhancedNeeds[item.id] ? enhancedNeeds[item.id].available : total;
-        var enhancedShortage = enhancedNeeds[item.id] ? enhancedNeeds[item.id].shortage : Math.max(0, needed - total);
+        var qty = parseFloat(item.qty) || 0, minQ = parseFloat(item.minQty) || 0, low = qty <= minQ;
         return '<div class="inventory-item-card" onclick="showInventoryItemDetail(\'' + item.id + '\')">' +
             '<div class="card-header">' +
             '<div>' +
-            '<div class="card-title"><span class="c-ico">' + (item.category === 'oil' ? '🛢️' : filterAlternatives.find(function(a){return a.alternativeFilterId===item.id;}) ? '🔄' : item.category === 'filter' ? '🔧' : '📦') + '</span> ' + escapeHtml(item.name) + '</div>' +
-            '<div class="card-code">' + escapeHtml(item.partNo) + ' ' + getItemBadgeWithAltStatus(item) + '</div>' +
+            '<div class="card-title"><span class="c-ico">' + (item.category === 'oil' ? '🛢️' : item.category === 'filter' ? '🔧' : '📦') + '</span> ' + escapeHtml(item.name) + '</div>' +
+            '<div class="card-code">' + escapeHtml(item.partNo) + ' ' + getCategoryBadge(item.category) + '</div>' +
             (item.fullMaterial ? '<div class="card-code" style="font-size:9px;color:var(--info);margin-top:3px">📋 ' + escapeHtml(item.fullMaterial.substring(0, 50)) + (item.fullMaterial.length > 50 ? '...' : '') + '</div>' : '') +
-            '<div style="font-size:10px;color:var(--info)">🔄 دورة ' + (item.interval || 250) + ' س</div>' +
             '</div>' +
-            '<span class="badge ' + (enhancedShortage > 0 ? 'badge-maintenance' : 'badge-working') + '">' + enhancedAvailable + ' ' + item.unit + '</span>' +
+            '<span class="badge ' + (low ? 'badge-maintenance' : 'badge-working') + '">' + qty + ' ' + escapeHtml(item.unit || '') + '</span>' +
             '</div>' +
             '<div class="grid-3" style="margin-top:10px">' +
-            '<div><div class="detail-label"><span class="i18n-label" data-en="Original" data-ar="الأصلي"></span></div><div class="detail-value">' + item.qty + '</div></div>' +
-            '<div><div class="detail-label"><span class="i18n-label" data-en="Alternatives" data-ar="البدائل"></span></div><div class="detail-value">' + linkedAltsQty + '</div></div>' +
-            '<div><div class="detail-label"><span class="i18n-label" data-en="Total" data-ar="الإجمالي"></span></div><div class="detail-value" style="color:var(--primary);font-weight:700">' + (total + linkedAltsQty) + '</div></div>' +
+            '<div><div class="detail-label"><span class="i18n-label" data-en="Quantity" data-ar="الكمية"></span></div><div class="detail-value" style="color:var(--primary);font-weight:700">' + qty + '</div></div>' +
+            '<div><div class="detail-label"><span class="i18n-label" data-en="Minimum" data-ar="الحد الأدنى"></span></div><div class="detail-value">' + minQ + '</div></div>' +
+            '<div><div class="detail-label"><span class="i18n-label" data-en="Status" data-ar="الحالة"></span></div><div class="detail-value" style="color:' + (low ? 'var(--danger)' : 'var(--success)') + '">' + (low ? '⚠️ تحت الحد' : '✓ كافٍ') + '</div></div>' +
             '</div>' +
             (item.fullDescription && item.fullDescription !== item.name ? '<div style="font-size:10px;color:var(--gray);margin-top:5px;border-top:1px solid #eef2f6;padding-top:5px">📝 ' + escapeHtml(item.fullDescription.substring(0, 80)) + (item.fullDescription.length > 80 ? '...' : '') + '</div>' : '') +
-            '<div class="grid-3" style="margin-top:6px;background:' + (enhancedShortage > 0 ? '#fee2e2' : '#d1fae5') + ';padding:6px;border-radius:8px">' +
-            '<div><div class="detail-label">المطلوب (1000 س)</div><div class="detail-value" style="color:' + (enhancedShortage > 0 ? 'var(--danger)' : 'var(--success)') + '">' + needed + '</div></div>' +
-            '<div><div class="detail-label"><span class="i18n-label" data-en="Shortage" data-ar="النقص"></span></div><div class="detail-value" style="color:' + (enhancedShortage > 0 ? 'var(--danger)' : 'var(--success)') + '">' + (enhancedShortage > 0 ? enhancedShortage : '✓') + '</div></div>' +
-            '</div>' +
-            (alternatives.length ? '<div style="margin-top:6px;font-size:10px;color:var(--purple)">🔄 بدائل مرتبطة: ' + alternatives.map(function(a) { return escapeHtml(a.name); }).join(', ') + '</div>' : '') +
-            (linkedHtml ? '<div style="margin-top:6px;font-size:10px;color:var(--info)">🔗 يستخدم في: ' + linkedHtml + '</div>' : '') +
             '<div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
             (hasPermission('all') ? '<button onclick="event.stopPropagation();adjustInventoryQty(\'' + item.id + '\',-1)" class="qty-btn" style="background:var(--danger);color:white">-</button>' : '') +
-            '<span>' + total + ' ' + item.unit + '</span>' +
+            '<span>' + qty + ' ' + escapeHtml(item.unit || '') + '</span>' +
             (hasPermission('all') ? '<button onclick="event.stopPropagation();adjustInventoryQty(\'' + item.id + '\',1)" class="qty-btn" style="background:var(--success);color:white">+</button>' : '') +
-            (hasPermission('all') && item.category === 'filter' ? '<button onclick="event.stopPropagation();openLinkFilterModal(\'' + item.id + '\')" class="qty-btn" style="background:var(--info);color:white;width:auto;padding:0 12px">🔗 ربط بمعدات</button>' : '') +
-            (hasPermission('all') && item.category === 'oil' ? '<button onclick="event.stopPropagation();openLinkOilModal(\'' + item.id + '\')" class="qty-btn" style="background:var(--info);color:white;width:auto;padding:0 12px">🛢️ ربط الزيت بمعدات</button>' : '') +
-            (hasPermission('all') ? '<button onclick="event.stopPropagation();openFilterAlternativesModal(\'' + item.id + '\')" class="qty-btn" style="background:var(--purple);color:white;width:auto;padding:0 12px">🔄 بدائل</button>' : '') +
             '</div>' +
             (hasPermission('all') ? '<button onclick="event.stopPropagation();confirmDelete(\'inventoryItems\',\'' + item.id + '\')" class="save-btn" style="margin:10px 0 0 0;background:#fee2e2;color:var(--danger)">🗑️ <span class="i18n-label" data-en="Delete" data-ar="حذف"></span></button>' : '') +
             '</div>';
@@ -14715,58 +14672,18 @@ function renderInventory() {
 function showInventoryItemDetail(id) {
     var item = inventoryItems.find(function(i) { return i.id === id; });
     if (!item) return;
-    var total = totalQty(item);
-    var needed = 0;
-    if (item.category === 'filter') {
-        var filterNeeds = calculateAllFiltersNeeded();
-        needed = filterNeeds[item.id] || 0;
-    } else if (item.category === 'oil') {
-        var oilNeeds = calculateAllOilsNeeded();
-        needed = oilNeeds[item.id] || 0;
-    }
-    var linkedEq = item.category === 'filter' ? equipmentFilterLinks.filter(function(l) { return l.filterPartNo === item.partNo; }) : equipmentOilLinks.filter(function(l) { return l.oilPartNo === item.partNo; });
-    var linked = linkedEq.map(function(l) {
-        var eq = equipmentData.find(function(e) { return e.code === l.equipmentId; });
-        return eq ? { name: eq.name, code: eq.code, interval: eq.interval, qty: l.quantityPerChange } : null;
-    }).filter(Boolean);
-    var alternatives = filterAlternatives.filter(function(alt) { return alt.mainFilterId === item.id; }).map(function(alt) {
-        var altItem = inventoryItems.find(function(i) { return i.id === alt.alternativeFilterId; });
-        return altItem ? { name: altItem.name, partNo: altItem.partNo, qty: altItem.qty } : null;
-    }).filter(Boolean);
-    var enhancedAvailable = getTotalAvailableWithAlternatives(item.id);
-    var enhancedShortage = Math.max(0, needed - enhancedAvailable);
+    var total = totalQty(item), minQ = parseFloat(item.minQty) || 0, low = total <= minQ;
     var contentHtml = '<div class="detail-section"><div class="grid-2">' +
-        '<div><div class="detail-label"><span class="i18n-label" data-en="Category" data-ar="التصنيف"></span></div><div class="detail-value">' + getItemBadgeWithAltStatus(item) + '</div></div>' +
+        '<div><div class="detail-label"><span class="i18n-label" data-en="Category" data-ar="التصنيف"></span></div><div class="detail-value">' + getCategoryBadge(item.category) + '</div></div>' +
         '<div><div class="detail-label"><span class="i18n-label" data-en="Part No." data-ar="رقم القطعة"></span></div><div class="detail-value">' + escapeHtml(item.partNo) + '</div></div>' +
-        '<div><div class="detail-label"><span class="i18n-label" data-en="Original Quantity" data-ar="الكمية الأصلية"></span></div><div class="detail-value">' + item.qty + ' ' + item.unit + '</div></div>' +
-        '<div><div class="detail-label"><span class="i18n-label" data-en="Linked Alternatives" data-ar="البدائل المرتبطة"></span></div><div class="detail-value">' + alternatives.reduce(function(s, a) { return s + (a.qty || 0); }, 0) + ' ' + item.unit + '</div></div>' +
-        '<div><div class="detail-label"><span class="i18n-label" data-en="Total" data-ar="الإجمالي"></span></div><div class="detail-value" style="color:' + (enhancedShortage > 0 ? 'var(--danger)' : 'var(--success)') + '">' + enhancedAvailable + ' ' + item.unit + '</div></div>' +
-        '<div><div class="detail-label"><span class="i18n-label" data-en="Minimum" data-ar="الحد الأدنى"></span></div><div class="detail-value">' + item.minQty + ' ' + item.unit + '</div></div>' +
-        '<div><div class="detail-label"><span class="i18n-label" data-en="Change Interval" data-ar="دورة التغيير"></span></div><div class="detail-value">كل ' + (item.interval || 250) + ' س</div></div>' +
-        '<div><div class="detail-label">المطلوب (1000 س)</div><div class="detail-value">' + needed + ' ' + item.unit + '</div></div>' +
-        '<div><div class="detail-label"><span class="i18n-label" data-en="Status" data-ar="الحالة"></span></div><div class="detail-value">' + (enhancedShortage > 0 ? '⚠️ ناقص ' + enhancedShortage : '✅ كافٍ') + '</div></div>' +
+        '<div><div class="detail-label"><span class="i18n-label" data-en="Quantity" data-ar="الكمية"></span></div><div class="detail-value" style="color:' + (low ? 'var(--danger)' : 'var(--success)') + '">' + total + ' ' + escapeHtml(item.unit || '') + '</div></div>' +
+        '<div><div class="detail-label"><span class="i18n-label" data-en="Minimum" data-ar="الحد الأدنى"></span></div><div class="detail-value">' + minQ + ' ' + escapeHtml(item.unit || '') + '</div></div>' +
+        '<div><div class="detail-label"><span class="i18n-label" data-en="Status" data-ar="الحالة"></span></div><div class="detail-value">' + (low ? '⚠️ تحت الحد الأدنى' : '✅ كافٍ') + '</div></div>' +
         '<div><div class="detail-label"><span class="i18n-label" data-en="Price" data-ar="السعر"></span></div><div class="detail-value">' + formatNumber(item.price) + ' ج.م</div></div>' +
         '</div></div>';
     if (item.fullMaterial) contentHtml += '<div class="detail-section"><div class="detail-label">📋 <span class="i18n-label" data-en="Full Part Number" data-ar="رقم المادة كاملاً"></span></div><div class="detail-value">' + escapeHtml(item.fullMaterial) + '</div></div>';
     if (item.fullDescription) contentHtml += '<div class="detail-section"><div class="detail-label">📝 <span class="i18n-label" data-en="Full Description" data-ar="الوصف كاملاً"></span></div><div class="detail-value">' + escapeHtml(item.fullDescription) + '</div></div>';
     if (item.fullUnit) contentHtml += '<div class="detail-section"><div class="detail-label">📏 <span class="i18n-label" data-en="Original Unit" data-ar="الوحدة الأصلية"></span></div><div class="detail-value">' + escapeHtml(item.fullUnit) + '</div></div>';
-    if (alternatives.length) {
-        contentHtml += '<div class="detail-section"><div class="detail-label">🔄 <span class="i18n-label" data-en="Linked Alternatives" data-ar="بدائل مرتبطة"></span></div>' +
-            alternatives.map(function(alt) {
-                return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eef2f6">' +
-                    '<div><span style="font-weight:600">' + escapeHtml(alt.name) + '</span><br><span style="font-size:11px">' + escapeHtml(alt.partNo) + '</span></div>' +
-                    '<div><span class="detail-label">متوفر: ' + alt.qty + '</span></div></div>';
-            }).join('') + '</div>';
-    }
-    if (linked.length) {
-        contentHtml += '<div class="detail-section"><div class="detail-label">🔗 <span class="i18n-label" data-en="Equipment Used" data-ar="المعدات المستخدمة"></span></div>' +
-            linked.map(function(l) {
-                return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eef2f6">' +
-                    '<div><span style="font-weight:600">🏗️ ' + escapeHtml(l.name) + '</span><br><span style="font-size:11px">' + escapeHtml(l.code) + '</span></div>' +
-                    '<div><div class="detail-label"><span class="i18n-label" data-en="Qty/Service" data-ar="الكمية/صيانة"></span></div><div class="detail-value">' + l.qty + ' ' + (item.category === 'oil' ? 'لتر' : '') + '</div>' +
-                    '<div class="detail-label"><span class="i18n-label" data-en="Equipment Cycle" data-ar="دورة المعدة"></span></div><div class="detail-value">كل ' + l.interval + ' س</div></div></div>';
-            }).join('') + '</div>';
-    }
     if (item.notes) contentHtml += '<div class="detail-section"><div class="detail-label"><span class="i18n-label" data-en="Notes" data-ar="ملاحظات"></span></div><div class="detail-value">' + escapeHtml(item.notes) + '</div></div>';
     contentHtml += '<div class="grid-2" style="margin:12px 14px">';
     if (hasPermission('all')) {
@@ -22796,8 +22713,7 @@ function updateHomeStatsAndList() {
         var working = equipmentData.filter(function(e) { return e.status === 'يعمل'; }).length;
         var overdue = equipmentData.filter(function(e) { return e.status !== 'متوقف' && hoursRemaining(e) <= 0; }).length;
         var scheduled = maintenanceSchedules.filter(function(m) { return m.status === 'مجدول'; }).length;
-        var needs = calculateEnhancedOrderNeeds();
-        var shortagesCount = Object.values(needs).filter(function(n) { return n.shortage > 0; }).length;
+        var shortagesCount = 0; try { pmListen(); shortagesCount = pmOrderRows().length; } catch (e) {}
         var totalFuel = fuelData.reduce(function(sum, f) { return sum + (f.amount || 0); }, 0);
         var expiredLicenses = driversData.filter(function(d) { return d.licenseExpiry && new Date(d.licenseExpiry) < new Date() && d.status === 'نشط'; }).length;
         var totalMaintCost = maintenanceSchedules.reduce(function(sum, m) { return sum + (parseFloat(m.estimatedCost) || 0); }, 0);
@@ -23167,7 +23083,7 @@ var REPORTS_GROUPS = [
       ] },
     { key: 'inventory', ico: '📦', en: 'Inventory', ar: 'المخزن', sec: ['inventory'], hideVO: true,
       items: [
-        { k: 'print', ico: '📋', en: 'Shortage Order',  ar: 'طلبية نواقص',     c: '#ef4444,#f59e0b', run: _rpClickBtn('order-report-btn') },
+        { k: 'print', ico: '📋', en: 'Shortage Order',  ar: 'طلبية نواقص',     c: '#ef4444,#f59e0b', tip: 'حسب مجموعات الفلاتر وأرصدة SOH — الكميات قابلة للتحرير', run: function() { pmOpenOrder(); } },
         { k: 'excel', ico: '📊', en: 'Inventory Excel', ar: 'تصدير المخزن',    c: '#10b981,#0e7490', run: _rpClickBtn('export-inventory-excel-btn') }
       ] },
     { key: 'employees', ico: '👥', en: 'Human Resources', ar: 'الموارد البشرية', sec: ['employees', 'drivers'], hideVO: true,
@@ -26495,7 +26411,6 @@ function pmIndex() {
     items.forEach(function(it) {
         var q = parseFloat(it.qty) || 0;
         add(pmKey(it.partNo), it, q); add(pmKey(it.fullMaterial), it, q);
-        (it.alts || []).forEach(function(a) { add(pmKey(a && (a.partNo || a.pn)), it, parseFloat(a && a.qty) || 0); });
         var d = pmKey(String(it.fullDescription || it.name || '')); if (d) descs.push({ it: it, n: d });
     });
     return { idx: idx, descs: descs, count: items.length };
@@ -26509,7 +26424,8 @@ function pmMatch(pn, ix) {
 }
 function pmDefMin() { var v = parseFloat(pmData && pmData.meta && pmData.meta.defaultMin); return isNaN(v) || v < 0 ? 2 : v; }
 // لكل مجموعة ولكل نوع فلتر: الرصيد = مجموع SOH لأرقام النوع ده في المجموعة (بدائل لبعض، من غير تكرار نفس الصنف)
-// الحالة: أقل من الحد الأدنى = NEED ORDER ، يساويه = WARNING ، أكبر = OK ، وكمية الطلب = الحد الأدنى − الرصيد
+// الحالة: أقل من الحد الأدنى = NEED ORDER ، يساويه = WARNING ، أكبر = OK
+// الكمية المقترحة = الحد الأدنى − الرصيد ، والكمية المطلوبة = اللي المستخدم حرّره (req) أو المقترحة لو ما اتحررتش
 function pmAnalyze(g, ix) {
     var rows = pmRowsOf(g), out = [];
     PM_TYPES.forEach(function(t) {
@@ -26526,15 +26442,35 @@ function pmAnalyze(g, ix) {
         });
         var mn = parseFloat((g.min || {})[t.k]); if (isNaN(mn) || mn < 0) mn = pmDefMin();
         var st = pooled < mn ? 'need' : (pooled === mn ? 'warn' : 'ok');
-        out.push({ t: t, min: mn, pooled: pooled, st: st, order: Math.max(0, mn - pooled), matched: matched, parts: parts, by: byKey });
+        var sugg = Math.max(0, mn - pooled);
+        var rq = parseFloat((g.req || {})[t.k]), hasReq = !isNaN(rq) && rq >= 0;
+        out.push({ t: t, min: mn, pooled: pooled, st: st, order: sugg, req: hasReq ? rq : null, qty: hasReq ? rq : sugg, matched: matched, parts: parts, by: byKey });
     });
     return out;
 }
 function pmCanEdit() { return hasPermission('all') || canEdit('inventory'); }
+var pmLoaded = false;
 function pmListen() {
     if (pmListening || typeof fbDb === 'undefined' || !fbDb) return; pmListening = true;
-    fbDb.ref('appSettings/filterGroups').on('value', function(s) { pmData = s.val() || null; if (document.getElementById('pm-page')) pmRenderPage(); }, function() { pmListening = false; });
+    fbDb.ref('appSettings/filterGroups').on('value', function(s) {
+        pmData = s.val() || null; pmLoaded = true;
+        if (document.getElementById('pm-page')) pmRenderPage();
+        if (document.getElementById('pm-order-body')) pmRenderOrder();
+        try { debouncedRefresh(); } catch (e) {}
+    }, function() { pmListening = false; });
 }
+// أرقام الفلاتر المسجلة لمعدة معيّنة في «مجموعات الفلاتر» (بدل الربط القديم بالمخزن)
+function pmPartsForEquipment(code) {
+    var k = String(code || '').toUpperCase(), out = [], seen = {};
+    pmGroupsArr().forEach(function(g) {
+        pmRowsOf(g).forEach(function(r) {
+            if (!r.e || String(r.e.code || '').toUpperCase() !== k || !r.c) return;
+            PM_TYPES.forEach(function(t) { var c = r.c[t.k]; if (c && !seen[t.k + '|' + pmKey(c.pn)]) { seen[t.k + '|' + pmKey(c.pn)] = 1; out.push({ lbl: t.lbl, pn: c.pn }); } });
+        });
+    });
+    return out;
+}
+
 function pmGroupsArr() { var g = (pmData && pmData.groups) || {}; return Object.keys(g).sort(function(a, b) { return (g[a].order || 0) - (g[b].order || 0); }).map(function(k) { var o = g[k]; o.id = k; return o; }); }
 function pmOpenGroupsPage() {
     if (!hasPermission('all') && !canView('inventory')) { showToast('غير مصرح', true); return; }
@@ -26546,11 +26482,28 @@ function pmOpenGroupsPage() {
 }
 function pmRenderPage() {
     var pg = document.getElementById('pm-page'); if (!pg) return;
-    var scrollY = pg.scrollTop, groups = pmGroupsArr(), ix = pmIndex(), edit = pmCanEdit(), tot = { eq: 0, need: 0, warn: 0 };
+    var act = document.activeElement, actId = (act && act.id && pg.contains(act)) ? act.id : null; // نحافظ على مكان الكتابة بعد تحديث الصفحة
+    var scrollY = pg.scrollTop, groups = pmGroupsArr(), ix = pmIndex(), edit = pmCanEdit(), tot = { eq: 0, need: 0, warn: 0, reqItems: 0, reqQty: 0, edited: 0 };
+    var inp = 'padding:4px;border-radius:8px;text-align:center;font-family:inherit;';
     var cards = groups.map(function(g) {
         var an = pmAnalyze(g, ix), eq = pmEquipment(g), open = !!pmOpen[g.id], rows = pmRowsOf(g);
-        tot.eq += eq.length; an.forEach(function(a) { if (a.st === 'need') tot.need++; else if (a.st === 'warn') tot.warn++; });
-        var pill = function(a) { var s = PM_ST[a.st]; return '<span style="font-size:10.5px;font-weight:800;border-radius:20px;padding:3px 9px;color:' + s.c + ';background:' + s.bg + '">' + a.t.ico + ' ' + a.pooled + '/' + a.min + '</span>'; };
+        tot.eq += eq.length;
+        an.forEach(function(a) { if (a.st === 'need') tot.need++; else if (a.st === 'warn') tot.warn++; if (a.qty > 0) { tot.reqItems++; tot.reqQty += a.qty; } if (a.req !== null) tot.edited++; });
+        var pill = function(a) { var s = PM_ST[a.st]; return '<span style="font-size:10.5px;font-weight:800;border-radius:20px;padding:3px 9px;color:' + s.c + ';background:' + s.bg + '">' + a.t.ico + ' ' + a.pooled + '/' + a.min + (a.qty > 0 ? ' • اطلب ' + a.qty : '') + '</span>'; };
+        // صف التحكم لكل بند (نوع فلتر): الرصيد، الحد الأدنى، الحالة، والكمية المطلوبة (قابلة للتحرير مباشرة)
+        var ctl = an.map(function(a) {
+            var s = PM_ST[a.st], qid = 'pm-q-' + g.id + '-' + a.t.k, mid = 'pm-m-' + g.id + '-' + a.t.k;
+            return '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:6px 0;border-top:1px solid #e2e8f0">' +
+                '<b style="font-size:12.5px;min-width:112px">' + a.t.ico + ' ' + a.t.lbl + '</b>' +
+                '<span style="font-size:11.5px;color:#475569">الرصيد <b>' + a.pooled + '</b></span>' +
+                '<span style="font-size:11px;color:#64748b">الحد الأدنى</span>' +
+                '<input id="' + mid + '" type="number" min="0" step="any" inputmode="decimal" value="' + a.min + '" ' + (edit ? '' : 'readonly ') + 'onchange="pmSetMin(\'' + g.id + '\',\'' + a.t.k + '\',this.value)" style="width:52px;border:1px solid #cbd5e1;' + inp + '">' +
+                '<span style="font-size:11px;font-weight:800;border-radius:8px;padding:3px 9px;color:' + s.c + ';background:' + s.bg + '">' + s.lbl + '</span>' +
+                '<span style="font-size:11.5px;font-weight:800;color:#0d1b2a;margin-inline-start:auto">المطلوب</span>' +
+                '<input id="' + qid + '" type="number" min="0" step="any" inputmode="decimal" value="' + a.qty + '" ' + (edit ? '' : 'readonly ') + 'onchange="pmSetReq(\'' + g.id + '\',\'' + a.t.k + '\',this.value)" style="width:62px;font-weight:800;border:1.5px solid ' + (a.qty > 0 ? '#dc2626' : '#cbd5e1') + ';' + (a.qty > 0 ? 'background:#fef2f2;color:#b91c1c;' : '') + inp + '">' +
+                (a.req !== null ? '<span style="font-size:10.5px;color:#64748b">(مقترح ' + a.order + ')</span>' + (edit ? '<button onclick="pmResetReq(\'' + g.id + '\',\'' + a.t.k + '\')" title="رجوع للكمية المقترحة" style="border:none;background:#f1f5f9;border-radius:8px;padding:3px 8px;cursor:pointer;font-size:12px">↺</button>' : '') : (a.order > 0 ? '<span style="font-size:10.5px;color:#94a3b8">(مقترح)</span>' : '')) +
+                '</div>';
+        }).join('');
         var body = '';
         if (open) {
             var th = 'background:#1e3a5f;color:#fff;padding:5px 6px;font-size:10.5px;white-space:nowrap;text-align:center;border:1px solid #cbd5e1';
@@ -26566,21 +26519,14 @@ function pmRenderPage() {
                         return '<td dir="ltr" style="' + td + '">' + escapeHtml(c.pn) + '</td><td title="' + escapeHtml(m.desc || 'غير موجود في SOH') + (c.sheet != null ? ' — الشيت القديم: ' + c.sheet : '') + '" style="' + td + ';background:' + (!m.found ? '#f8fafc' : (m.qty > 0 ? '#dcfce7' : '#fee2e2')) + '">' + cell + '</td>';
                     }).join('') + '</tr>';
             }).join('');
-            var ctl = an.map(function(a) {
-                var s = PM_ST[a.st];
-                return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid #e2e8f0"><b style="font-size:12.5px;min-width:120px">' + a.t.ico + ' ' + a.t.lbl + '</b>' +
-                    '<span style="font-size:11.5px;color:#475569">الرصيد <b>' + a.pooled + '</b></span><span style="font-size:11px;color:#64748b">الحد الأدنى</span>' +
-                    '<input type="number" min="0" step="any" value="' + a.min + '" ' + (edit ? '' : 'readonly ') + 'onchange="pmSetMin(\'' + g.id + '\',\'' + a.t.k + '\',this.value)" style="width:56px;padding:4px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-family:inherit">' +
-                    '<span style="font-size:11px;font-weight:800;border-radius:8px;padding:3px 10px;color:' + s.c + ';background:' + s.bg + '">' + s.lbl + '</span>' + (a.order > 0 ? '<span style="font-size:12px;font-weight:800;color:#b91c1c">اطلب ' + a.order + '</span>' : '') + '</div>';
-            }).join('');
             body = '<div style="margin-top:10px;overflow:auto;border-radius:10px;border:1px solid #e2e8f0"><table style="border-collapse:collapse;min-width:100%"><thead>' + head + '</thead><tbody>' + trs + '</tbody></table></div>' +
-                ((g.belts || []).length ? '<div style="font-size:11.5px;margin-top:6px"><b>⚙️ السيور:</b> ' + g.belts.map(function(b) { return escapeHtml(b.text); }).join(' • ') + '</div>' : '') + '<div style="margin-top:8px">' + ctl + '</div>';
+                ((g.belts || []).length ? '<div style="font-size:11.5px;margin-top:6px"><b>⚙️ السيور:</b> ' + g.belts.map(function(b) { return escapeHtml(b.text); }).join(' • ') + '</div>' : '');
         }
         return '<div style="background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px rgba(13,27,42,.08)">' +
             '<div onclick="pmToggle(\'' + g.id + '\')" style="display:flex;align-items:center;gap:8px;cursor:pointer"><div style="font-weight:800;font-size:14px;color:#0d1b2a;flex:1">🧩 ' + escapeHtml(g.name || g.id) + ' <span style="font-size:11px;color:#64748b;font-weight:600">• ' + eq.length + ' معدة</span></div>' +
-            (edit ? '<span onclick="event.stopPropagation();pmRename(\'' + g.id + '\')" style="font-size:13px">✏️</span>' : '') + '<span style="color:#64748b">' + (open ? '▲' : '▼') + '</span></div>' +
+            (edit ? '<span onclick="event.stopPropagation();pmRename(\'' + g.id + '\')" style="font-size:13px">✏️</span>' : '') + '<span style="color:#64748b">' + (open ? '▲ إخفاء الجدول' : '▼ جدول المعدات') + '</span></div>' +
             '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">' + eq.map(function(e) { return '<span style="background:#eef2ff;color:#3730a3;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700">' + escapeHtml(e.code) + '</span>'; }).join('') + '</div>' +
-            '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">' + an.map(pill).join('') + '</div>' + body + '</div>';
+            '<div style="margin-top:8px">' + ctl + '</div>' + body + '</div>';
     }).join('');
     var meta = (pmData && pmData.meta) || {};
     var chip = function(v, l, c) { return '<div style="flex:1;background:' + c + ';color:#fff;border-radius:12px;padding:8px 4px;text-align:center"><div style="font-size:17px;font-weight:800">' + v + '</div><div style="font-size:10px;opacity:.92">' + l + '</div></div>'; };
@@ -26588,12 +26534,16 @@ function pmRenderPage() {
         '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><button onclick="document.getElementById(\'pm-page\').remove()" style="border:none;background:#fff;border-radius:10px;padding:8px 12px;font-size:16px;cursor:pointer">✕</button><div style="font-size:17px;font-weight:800;color:#0d1b2a;flex:1">🧩 مجموعات الفلاتر (PM)</div></div>' +
         (groups.length ? '<div style="display:flex;gap:6px;margin-bottom:8px">' + chip(groups.length, 'مجموعة', '#0284c7') + chip(tot.eq, 'معدة', '#7c3aed') + chip(tot.need, 'NEED ORDER', tot.need ? '#dc2626' : '#64748b') + chip(tot.warn, 'WARNING', tot.warn ? '#ca8a04' : '#64748b') + '</div>' +
             '<div style="font-size:11px;color:#64748b;margin-bottom:8px;text-align:center">' + (meta.fileName ? '📄 ' + escapeHtml(meta.fileName) + ' — ' : '') + (meta.updatedAt ? 'آخر تحديث للمجموعات ' + new Date(meta.updatedAt).toLocaleDateString('ar-EG') + ' — ' : '') + 'الأرصدة من آخر ملف SOH (' + ix.count + ' صنف)</div>' : '') +
-        '<div style="display:flex;gap:8px;margin-bottom:8px;align-items:center;flex-wrap:wrap"><button onclick="pmOpenOrder()" style="flex:1;min-width:160px;border:none;background:linear-gradient(135deg,#dc2626,#b45309);color:#fff;border-radius:12px;padding:11px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">📋 طلبية نواقص الفلاتر</button>' +
-        (edit ? '<button onclick="pmOpenImport()" style="flex:1;min-width:160px;border:none;background:linear-gradient(135deg,#0284c7,#075985);color:#fff;border-radius:12px;padding:11px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">📥 تحديث من ملف PM</button>' : '') + '</div>' +
-        (groups.length ? '<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#475569;margin-bottom:12px;background:#fff;border-radius:12px;padding:8px 12px"><span>الحد الأدنى الافتراضي لكل نوع فلتر في المجموعة:</span><input type="number" min="0" step="any" value="' + pmDefMin() + '" ' + (edit ? '' : 'readonly ') + 'onchange="pmSetDefMin(this.value)" style="width:56px;padding:4px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-family:inherit"><span style="color:#94a3b8;font-size:11px">أقل = NEED ORDER • يساوي = WARNING • أكبر = OK</span></div>' : '') +
-        (groups.length ? cards : '<div style="text-align:center;color:#94a3b8;padding:40px 10px;font-size:13px">لا توجد مجموعات فلاتر بعد — ارفع ملف PM (شيت «فلاتر الصيانه») من «📥 تحديث من ملف PM» أو من صفحة الاستيراد</div>') + '</div>';
+        '<div style="display:flex;gap:8px;margin-bottom:8px;align-items:center;flex-wrap:wrap"><button onclick="pmOpenOrder()" style="flex:1;min-width:190px;border:none;background:linear-gradient(135deg,#dc2626,#b45309);color:#fff;border-radius:12px;padding:11px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">📋 الطلبية (' + tot.reqItems + ' بند • ' + tot.reqQty + ' قطعة)</button>' +
+        (edit ? '<button onclick="pmOpenImport()" style="flex:1;min-width:160px;border:none;background:linear-gradient(135deg,#0284c7,#075985);color:#fff;border-radius:12px;padding:11px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">📥 تحديث من ملف PM</button>' : '') +
+        (edit && tot.edited ? '<button onclick="pmResetAllReq()" style="flex:1;min-width:160px;border:none;background:#f1f5f9;color:#475569;border-radius:12px;padding:11px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer">↺ كل الكميات للمقترح (' + tot.edited + ')</button>' : '') + '</div>' +
+        (groups.length ? '<div style="font-size:11.5px;color:#475569;line-height:1.7;margin-bottom:8px;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:8px 12px">✍️ <b>الطلبية:</b> الكمية المطلوبة لكل بند بتتحدد تلقائيًا (الحد الأدنى − الرصيد) وتقدر تعدّلها مباشرة في خانة «المطلوب» لأي بند — حتى لو حالته OK. الطلبية والطباعة والإكسيل بتاخد الكميات دي. اكتب 0 لو مش عايز البند ده في الطلبية، وزرار ↺ بيرجّعه للمقترح.</div>' : '') +
+        (groups.length ? '<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#475569;margin-bottom:12px;background:#fff;border-radius:12px;padding:8px 12px"><span>الحد الأدنى الافتراضي لكل نوع فلتر في المجموعة:</span><input id="pm-defmin" type="number" min="0" step="any" value="' + pmDefMin() + '" ' + (edit ? '' : 'readonly ') + 'onchange="pmSetDefMin(this.value)" style="width:56px;padding:4px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-family:inherit"><span style="color:#94a3b8;font-size:11px">أقل = NEED ORDER • يساوي = WARNING • أكبر = OK</span></div>' : '') +
+        (groups.length ? cards : '<div style="text-align:center;color:#94a3b8;padding:40px 10px;font-size:13px">' + (pmLoaded ? 'لا توجد مجموعات فلاتر بعد — ارفع ملف PM (شيت «فلاتر الصيانه») من «📥 تحديث من ملف PM» أو من صفحة الاستيراد' : '⏳ جاري تحميل المجموعات...') + '</div>') + '</div>';
     pg.scrollTop = scrollY;
+    if (actId) { var el = document.getElementById(actId); if (el) { try { el.focus(); } catch (e) {} } }
 }
+
 function pmToggle(id) { pmOpen[id] = !pmOpen[id]; pmRenderPage(); }
 function pmSetMin(gid, k, v) { if (!pmCanEdit()) return; v = parseFloat(v); if (isNaN(v) || v < 0) v = pmDefMin(); fbDb.ref('appSettings/filterGroups/groups/' + gid + '/min/' + k).set(v); }
 function pmSetDefMin(v) { if (!pmCanEdit()) return; v = parseFloat(v); if (isNaN(v) || v < 0) v = 2; fbDb.ref('appSettings/filterGroups/meta/defaultMin').set(v); }
@@ -26601,15 +26551,38 @@ function pmRename(gid) {
     var g = ((pmData && pmData.groups) || {})[gid]; if (!g) return;
     var n = prompt('اسم المجموعة:', g.name || ''); if (n && n.trim()) fbDb.ref('appSettings/filterGroups/groups/' + gid + '/name').set(n.trim());
 }
-// ---- طلبية نواقص الفلاتر: كل نوع فلتر في مجموعة حالته NEED ORDER (الرصيد أقل من الحد الأدنى)
+function pmSetReq(gid, k, v) {
+    if (!pmCanEdit()) { showToast('غير مصرح بتعديل الكميات', true); pmRenderPage(); pmRenderOrder(); return; }
+    var path = 'appSettings/filterGroups/groups/' + gid + '/req/' + k, g = pmData && pmData.groups && pmData.groups[gid];
+    if (v === '' || v == null) { pmResetReq(gid, k); return; }
+    var n = parseFloat(v);
+    if (isNaN(n) || n < 0) { showToast('أدخل كمية صحيحة (0 أو أكبر)', true); pmRenderPage(); pmRenderOrder(); return; }
+    if (g) { g.req = g.req || {}; g.req[k] = n; pmRenderPage(); pmRenderOrder(); } // تحديث فوري محليًا قبل رد Firebase
+    fbDb.ref(path).set(n).catch(function(e) { showToast('❌ فشل حفظ الكمية: ' + (e && e.message || e), true); });
+}
+function pmResetReq(gid, k) {
+    if (!pmCanEdit()) return;
+    var g = pmData && pmData.groups && pmData.groups[gid];
+    if (g && g.req) { delete g.req[k]; pmRenderPage(); pmRenderOrder(); }
+    fbDb.ref('appSettings/filterGroups/groups/' + gid + '/req/' + k).remove().catch(function(e) { showToast('❌ ' + (e && e.message || e), true); });
+}
+function pmResetAllReq() {
+    if (!pmCanEdit()) return;
+    if (!confirm('إرجاع كل الكميات المعدّلة للكمية المقترحة (الحد الأدنى − الرصيد)؟')) return;
+    var gs = (pmData && pmData.groups) || {}, ps = [];
+    Object.keys(gs).forEach(function(id) { if (gs[id].req) { ps.push(fbDb.ref('appSettings/filterGroups/groups/' + id + '/req').remove()); delete gs[id].req; } });
+    pmRenderPage(); pmRenderOrder();
+    Promise.all(ps).then(function() { showToast('↺ رجعت كل الكميات للمقترح'); }).catch(function(e) { showToast('❌ ' + (e && e.message || e), true); });
+}
+// ---- طلبية الفلاتر: كل بند (نوع فلتر في مجموعة) كميته المطلوبة > 0 (مقترحة أو معدّلة يدويًا)
 function pmOrderRows() {
     var ix = pmIndex(), rows = [];
     pmGroupsArr().forEach(function(g) {
         pmAnalyze(g, ix).forEach(function(a) {
-            if (a.order <= 0) return;
+            if (a.qty <= 0) return;
             var rec = a.parts.filter(function(p) { return a.by[pmKey(p.pn)].found; }).slice(0, 3).map(function(p) { return p.pn; }), known = rec.length > 0;
             if (!known) rec = a.parts.slice(0, 3).map(function(p) { return p.pn; });
-            rows.push({ group: g.name || g.id, type: a.t.lbl, min: a.min, avail: a.pooled, order: a.order, rec: rec.join(' / '), main: rec[0] || '', known: known });
+            rows.push({ group: g.name || g.id, gid: g.id, k: a.t.k, type: a.t.lbl, min: a.min, avail: a.pooled, order: a.qty, sugg: a.order, edited: a.req !== null, rec: rec.join(' / '), main: rec[0] || '', known: known });
         });
     });
     return rows;
@@ -26620,29 +26593,41 @@ function pmOrderTotals(rows) {
     return Object.keys(m).map(function(k) { return m[k]; }).sort(function(a, b) { return b.qty - a.qty; });
 }
 function pmOpenOrder() {
+    pmListen();
     var old = document.getElementById('pm-order'); if (old) old.remove();
     var ov = document.createElement('div'); ov.id = 'pm-order';
     ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:99995;display:flex;align-items:center;justify-content:center;padding:12px';
-    ov.innerHTML = '<div style="background:#fff;border-radius:16px;padding:14px;width:100%;max-width:680px;direction:rtl;font-family:inherit;max-height:94vh;overflow:auto"><div style="font-size:16px;font-weight:800;color:#0d1b2a;margin-bottom:4px">📋 طلبية نواقص الفلاتر</div>' +
-        '<div style="font-size:11.5px;color:#64748b;line-height:1.7;margin-bottom:8px">بتدخل الطلبية كل نوع فلتر في مجموعة رصيده في SOH (مجموع أرقامه البديلة) أقل من الحد الأدنى. كمية الطلب = الحد الأدنى − الرصيد. بدون أي اعتماد على المعدات أو خطط الصيانة.</div>' +
+    ov.innerHTML = '<div style="background:#fff;border-radius:16px;padding:14px;width:100%;max-width:700px;direction:rtl;font-family:inherit;max-height:94vh;overflow:auto"><div style="font-size:16px;font-weight:800;color:#0d1b2a;margin-bottom:4px">📋 طلبية الفلاتر</div>' +
+        '<div style="font-size:11.5px;color:#64748b;line-height:1.7;margin-bottom:8px">الكمية المقترحة لكل بند = الحد الأدنى − الرصيد (SOH)، وتقدر <b>تعدّل الكمية المطلوبة مباشرة</b> في الجدول (0 = شيل البند من الطلبية). لإضافة بند رصيده كافٍ للطلبية، اكتب له كمية من صفحة «مجموعات الفلاتر».</div>' +
         '<div id="pm-order-body"></div><div style="display:flex;gap:8px;margin-top:12px"><button onclick="pmPrintOrder()" style="flex:1;padding:11px;background:#0284c7;color:#fff;border:none;border-radius:12px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">🖨️ طباعة</button>' +
         '<button onclick="pmExportOrder()" style="flex:1;padding:11px;background:#059669;color:#fff;border:none;border-radius:12px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">📊 Excel</button>' +
         '<button onclick="document.getElementById(\'pm-order\').remove()" style="flex:1;padding:11px;background:#f1f5f9;color:#475569;border:none;border-radius:12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer">إغلاق</button></div></div>';
     document.body.appendChild(ov); pmRenderOrder();
 }
-function pmOrderTable(rows, th, td) {
+function pmOrderTable(rows, th, td, editable) {
+    var canEd = editable && pmCanEdit();
     return '<table style="width:100%;border-collapse:collapse"><thead><tr><th style="' + th + '">المجموعة</th><th style="' + th + '">النوع</th><th style="' + th + '">الحد الأدنى</th><th style="' + th + '">الرصيد</th><th style="' + th + '">اطلب</th><th style="' + th + '">الأرقام المقترحة</th></tr></thead><tbody>' +
-        rows.map(function(r) { return '<tr><td style="' + td + ';text-align:right">' + escapeHtml(r.group) + '</td><td style="' + td + '">' + escapeHtml(r.type) + '</td><td style="' + td + '">' + r.min + '</td><td style="' + td + '">' + r.avail + '</td><td style="' + td + ';font-weight:800;color:#b91c1c">' + r.order + '</td><td style="' + td + ';font-size:11px" dir="ltr">' + escapeHtml(r.rec) + (r.known ? '' : ' ⚠️') + '</td></tr>'; }).join('') + '</tbody></table>';
+        rows.map(function(r) {
+            var q = canEd
+                ? '<input id="pm-oq-' + r.gid + '-' + r.k + '" type="number" min="0" step="any" inputmode="decimal" value="' + r.order + '" onchange="pmSetReq(\'' + r.gid + '\',\'' + r.k + '\',this.value)" style="width:58px;padding:4px;border:1.5px solid #dc2626;border-radius:8px;text-align:center;font-weight:800;font-family:inherit;color:#b91c1c">' + (r.edited ? '<div style="font-size:9.5px;color:#94a3b8;font-weight:600">مقترح ' + r.sugg + '</div>' : '')
+                : r.order;
+            return '<tr><td style="' + td + ';text-align:right">' + escapeHtml(r.group) + '</td><td style="' + td + '">' + escapeHtml(r.type) + '</td><td style="' + td + '">' + r.min + '</td><td style="' + td + '">' + r.avail + '</td><td style="' + td + ';font-weight:800;color:#b91c1c">' + q + '</td><td style="' + td + ';font-size:11px" dir="ltr">' + escapeHtml(r.rec) + (r.known ? '' : ' ⚠️') + '</td></tr>';
+        }).join('') + '</tbody></table>';
 }
 function pmRenderOrder() {
-    var b = document.getElementById('pm-order-body'); if (!b) return; var rows = pmOrderRows(), tots = pmOrderTotals(rows);
+    var b = document.getElementById('pm-order-body'); if (!b) return;
+    var act = document.activeElement, actId = (act && act.id && b.contains(act)) ? act.id : null;
+    if (!pmLoaded) { b.innerHTML = '<div style="text-align:center;color:#64748b;padding:24px;font-size:13px">⏳ جاري تحميل المجموعات...</div>'; return; }
+    var rows = pmOrderRows(), tots = pmOrderTotals(rows);
     var th = 'padding:6px 4px;font-size:11px;color:#64748b;text-align:center;border-bottom:1px solid #e2e8f0', td = 'padding:6px 4px;font-size:12px;text-align:center;border-bottom:1px solid #f1f5f9';
-    b.innerHTML = rows.length ? '<div style="font-size:12px;font-weight:800;color:#b91c1c;margin-bottom:6px">' + rows.length + ' بند NEED ORDER — إجمالي ' + rows.reduce(function(s, r) { return s + r.order; }, 0) + ' فلتر</div><div style="overflow:auto">' + pmOrderTable(rows, th, td) + '</div>' +
+    b.innerHTML = rows.length ? '<div style="font-size:12px;font-weight:800;color:#b91c1c;margin-bottom:6px">' + rows.length + ' بند — إجمالي ' + rows.reduce(function(s, r) { return s + r.order; }, 0) + ' فلتر</div><div style="overflow:auto">' + pmOrderTable(rows, th, td, true) + '</div>' +
         '<div style="font-size:12px;font-weight:800;color:#0d1b2a;margin:12px 0 6px">إجمالي الطلب بالرقم المقترح (الأول في كل بند)</div><div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="' + th + '">رقم الفلتر</th><th style="' + th + '">النوع</th><th style="' + th + '">الكمية</th><th style="' + th + '">المجموعات</th></tr></thead><tbody>' +
         tots.map(function(r) { return '<tr><td style="' + td + ';font-weight:800" dir="ltr">' + escapeHtml(r.pn) + '</td><td style="' + td + '">' + escapeHtml(r.type) + '</td><td style="' + td + ';font-weight:800;color:#b91c1c">' + r.qty + '</td><td style="' + td + ';font-size:10.5px">' + escapeHtml(r.groups.join(' • ')) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
         '<div style="font-size:10.5px;color:#94a3b8;margin-top:6px">⚠️ = مفيش أي رقم من النوع ده موجود في ملف SOH، الأرقام المقترحة من قايمة الشيت.</div>'
-        : '<div style="text-align:center;color:#047857;padding:24px;font-size:13px;font-weight:700">✅ مفيش نواقص — كل الأنواع رصيدها في SOH مش أقل من الحد الأدنى</div>';
+        : '<div style="text-align:center;color:#047857;padding:24px;font-size:13px;font-weight:700">✅ الطلبية فاضية — مفيش نواقص، ولا كمية مطلوبة لأي بند</div>';
+    if (actId) { var el = document.getElementById(actId); if (el) { try { el.focus(); } catch (e) {} } }
 }
+
 function pmPrintOrder() {
     var rows = pmOrderRows(); if (!rows.length) { showToast('مفيش نواقص للطباعة', true); return; }
     var w = window.open('', '_blank'); if (!w) { showToast('اسمح بالنوافذ المنبثقة', true); return; }
