@@ -8579,6 +8579,8 @@ function openEquipmentDetail(id) {
         ((hasPermission('all') || canAdd('equipmentChecks')) ? '<button class="save-btn" style="margin:0;background:linear-gradient(135deg,#0284c7,#075985)" onclick="openQuickCheckModal(\'' + equipment.id + '\')">🔍 ' + RL('Quick Check', 'مراجعة سريعة') + '</button>' : '') +
         ((hasPermission('all') || canView('equipmentChecks')) ? '<button class="save-btn" style="margin:0;background:linear-gradient(135deg,#0284c7,#075985)" onclick="showEquipmentCheckHistory(\'' + equipment.id + '\')">📋 ' + RL('Checks Log', 'سجل المراجعات') + '</button>' : '') +
         '<button class="save-btn" style="margin:0;background:linear-gradient(135deg,#0284c7,#075985)" onclick="printSingleQRLabel(\'' + equipment.id + '\')">🏷️ ' + RL('Print QR Label', 'طباعة ملصق QR') + '</button>' +
+        (hasPermission('all') ? ('<button class="save-btn" style="margin:0;background:' + (equipment.qrLocked ? 'linear-gradient(135deg,#059669,#047857)' : 'linear-gradient(135deg,#b45309,#78350f)') + '" onclick="toggleEquipmentQrLock(\'' + equipment.id + '\')">' + (equipment.qrLocked ? '🔓 ' + RL('Unlock QR', 'فتح الـQR') : '🔒 ' + RL('Lock QR', 'قفل الـQR')) + '</button>') : '') +
+        (equipment.qrLocked ? '<div style="grid-column:1/-1;background:#fef3c7;color:#92400e;border-radius:10px;padding:8px 10px;font-size:11.5px;font-weight:700;text-align:center">🔒 ' + RL('QR is locked — scanning it shows a "locked" page only', 'الـQR مقفول — من يمسحه تظهر له صفحة "مقفول" فقط') + (equipment.qrLockedBy ? ' · ' + escapeHtml(equipment.qrLockedBy) : '') + '</div>' : '') +
         '</div>';
     
     document.getElementById('detail-title').innerHTML = '🏗️ ' + escapeHtml(equipment.name);
@@ -9198,6 +9200,10 @@ function initEquipmentPublicViewPage(eqId) {
         }
         eq.id = eqId;
 
+        // الـQR مقفول من المدير: صفحة "مقفول" فقط — لا بيانات ولا أزرار (ملفات/بلاغ عطل/عداد/حضور)
+        if (eq.qrLocked === true) { eqpvRenderLockedPage(eq); eqpvWatchQrLock(eqId, true); return; }
+        eqpvWatchQrLock(eqId, false);
+
         var driversVal = results[2].value || {};
         var driverName = '';
         Object.keys(driversVal).forEach(function(k) {
@@ -9290,6 +9296,28 @@ function initEquipmentPublicViewPage(eqId) {
     }).catch(function(err) {
         document.getElementById('eqpv-content').innerHTML = eqpvErrorCard('❌ تعذّر تحميل البيانات — تأكد من اتصال الإنترنت');
     });
+}
+
+// صفحة "الـQR مقفول" — بتستبدل الصفحة كلها (بما فيها أزرار الملفات وبلاغ العطل اللي بتتعرض أثناء التحميل)
+function eqpvRenderLockedPage(eq) {
+    document.title = 'مقفول';
+    document.body.innerHTML =
+        '<div style="min-height:100vh;background:#f1f5f9;padding:12px;font-family:Cairo,Tahoma,sans-serif;direction:rtl;display:flex;align-items:center;justify-content:center">' +
+        '<div style="max-width:420px;width:100%;background:white;border-radius:18px;padding:36px 22px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.06)">' +
+        '<div style="font-size:54px;margin-bottom:10px">🔒</div>' +
+        '<div style="font-size:18px;font-weight:800;color:#0f172a;margin-bottom:8px">هذا الـQR مقفول</div>' +
+        '<div style="font-size:13px;color:#64748b;line-height:1.7">تم إيقاف الوصول لبيانات هذه المعدة من إدارة المعدات.<br>📞 برجاء التواصل مع إدارة المعدات.</div>' +
+        ((eq && eq.code) ? '<div style="margin-top:14px;font-size:11.5px;color:#94a3b8;direction:ltr">' + escapeHtml(String(eq.code)) + '</div>' : '') +
+        '</div></div>';
+}
+
+// لو المدير قفل/فتح الـQR والصفحة مفتوحة عند حد — نعيد تحميلها فورًا عشان تتغير الحالة
+function eqpvWatchQrLock(eqId, initialLocked) {
+    try {
+        fbDb.ref('equipment/' + eqId + '/qrLocked').on('value', function(s) {
+            if ((s.val() === true) !== initialLocked) location.reload();
+        });
+    } catch (e) { console.error('qr lock watch error:', e); }
 }
 
 function eqpvErrorCard(msg) {
@@ -10885,6 +10913,35 @@ function showLeaveLedger(id) {
         }).join('') : '<div style="text-align:center;padding:18px;color:#94a3b8">لا توجد حركات بعد</div>';
         empDialog('📜 سجل رصيد ' + escapeHtml(e.name), html, [{ label: 'إغلاق' }]);
     }).catch(function() { showToast('تعذّر تحميل السجل — تأكد من قواعد Firebase', true); });
+}
+
+// ==================== قفل / فتح الـQR لكل معدة ====================
+// الحالة محفوظة في equipment/{id}/qrLocked — صفحة الـQR العامة (initEquipmentPublicViewPage) بتقرأها وتعرض "مقفول" بدل أي بيانات أو أزرار
+function toggleEquipmentQrLock(eqId) {
+    if (!hasPermission('all')) { showToast(RL('You do not have permission', 'ليس لديك صلاحية'), true); return; }
+    var equipment = equipmentData.find(function(e) { return e.id === eqId; });
+    if (!equipment) return;
+    if (!fbDb) { showToast('❌ قاعدة البيانات غير جاهزة', true); return; }
+    var willLock = !equipment.qrLocked;
+    var msg = willLock
+        ? 'قفل الـQR للمعدة "' + (equipment.name || '') + '"؟\nمن يمسحه هتظهر له صفحة "مقفول" بدون أي بيانات أو أزرار.'
+        : 'فتح الـQR للمعدة "' + (equipment.name || '') + '"؟\nهيرجع يعرض بيانات المعدة وأزرارها لمن يمسحه.';
+    if (!confirm(msg)) return;
+    var who = (currentUser && (currentUser.name || currentUser.username)) || 'غير معروف';
+    var nowIso = new Date().toISOString();
+    fbDb.ref('equipment/' + eqId).update({ qrLocked: willLock, qrLockedAt: nowIso, qrLockedBy: who }).then(function() {
+        equipment.qrLocked = willLock; equipment.qrLockedAt = nowIso; equipment.qrLockedBy = who;
+        saveToFirebase('changeLogs', {
+            equipmentId: eqId, equipmentCode: equipment.code || '', equipmentName: equipment.name || '',
+            changedBy: who, changedAt: nowIso,
+            changes: [{ field: 'qrLocked', label: 'قفل الـQR', oldValue: willLock ? 'مفتوح' : 'مقفول', newValue: willLock ? 'مقفول' : 'مفتوح' }]
+        });
+        showToast(willLock ? '🔒 تم قفل الـQR' : '🔓 تم فتح الـQR');
+        openEquipmentDetail(eqId);
+        debouncedRefresh();
+    }).catch(function(err) {
+        showToast('خطأ في الحفظ: ' + ((err && err.message) || err), true);
+    });
 }
 
 function printSingleQRLabel(eqId) {
