@@ -21836,6 +21836,7 @@ function refreshUI() {
             var toolBadge = isTool ? '<span style="background:#e0f2fe;color:#075985;border-radius:8px;padding:2px 6px;font-size:9px;font-weight:700">🧰 ' + RL('Tool', 'أداة') + '</span>' : '';
             var hasPendingCheck = equipmentChecksData.some(function(c) { return c.equipmentId === eq.id && c.status === 'pending'; });
             var pendingCheckDot = hasPendingCheck ? '<span class="eq-check-alert-dot" title="' + RLA('Needs follow-up', 'فيه مراجعة محتاجة متابعة') + '"></span>' : '';
+            var qrLockBadge = eq.qrLocked === true ? ' <span title="' + RLA('QR is locked', 'الـQR مقفول') + '" style="font-size:12px">🔒</span>' : '';
             var checkStatus = getLatestEquipmentCheckStatus(eq.id);
             var checkStatusClass = checkStatus === 'good' ? ' eq-check-ok' : checkStatus === 'bad' ? ' eq-check-bad' : '';
             var quickCheckBtns = (hasPermission('all') || canAdd('equipmentChecks'))
@@ -21852,7 +21853,7 @@ function refreshUI() {
                 equipmentListHtml += '<div class="equipment-card' + checkStatusClass + '" data-eqid="' + eq.id + '" style="padding:3px 6px;cursor:pointer;margin-bottom:4px;border-radius:10px">' +
                     '<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">' +
                     '<div style="flex:1;min-width:0">' +
-                    '<span style="font-size:14px;font-weight:800;color:var(--primary);letter-spacing:.2px">' + escapeHtml(eq.code || eq.name) + '</span>' + pendingCheckDot +
+                    '<span style="font-size:14px;font-weight:800;color:var(--primary);letter-spacing:.2px">' + escapeHtml(eq.code || eq.name) + '</span>' + pendingCheckDot + qrLockBadge +
                     (eq.code && eq.name ? ' <span style="font-size:14px;font-weight:800;color:var(--primary);letter-spacing:.2px">- ' + escapeHtml(eq.name) + '</span>' : '') +
                     '</div>' +
                     toolBadge +
@@ -21883,7 +21884,7 @@ function refreshUI() {
                 equipmentListHtml += '<div class="equipment-card' + checkStatusClass + '" data-eqid="' + eq.id + '" style="padding:3px 6px;cursor:pointer;margin-bottom:4px;border-radius:10px;border-right:4px solid ' + eqHealthBorder + '">' +
                 '<div style="display:flex;align-items:center;gap:4px;margin-bottom:2px;flex-wrap:wrap">' +
                 '<div style="flex:1;min-width:0">' +
-                '<span style="font-size:14px;font-weight:800;color:var(--primary);letter-spacing:.2px">' + escapeHtml(eq.code || eq.name) + '</span>' + pendingCheckDot +
+                '<span style="font-size:14px;font-weight:800;color:var(--primary);letter-spacing:.2px">' + escapeHtml(eq.code || eq.name) + '</span>' + pendingCheckDot + qrLockBadge +
                 (rDriverName ? ' <span style="font-size:14px;font-weight:800;color:var(--primary);letter-spacing:.2px">- ' + escapeHtml(rDriverName) + '</span>' : '') +
                 '</div>' +
                 '<span style="color:' + rGaugeColor + ';font-weight:800;font-size:9px;white-space:nowrap">' + rDaysLabel + '</span>' +
@@ -21903,7 +21904,7 @@ function refreshUI() {
                 equipmentListHtml += '<div class="equipment-card' + checkStatusClass + '" data-eqid="' + eq.id + '" style="padding:3px 6px;cursor:pointer;margin-bottom:4px;border-radius:10px;border-right:4px solid ' + eqHealthBorder + '">' +
                 '<div style="display:flex;align-items:center;gap:4px;margin-bottom:2px;flex-wrap:wrap">' +
                 '<div style="flex:1;min-width:0">' +
-                '<span style="font-size:14px;font-weight:800;color:var(--primary);letter-spacing:.2px">' + escapeHtml(eq.code || eq.name) + '</span>' + pendingCheckDot +
+                '<span style="font-size:14px;font-weight:800;color:var(--primary);letter-spacing:.2px">' + escapeHtml(eq.code || eq.name) + '</span>' + pendingCheckDot + qrLockBadge +
                 (eq.code && eq.name ? ' <span style="font-size:14px;font-weight:800;color:var(--primary);letter-spacing:.2px">- ' + escapeHtml(eq.name) + '</span>' : '') +
                 '</div>' +
                 '<span style="font-size:9px;color:#6b7a8d;white-space:nowrap">⏱️<b>' + formatNumber(eq.hours) + '</b> | 🔧<b>' + formatNumber(eq.nextHours) + '</b></span>' +
