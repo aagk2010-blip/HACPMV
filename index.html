@@ -17999,10 +17999,15 @@ function getAllSmartAlerts() {
     var rentExpired = rentExpiredRaw.filter(notDismissed('rentExpired', 'id'));
     var rentSoon = rentSoonRaw.filter(notDismissed('rentSoon', 'id'));
     var rentAbsence = rentAbsenceRaw.filter(notDismissed('rentAbsence', 'id'));
+    var qrScansRaw = (currentUser && currentUser.role === 'admin') ? approvalRequestsData.filter(function(r) {
+        return r.type === 'qrScan' && r.requestedAt && (nowTs - new Date(r.requestedAt).getTime()) < DISMISS_TTL;
+    }).sort(function(a, b) { return new Date(b.requestedAt) - new Date(a.requestedAt); }) : [];
+    var qrScans = qrScansRaw.filter(notDismissed('qrScan', 'id'));
 
     var totalCount = maintOverdue.length + maintSoon.length + licExpired.length + licSoon.length + lowStock.length + rentExpired.length + rentSoon.length + rentAbsence.length;
     var pendingReports = getPendingScheduledReports();
     totalCount += pendingReports.length;
+    totalCount += qrScans.length;
     var pendingApprovals = (currentUser && currentUser.role === 'admin') ? getPendingApprovalRequests()
         : ((currentUser && canEdit('equipment')) ? getPendingMeterRequests().concat(getPendingFuelNotices()) : []);
     totalCount += pendingApprovals.length;
@@ -18021,9 +18026,9 @@ function getAllSmartAlerts() {
     var fuelTheftFlagged = computeFuelTheftFlaggedCases('30').filter(function(c) { return !fuelTheftDismissed[c.key]; });
     totalCount += fuelTheftFlagged.length;
     return {
-        maintOverdue:maintOverdue, maintSoon:maintSoon, licExpired:licExpired, licSoon:licSoon, lowStock:lowStock, rentExpired:rentExpired, rentSoon:rentSoon, rentAbsence:rentAbsence,
+        maintOverdue:maintOverdue, maintSoon:maintSoon, licExpired:licExpired, licSoon:licSoon, lowStock:lowStock, rentExpired:rentExpired, rentSoon:rentSoon, rentAbsence:rentAbsence, qrScans:qrScans,
         pendingReports:pendingReports, pendingApprovals:pendingApprovals, pendingFaults:pendingFaults, pendingChecks:pendingChecks, pendingAccountRequests:pendingAccountRequests, pendingPasswordResets:pendingPasswordResets, tiresNeedMeasurement:tiresNeedMeasurement, tiresNearEndOfLife:tiresNearEndOfLife, fuelTheftFlagged:fuelTheftFlagged, totalCount:totalCount,
-        _raw: { maintOverdue:maintOverdueRaw, maintSoon:maintSoonRaw, licExpired:licExpiredRaw, licSoon:licSoonRaw, lowStock:lowStockRaw, rentExpired:rentExpiredRaw, rentSoon:rentSoonRaw, rentAbsence:rentAbsenceRaw }
+        _raw: { maintOverdue:maintOverdueRaw, maintSoon:maintSoonRaw, licExpired:licExpiredRaw, licSoon:licSoonRaw, lowStock:lowStockRaw, rentExpired:rentExpiredRaw, rentSoon:rentSoonRaw, rentAbsence:rentAbsenceRaw, qrScans:qrScansRaw }
     };
 }
 
@@ -18043,6 +18048,7 @@ function markAllAlertsRead() {
     markAll('rentExpired', 'id', raw.rentExpired);
     markAll('rentSoon', 'id', raw.rentSoon);
     markAll('rentAbsence', 'id', raw.rentAbsence);
+    markAll('qrScan', 'id', raw.qrScans || []);
     saveDismissedAlertKeys();
 }
 
@@ -18060,6 +18066,7 @@ function showSmartAlertBar() {
         var critical = a.rentAbsence.filter(function(x) { return x.streak >= 4; }).length;
         parts.push((critical ? '🔴' : '⚠️') + ' ' + a.rentAbsence.length + ' معدة إيجار غايبة متتالي');
     }
+    if (a.qrScans.length) parts.push('📱 ' + a.qrScans.length + ' فتح QR لمعدات إيجار');
     if (a.pendingReports.length) parts.push('📤 ' + a.pendingReports.length + ' تقرير دوري لسه ما اتبعتش');
     if (a.pendingApprovals.length) parts.push('✅ ' + a.pendingApprovals.length + ' طلب بانتظار موافقتك');
     if (a.pendingFaults.length) parts.push('🚨 ' + a.pendingFaults.length + ' بلاغ عطل جديد');
@@ -18133,6 +18140,11 @@ function openNotifCenter() {
                     '</div>';
             }).join('') + '</div>';
     }
+    html += section('📱 فتح QR لمعدات إيجار (آخر 24 ساعة)', '#0e7490', a.qrScans, function(r) {
+        var d = r.data || {};
+        var when = r.requestedAt ? new Date(r.requestedAt).toLocaleString('ar-EG') : '';
+        return row((d.equipmentName || '') + (d.equipmentCode ? ' (' + d.equipmentCode + ')' : '') + (d.locked ? ' 🔒' : ''), when + (d.locked ? ' — الـQR كان مقفول' : ''));
+    });
     if (a.pendingFaults.length) {
         html += '<div style="margin-bottom:14px"><div style="font-weight:700;font-size:13px;color:#dc2626;margin-bottom:6px">🚨 بلاغات أعطال جديدة (' + a.pendingFaults.length + ')</div>' +
             a.pendingFaults.map(function(r) {
