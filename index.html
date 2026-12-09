@@ -6331,6 +6331,7 @@ function attachFirebaseListeners() {
         try { renderFuelNoticesBanner(); } catch (e) {}
         try { notifyNewMeterRequests(); } catch (e) {}
         try { notifyNewFuelNotices(); } catch (e) {}
+        try { notifyNewQrScans(); } catch (e) {}
         if (currentUser && currentUser.role === 'admin') runSmartAlertsRefresh();
     });
 
@@ -9199,6 +9200,7 @@ function initEquipmentPublicViewPage(eqId) {
             return;
         }
         eq.id = eqId;
+        eqpvNotifyManagerOfScan(eq);
 
         // الـQR مقفول من المدير: صفحة "مقفول" فقط — لا بيانات ولا أزرار (ملفات/بلاغ عطل/عداد/حضور)
         if (eq.qrLocked === true) { eqpvRenderLockedPage(eq); eqpvWatchQrLock(eqId, true); return; }
@@ -9296,6 +9298,27 @@ function initEquipmentPublicViewPage(eqId) {
     }).catch(function(err) {
         document.getElementById('eqpv-content').innerHTML = eqpvErrorCard('❌ تعذّر تحميل البيانات — تأكد من اتصال الإنترنت');
     });
+}
+
+// إشعار المدير بفتح QR معدة إيجار (من غير تسجيل دخول) — بنستخدم نفس مسار approvalRequests اللي صفحة الـQR بتبعت عليه طلبات العداد/السولار
+// بنمنع التكرار: مرة واحدة كل 30 دقيقة لنفس الجهاز ونفس المعدة
+function eqpvNotifyManagerOfScan(eq) {
+    try {
+        if (!eq || eq.ownership !== 'إيجار' || typeof fbDb === 'undefined' || !fbDb) return;
+        var key = 'qrScanSent_' + eq.id, last = 0;
+        try { last = parseInt(localStorage.getItem(key) || '0', 10) || 0; } catch (e) {}
+        if (Date.now() - last < 30 * 60 * 1000) return;
+        fbDb.ref('approvalRequests').push({
+            type: 'qrScan',
+            data: { equipmentId: eq.id, equipmentCode: eq.code || '', equipmentName: eq.name || '', locked: eq.qrLocked === true },
+            description: 'تم فتح QR معدة إيجار ' + (eq.name || '') + (eq.code ? ' (' + eq.code + ')' : ''),
+            requestedBy: 'QR',
+            requestedAt: new Date().toISOString(),
+            status: 'pending'
+        }).then(function() {
+            try { localStorage.setItem(key, String(Date.now())); } catch (e) {}
+        }).catch(function(e) { console.error('qr scan notify error:', e); });
+    } catch (e) { console.error('qr scan notify error:', e); }
 }
 
 // صفحة "الـQR مقفول" — بتستبدل الصفحة كلها (بما فيها أزرار الملفات وبلاغ العطل اللي بتتعرض أثناء التحميل)
@@ -17605,7 +17628,7 @@ function requestApproval(type, data, description) {
 }
 
 function getPendingApprovalRequests() {
-    return approvalRequestsData.filter(function(r) { return r.status === 'pending'; })
+    return approvalRequestsData.filter(function(r) { return r.status === 'pending' && r.type !== 'qrScan'; })
         .sort(function(a, b) { return new Date(b.requestedAt) - new Date(a.requestedAt); });
 }
 
@@ -17630,6 +17653,53 @@ function applyMeterUpdateRequest(req, approverName) {
             try { cur.id = d.equipmentId; cur.hoursLog = log; checkHoursAnomalyAndNotify(cur, oldHours, newHours, req.requestedBy || 'QR'); } catch (e) {}
         });
     });
+}
+
+// ==================== إشعار المدير بفتح QR أي معدة إيجار ====================
+var _knownQrScanIds = null; // null = أول تحميل
+var _qrScanCleanupDone = false;
+function notifyNewQrScans() {
+    var scans = approvalRequestsData.filter(function(r) { return r.type === 'qrScan'; });
+    var ids = scans.map(function(r) { return r.id; });
+    var prev = _knownQrScanIds;
+    _knownQrScanIds = ids;
+    if (!currentUser || currentUser.role !== 'admin') return;
+    var lastSeen = '';
+    try { lastSeen = localStorage.getItem('qrScanSeenAt') || ''; } catch (e) {}
+    try { localStorage.setItem('qrScanSeenAt', new Date().toISOString()); } catch (e) {}
+    var fresh;
+    if (prev === null) {
+        // أول تحميل: نلخّص اللي حصل من آخر مرة المدير فتح فيها البرنامج (لو في سجل سابق)
+        fresh = lastSeen ? scans.filter(function(r) { return r.requestedAt && r.requestedAt > lastSeen; }) : [];
+    } else {
+        fresh = scans.filter(function(r) { return prev.indexOf(r.id) === -1; });
+    }
+    // تنظيف دوري: نمسح سجلات الفتح الأقدم من 14 يوم (مرة في الجلسة)
+    if (!_qrScanCleanupDone && fbDb) {
+        _qrScanCleanupDone = true;
+        var cutoff = new Date(Date.now() - 14 * 86400000).toISOString();
+        scans.forEach(function(r) {
+            if (r.requestedAt && r.requestedAt < cutoff) { try { fbDb.ref('approvalRequests/' + r.id).remove(); } catch (e) {} }
+        });
+    }
+    if (!fresh.length) return;
+    fresh.sort(function(a, b) { return new Date(a.requestedAt) - new Date(b.requestedAt); });
+    var text = fresh.slice(-5).map(function(r) {
+        var d = r.data || {};
+        var tm = '';
+        try { tm = new Date(r.requestedAt).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+        return (d.equipmentName || d.equipmentCode || 'معدة') + (d.equipmentCode ? ' (' + d.equipmentCode + ')' : '') + (tm ? ' — ' + tm : '') + (d.locked ? ' 🔒' : '');
+    }).join(' | ');
+    var title = prev === null ? ('📱 تم فتح QR لمعدات إيجار (' + fresh.length + ') منذ آخر زيارة') : '📱 تم فتح QR معدة إيجار';
+    showToast(title + ' — ' + text);
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        try {
+            new Notification(title, {
+                body: text,
+                icon: (typeof COMPANY_ICON_SQUARE_URI !== 'undefined' && COMPANY_ICON_SQUARE_URI) || undefined
+            });
+        } catch (e) {}
+    }
 }
 
 // ==================== إشعار طلبات تحديث العداد القادمة من الـQR (صفحة المعدات) ====================
