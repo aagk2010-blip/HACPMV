@@ -6332,7 +6332,7 @@ function attachFirebaseListeners() {
         try { notifyNewMeterRequests(); } catch (e) {}
         try { notifyNewFuelNotices(); } catch (e) {}
         try { notifyNewQrScans(); } catch (e) {}
-        if (currentUser && currentUser.role === 'admin') runSmartAlertsRefresh();
+        if (isManagerAccount()) runSmartAlertsRefresh();
     });
 
     listen('maintenanceReports', function(snapshot) {
@@ -17656,6 +17656,12 @@ function applyMeterUpdateRequest(req, approverName) {
 }
 
 // ==================== إشعار المدير بفتح QR أي معدة إيجار ====================
+// أي حساب مدير: دور admin أو manager أو عنده صلاحية 'all' (مش لازم اسم الحساب admin)
+function isManagerAccount() {
+    if (!currentUser) return false;
+    return currentUser.role === 'admin' || currentUser.role === 'manager' ||
+        !!(currentUser.permissions && currentUser.permissions.indexOf('all') !== -1);
+}
 var _knownQrScanIds = null; // null = أول تحميل
 var _qrScanCleanupDone = false;
 function notifyNewQrScans() {
@@ -17663,7 +17669,7 @@ function notifyNewQrScans() {
     var ids = scans.map(function(r) { return r.id; });
     var prev = _knownQrScanIds;
     _knownQrScanIds = ids;
-    if (!currentUser || currentUser.role !== 'admin') return;
+    if (!isManagerAccount()) return;
     var lastSeen = '';
     try { lastSeen = localStorage.getItem('qrScanSeenAt') || ''; } catch (e) {}
     try { localStorage.setItem('qrScanSeenAt', new Date().toISOString()); } catch (e) {}
@@ -17679,7 +17685,7 @@ function notifyNewQrScans() {
         _qrScanCleanupDone = true;
         var cutoff = new Date(Date.now() - 14 * 86400000).toISOString();
         scans.forEach(function(r) {
-            if (r.requestedAt && r.requestedAt < cutoff) { try { fbDb.ref('approvalRequests/' + r.id).remove(); } catch (e) {} }
+            if (r.requestedAt && r.requestedAt < cutoff) { try { fbDb.ref('approvalRequests/' + r.id).remove().catch(function() {}); } catch (e) {} }
         });
     }
     if (!fresh.length) return;
@@ -17999,7 +18005,7 @@ function getAllSmartAlerts() {
     var rentExpired = rentExpiredRaw.filter(notDismissed('rentExpired', 'id'));
     var rentSoon = rentSoonRaw.filter(notDismissed('rentSoon', 'id'));
     var rentAbsence = rentAbsenceRaw.filter(notDismissed('rentAbsence', 'id'));
-    var qrScansRaw = (currentUser && currentUser.role === 'admin') ? approvalRequestsData.filter(function(r) {
+    var qrScansRaw = isManagerAccount() ? approvalRequestsData.filter(function(r) {
         return r.type === 'qrScan' && r.requestedAt && (nowTs - new Date(r.requestedAt).getTime()) < DISMISS_TTL;
     }).sort(function(a, b) { return new Date(b.requestedAt) - new Date(a.requestedAt); }) : [];
     var qrScans = qrScansRaw.filter(notDismissed('qrScan', 'id'));
