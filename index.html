@@ -9302,23 +9302,42 @@ function initEquipmentPublicViewPage(eqId) {
 
 // إشعار المدير بفتح QR معدة إيجار (من غير تسجيل دخول) — بنستخدم نفس مسار approvalRequests اللي صفحة الـQR بتبعت عليه طلبات العداد/السولار
 // بنمنع التكرار: مرة واحدة كل 30 دقيقة لنفس الجهاز ونفس المعدة
-function eqpvNotifyManagerOfScan(eq) {
+// للتشخيص: افتح رابط الـQR وأضف في آخره &dbg=1 — بتظهر شريط في آخر الصفحة بنتيجة الإرسال (ويتجاوز منع التكرار)
+function eqpvScanDbg(msg, ok) {
     try {
-        if (!eq || eq.ownership !== 'إيجار' || typeof fbDb === 'undefined' || !fbDb) return;
+        var d = document.createElement('div');
+        d.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:99999;padding:10px 12px;font-size:12px;font-weight:700;text-align:center;direction:rtl;color:white;background:' + (ok ? '#059669' : '#dc2626');
+        d.textContent = msg;
+        document.body.appendChild(d);
+    } catch (e) {}
+}
+function eqpvNotifyManagerOfScan(eq) {
+    var dbg = /[?&]dbg=1(&|$)/.test(location.search);
+    try {
+        if (!eq) return;
+        if (eq.ownership !== 'إيجار') { if (dbg) eqpvScanDbg('ℹ️ المعدة مش إيجار (الملكية: ' + (eq.ownership || 'فارغة') + ') — مفيش إشعار', false); return; }
+        if (typeof fbDb === 'undefined' || !fbDb) { if (dbg) eqpvScanDbg('❌ مفيش اتصال بقاعدة البيانات', false); return; }
         var key = 'qrScanSent_' + eq.id, last = 0;
         try { last = parseInt(localStorage.getItem(key) || '0', 10) || 0; } catch (e) {}
-        if (Date.now() - last < 30 * 60 * 1000) return;
+        if (!dbg && Date.now() - last < 30 * 60 * 1000) return;
         fbDb.ref('approvalRequests').push({
             type: 'qrScan',
-            data: { equipmentId: eq.id, equipmentCode: eq.code || '', equipmentName: eq.name || '', locked: eq.qrLocked === true },
+            data: { equipmentId: eq.id, equipmentCode: eq.code || '', equipmentName: eq.name || '', ownership: eq.ownership || '', locked: eq.qrLocked === true, source: 'QR' },
             description: 'تم فتح QR معدة إيجار ' + (eq.name || '') + (eq.code ? ' (' + eq.code + ')' : ''),
-            requestedBy: 'QR',
+            requestedBy: 'مسح QR',
             requestedAt: new Date().toISOString(),
             status: 'pending'
         }).then(function() {
             try { localStorage.setItem(key, String(Date.now())); } catch (e) {}
-        }).catch(function(e) { console.error('qr scan notify error:', e); });
-    } catch (e) { console.error('qr scan notify error:', e); }
+            if (dbg) eqpvScanDbg('✅ تم تسجيل فتح الـQR في Firebase — المفروض يظهر للمدير', true);
+        }).catch(function(e) {
+            console.error('qr scan notify error:', e);
+            if (dbg) eqpvScanDbg('❌ Firebase رفض الكتابة: ' + ((e && (e.code || e.message)) || 'unknown'), false);
+        });
+    } catch (e) {
+        console.error('qr scan notify error:', e);
+        if (dbg) eqpvScanDbg('❌ خطأ: ' + ((e && e.message) || e), false);
+    }
 }
 
 // صفحة "الـQR مقفول" — بتستبدل الصفحة كلها (بما فيها أزرار الملفات وبلاغ العطل اللي بتتعرض أثناء التحميل)
