@@ -26608,6 +26608,8 @@ function attImpApply() {
     siteState.month = key; var mi = document.getElementById('site-month'); if (mi) mi.value = key;
     showToast('✅ اتحدّث شهر ' + key + ': ' + (nNew + nUpd) + ' موظف (' + nNew + ' جديد، ' + nUpd + ' تحديث)' + (nGone ? ' — واتشال ' + nGone + ' مش موجودين في الملف' : ''));
     var m = document.getElementById('adi-modal'); if (m) m.remove();
+    // بعد رفع ملف الموقع: اعرض تحديث أيام ومرتبات الورشة لنفس الشهر للمراجعة
+    if (hrCanView('hrSite') && (hasPermission('all') || canEdit('employees'))) setTimeout(function() { openHrSyncModal(key); }, 1500);
     try { siteRender(); } catch (e) {}
 }
 
@@ -26713,7 +26715,7 @@ var HR_SYNC = null;
 function hrSyncMatch(w, key) {
     var rows = (siteEmployeesData || []).filter(function(e) { return e.sitePeriods && e.sitePeriods[key]; }).map(function(e) { return siteRow(e, key); });
     var code = String(w.jobCode || '').trim();
-    return (code && rows.find(function(r) { return String(r.code).trim() === code || String(r.jobCode).trim() === code; })) || rows.find(function(r) { return attImpNorm(r.name) === attImpNorm(w.name); }) || null;
+    return (code && rows.find(function(r) { return String(r.code).trim() === code; })) || rows.find(function(r) { return attImpNorm(r.name) === attImpNorm(w.name); }) || null;
 }
 function hrSyncPlan() {
     var key = HR_SYNC.key, F = HR_SYNC.fields, out = { rows: [], same: 0, none: 0 };
@@ -26726,23 +26728,25 @@ function hrSyncPlan() {
         if (F.title && s.profession && String(s.profession).trim() !== String(w.title || '').trim()) d.push({ f: 'title', lbl: 'المسمى', from: w.title || '—', to: String(s.profession).trim() });
         var sw = parseFloat(s.p.wage) || 0;
         if (F.wage && sw > 0 && sw !== (parseFloat(per.dailyWage) || 0) && !per.locked) d.push({ f: 'wage', lbl: 'اليومية', from: per.dailyWage || '—', to: sw });
+        var sd = parseFloat(s.p.present);
+        if (F.days && !isNaN(sd) && !per.locked && !empPeriodLocked(key) && (sd !== (parseFloat(per.workDays) || 0) || per.linkAtt)) d.push({ f: 'days', lbl: 'أيام الحضور', from: per.workDays || 0, to: sd });
         if (d.length) out.rows.push({ w: w, s: s, d: d }); else out.same++;
     });
     return out;
 }
-function openHrSyncModal() {
+function openHrSyncModal(monthKey) {
     if (!(hasPermission('all') || canEdit('employees')) || !hrCanView('hrSite')) { showToast('⛔ غير مصرح', true); return; }
     var months = Object.keys(siteMonthKeys()).sort().reverse();
     if (!months.length) { showToast('مفيش بيانات موظفي موقع للمزامنة منها — استورد شهر الأول', true); return; }
-    HR_SYNC = { key: months[0], fields: { name: true, code: true, title: true, wage: true }, off: {} };
+    HR_SYNC = { key: months.indexOf(monthKey) >= 0 ? monthKey : months[0], fields: { days: true, name: true, code: true, title: true, wage: true }, off: {} };
     var old = document.getElementById('hrsync-modal'); if (old) old.remove();
     var ov = document.createElement('div'); ov.id = 'hrsync-modal';
     ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:12px';
     ov.innerHTML = '<div style="background:#fff;border-radius:16px;padding:16px;width:100%;max-width:540px;direction:rtl;font-family:inherit;max-height:94vh;overflow:auto">' +
         '<div style="font-size:16px;font-weight:800;color:#0d1b2a;margin-bottom:4px">🔄 مزامنة بيانات الورشة من موظفي الموقع</div>' +
         '<div style="font-size:11.5px;color:#64748b;line-height:1.7;margin-bottom:10px">بيطابق موظفي الورشة بموظفي الموقع (بالكود ثم بالاسم) وبيحدّث بيانات الورشة لتبقى نفس بيانات الموقع. اختار الشهر والبيانات اللي عايز تتزامن، وشيل علامة ✓ من أي موظف مش عايز تغيّره.</div>' +
-        '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span style="font-size:12.5px;font-weight:700">شهر الموقع:</span><select id="hrsync-month" onchange="HR_SYNC.key=this.value;HR_SYNC.off={};hrSyncRender()" style="flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:8px;font-family:inherit;font-size:13px">' + months.map(function(m) { return '<option>' + m + '</option>'; }).join('') + '</select></div>' +
-        '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:12.5px">' + [['name', 'الاسم'], ['code', 'الكود'], ['title', 'المسمى الوظيفي'], ['wage', 'اليومية للشهر']].map(function(x) {
+        '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span style="font-size:12.5px;font-weight:700">شهر الموقع:</span><select id="hrsync-month" onchange="HR_SYNC.key=this.value;HR_SYNC.off={};hrSyncRender()" style="flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:8px;font-family:inherit;font-size:13px">' + months.map(function(m) { return '<option' + (m === HR_SYNC.key ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></div>' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:12.5px">' + [['days', 'أيام الحضور'], ['name', 'الاسم'], ['code', 'الكود'], ['title', 'المسمى الوظيفي'], ['wage', 'اليومية للشهر']].map(function(x) {
             return '<label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" checked onchange="HR_SYNC.fields.' + x[0] + '=this.checked;hrSyncRender()"> ' + x[1] + '</label>'; }).join('') + '</div>' +
         '<div id="hrsync-body"></div>' +
         '<div style="display:flex;gap:8px;margin-top:12px"><button id="hrsync-go" onclick="hrSyncApply()" style="flex:2;padding:12px;background:#059669;color:#fff;border:none;border-radius:12px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer">✅ تحديث</button>' +
@@ -26767,12 +26771,15 @@ function hrSyncApply() {
     var plan = hrSyncPlan(), key = HR_SYNC.key, n = 0;
     plan.rows.forEach(function(r) {
         if (HR_SYNC.off[r.w.id]) return;
-        var upd = { id: r.w.id }, wage = null;
-        r.d.forEach(function(x) { if (x.f === 'wage') wage = x.to; else upd[x.f] = x.to; });
+        var upd = { id: r.w.id }, wage = null, days = null;
+        r.d.forEach(function(x) { if (x.f === 'wage') wage = x.to; else if (x.f === 'days') days = x.to; else upd[x.f] = x.to; });
         if (Object.keys(upd).length > 1) { upd.updatedAt = new Date().toISOString(); saveToFirebase('employees', upd); Object.assign(r.w, upd); }
-        if (wage != null) {
+        if (wage != null || days != null) {
             var rec = Object.assign(empSalNewRec(r.w, key), empAllPeriods(r.w)[key] || {});
-            rec.dailyWage = wage; empSalSave(r.w, key, rec, 'مزامنة من موظفي الموقع');
+            if (wage != null) rec.dailyWage = wage;
+            // أيام العمل من ملف الموقع، ونفك الربط بالحضور اليومي عشان مايكتبش فوقها
+            if (days != null) { rec.workDays = days; rec.linkAtt = false; }
+            empSalSave(r.w, key, rec, 'مزامنة من موظفي الموقع');
         }
         n++;
     });
