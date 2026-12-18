@@ -26780,7 +26780,7 @@ function hrSyncApply() {
             var rec = Object.assign(empSalNewRec(r.w, key), empAllPeriods(r.w)[key] || {});
             if (wage != null) rec.dailyWage = wage;
             // أيام العمل من ملف الموقع، ونفك الربط بالحضور اليومي عشان مايكتبش فوقها
-            if (days != null) { rec.workDays = days; rec.linkAtt = false; }
+            if (days != null) { rec.workDays = days; rec.linkAtt = false; rec.areaManual = false; }
             if (night != null) rec.nightDays = night;
             empSalSave(r.w, key, rec, 'مزامنة من موظفي الموقع');
         }
