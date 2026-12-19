@@ -5003,7 +5003,7 @@ let windowInvAltCount = 0;
 let currentMaintenanceAttachment = null;
 let pendingImportData = null;
 let pendingInventoryData = null;
-let importResults = { equipment: 0, fuel: 0, fuelUpdated: 0, parts: 0 };
+let importResults = { equipment: 0, fuel: 0, fuelUpdated: 0, fuelDeleted: 0, parts: 0 };
 let lastAlertCheck = 0;
 let notifSettings = { whatsappNumber: '', threshold: 50 };
 
@@ -18798,6 +18798,7 @@ function handleEquipmentFileUpload(inputElement) {
                     return '<div class="status-badge status-success" style="margin:5px">⛽ وقود: ' + fp.adds.length + ' جديد</div>' +
                         '<div class="status-badge" style="margin:5px;background:#f59e0b;color:#fff">♻️ ' + fp.updates.length + ' سيتم استبدال كميته بقيمة الملف</div>' +
                         '<div class="status-badge" style="margin:5px;background:#6b7a8d;color:#fff">✔️ ' + fp.same + ' مطابق (بدون تغيير)</div>' +
+                        (fp.deletes.length ? '<div class="status-badge" style="margin:5px;background:#dc2626;color:#fff">🗑️ ' + fp.deletes.length + ' سجل في شهر ' + fp.latestMonth + ' غير موجود في الملف وسيتم حذفه</div>' : '') +
                         (fp.skipped ? '<div class="status-badge" style="margin:5px;background:#ef4444;color:#fff">⚠️ ' + fp.skipped + ' خانة لمعدة غير معروفة (تم تخطيها)</div>' : '');
                 })() +
                 '<div style="max-height:300px;overflow:auto;border:1px solid #e2e8f0;border-radius:12px;margin-top:10px">' +
@@ -18840,7 +18841,7 @@ function confirmImport() {
     document.getElementById('import-progress-bar').style.width = '0%';
     document.getElementById('import-progress-text').innerHTML = 'جارٍ استيراد المعدات...';
     document.getElementById('import-status-list').innerHTML = '';
-    importResults = { equipment: 0, fuel: 0, fuelUpdated: 0, parts: 0 };
+    importResults = { equipment: 0, fuel: 0, fuelUpdated: 0, fuelDeleted: 0, parts: 0 };
     setTimeout(function() { importEquipmentData(); }, 100);
 }
 
@@ -19151,14 +19152,15 @@ function importEquipmentData() {
     }
 }
 
-// ==================== مزامنة الوقود اليومي من الملف (إضافة جديد / تحديث المختلف / ترك الباقي) ====================
-// القاعدة: الملف هو المرجع لكل (معدة + تاريخ) موجودة فيه:
-//   - غير موجودة في الحفظ  -> تُضاف
-//   - موجودة والكمية مطابقة -> لا يتغير شيء
-//   - موجودة والكمية مختلفة -> تُستبدل بقيمة الملف ويُلغى القديم
-// أي سجل وقود محفوظ ومش موجود في الملف يفضل زي ما هو بدون أي تعديل.
+// ==================== مزامنة الوقود اليومي من الملف (آخر نسخة فقط — السجل يطابق الملف تماماً) ====================
+// آخر شهر في الملف: السجل بيتطابق مع الملف تماماً لكل معدة موجودة في الملف:
+//   - يوم/معدة في الملف وغير محفوظ -> يُضاف
+//   - محفوظ والكمية مختلفة أو مكرر -> يتبقى سجل واحد بكمية الملف ويُحذف القديم/المكرر
+//   - محفوظ وغير موجود في الملف (أو خانته فاضية) -> يُحذف
+// الشهور الأقدم في الملف: إضافة + استبدال المختلف/المكرر فقط (بدون حذف).
+// أي معدة أو شهر غير موجودين في الملف يفضلوا زي ما هم.
 function planFuelSync(sheet) {
-    var plan = { adds: [], updates: [], same: 0, skipped: 0, valid: false };
+    var plan = { adds: [], updates: [], deletes: [], same: 0, skipped: 0, valid: false, latestMonth: '' };
     if (!sheet || sheet.length < 2) return plan;
 
     var headers = sheet[0];
@@ -19183,8 +19185,22 @@ function planFuelSync(sheet) {
         if (eq.sapCode) equipMap[eq.sapCode] = eq.id;
     });
 
-    // 1) اقرأ الملف: لكل (معدة + تاريخ) آخر قيمة في الملف هي المعتمدة
+    // ربط كل عمود بمعدة مرة واحدة (حتى لو خاناته فاضية)
+    var fileEqIds = {};
+    equipmentCols.forEach(function(col) {
+        var eqId = equipMap[col.name];
+        if (!eqId) {
+            for (var code in equipMap) {
+                if (col.name.includes(code) || code.includes(col.name)) { eqId = equipMap[code]; break; }
+            }
+        }
+        col.eqId = eqId || null;
+        if (eqId) fileEqIds[eqId] = true;
+    });
+
+    // 1) اقرأ الملف: آخر قيمة لكل (معدة + تاريخ) هي المعتمدة
     var fileMap = {};
+    var latestMonth = '';
     for (var r = 1; r < sheet.length; r++) {
         var row = sheet[r];
         if (!row || row.length <= dateColIndex) continue;
@@ -19199,17 +19215,13 @@ function planFuelSync(sheet) {
             if (typeof amountRaw === 'number') amount = amountRaw;
             else if (amountRaw.toString().trim() !== '') amount = parseFloat(amountRaw) || 0;
             if (amount <= 0) continue;
-
-            var eqId = equipMap[col.name];
-            if (!eqId) {
-                for (var code in equipMap) {
-                    if (col.name.includes(code) || code.includes(col.name)) { eqId = equipMap[code]; break; }
-                }
-            }
-            if (!eqId) { plan.skipped++; continue; }
-            fileMap[eqId + '|' + date] = { equipmentId: eqId, date: date, amount: amount };
+            if (!col.eqId) { plan.skipped++; continue; }
+            fileMap[col.eqId + '|' + date] = { equipmentId: col.eqId, date: date, amount: amount };
+            var m = date.substring(0, 7);
+            if (m > latestMonth) latestMonth = m;
         }
     }
+    plan.latestMonth = latestMonth;
 
     // 2) فهرس السجلات المحفوظة حسب (معدة + تاريخ)
     var saved = {};
@@ -19218,30 +19230,41 @@ function planFuelSync(sheet) {
         (saved[k] = saved[k] || []).push(f);
     });
 
-    // 3) قارن
+    // 3) قارن: إضافة / استبدال / مطابق
     Object.keys(fileMap).forEach(function(k) {
         var item = fileMap[k];
         var recs = saved[k];
         if (!recs || !recs.length) { plan.adds.push(item); return; }
         var oldTotal = recs.reduce(function(s, f) { return s + (parseFloat(f.amount) || 0); }, 0);
-        if (Math.abs(oldTotal - item.amount) < 0.1) { plan.same++; return; }
+        // مطابق فقط لو سجل واحد بنفس الكمية؛ أي تكرار يتجمّع في سجل واحد
+        if (recs.length === 1 && Math.abs(oldTotal - item.amount) < 0.01) { plan.same++; return; }
         plan.updates.push({
-            keep: recs[0],                 // السجل اللي هيتحدّث
-            remove: recs.slice(1),         // باقي سجلات نفس اليوم تتلغي (الملف هو إجمالي اليوم)
+            keep: recs[0],
+            remove: recs.slice(1),
             oldAmount: oldTotal,
             newAmount: item.amount,
             equipmentId: item.equipmentId,
             date: item.date
         });
     });
+
+    // 4) آخر شهر: احذف أي سجل محفوظ (لمعدات الملف) مش موجود في الملف
+    if (latestMonth) {
+        fuelData.forEach(function(f) {
+            if (!fileEqIds[f.equipmentId]) return;
+            if (!f.date || f.date.substring(0, 7) !== latestMonth) return;
+            if (!fileMap[f.equipmentId + '|' + f.date]) plan.deletes.push(f);
+        });
+    }
     return plan;
 }
 
 function importFuelDataFromDailySheet() {
     var plan = planFuelSync(pendingImportData.fuel);
-    if (!plan.valid || (!plan.adds.length && !plan.updates.length)) {
+    if (!plan.valid || (!plan.adds.length && !plan.updates.length && !plan.deletes.length)) {
         importResults.fuel = 0;
         importResults.fuelUpdated = 0;
+        importResults.fuelDeleted = 0;
         finalizeImport();
         return;
     }
@@ -19249,7 +19272,6 @@ function importFuelDataFromDailySheet() {
     var nowIso = new Date().toISOString();
     var batch = {};
 
-    // جديد
     plan.adds.forEach(function(item) {
         var newKey = fbDb.ref('fuelRecords').push().key;
         var price = getFuelPriceForEquipment(item.equipmentId);
@@ -19265,7 +19287,6 @@ function importFuelDataFromDailySheet() {
         batch['fuelRecords/' + newKey] = rec;
     });
 
-    // مختلف: استبدل القديم بقيمة الملف (تحديث جزئي بدون المساس ببقية بيانات السجل)
     plan.updates.forEach(function(u) {
         var base = 'fuelRecords/' + u.keep.id + '/';
         var price = getFuelPriceForEquipment(u.equipmentId);
@@ -19275,16 +19296,18 @@ function importFuelDataFromDailySheet() {
         else if (oldCost > 0 && u.oldAmount > 0) newCost = Math.round(oldCost / u.oldAmount * u.newAmount * 100) / 100;
         batch[base + 'amount'] = u.newAmount;
         if (newCost !== undefined) batch[base + 'cost'] = newCost;
-        batch[base + 'prevAmount'] = u.oldAmount;
         batch[base + 'updatedAt'] = nowIso;
         u.remove.forEach(function(r) { batch['fuelRecords/' + r.id] = null; });
     });
+
+    plan.deletes.forEach(function(f) { batch['fuelRecords/' + f.id] = null; });
 
     var batchKeys = Object.keys(batch);
     var batchSize = 500;
     var start = 0;
     importResults.fuel = plan.adds.length;
     importResults.fuelUpdated = plan.updates.length;
+    importResults.fuelDeleted = plan.deletes.length;
 
     function processFuelBatch() {
         var end = Math.min(start + batchSize, batchKeys.length);
@@ -19308,7 +19331,7 @@ function finalizeImport() {
     document.getElementById('import-progress-bar').style.width = '100%';
     setTimeout(function() {
         closeModal('import-progress-modal');
-        showToast('✅ تم الاستيراد: ' + importResults.equipment + ' معدة، وقود: ' + importResults.fuel + ' جديد' + (importResults.fuelUpdated ? ' و ' + importResults.fuelUpdated + ' تم تحديثه' : ''));
+        showToast('✅ تم الاستيراد: ' + importResults.equipment + ' معدة، وقود: ' + importResults.fuel + ' جديد' + (importResults.fuelUpdated ? ' و ' + importResults.fuelUpdated + ' تم تحديثه' : '') + (importResults.fuelDeleted ? ' و ' + importResults.fuelDeleted + ' تم حذفه (غير موجود في الملف)' : ''));
         refreshUI();
         forceRefreshData();
         pendingImportData = null;
