@@ -18798,7 +18798,7 @@ function handleEquipmentFileUpload(inputElement) {
                     return '<div class="status-badge status-success" style="margin:5px">⛽ وقود: ' + fp.adds.length + ' جديد</div>' +
                         '<div class="status-badge" style="margin:5px;background:#f59e0b;color:#fff">♻️ ' + fp.updates.length + ' سيتم استبدال كميته بقيمة الملف</div>' +
                         '<div class="status-badge" style="margin:5px;background:#6b7a8d;color:#fff">✔️ ' + fp.same + ' مطابق (بدون تغيير)</div>' +
-                        (fp.deletes.length ? '<div class="status-badge" style="margin:5px;background:#dc2626;color:#fff">🗑️ ' + fp.deletes.length + ' سجل في شهر ' + fp.latestMonth + ' غير موجود في الملف وسيتم حذفه</div>' : '') +
+                        (fp.deletes.length ? '<div class="status-badge" style="margin:5px;background:#dc2626;color:#fff">🗑️ ' + fp.deletes.length + ' سجل ضمن فترة الملف غير موجود فيه وسيتم حذفه</div>' : '') +
                         (fp.skipped ? '<div class="status-badge" style="margin:5px;background:#ef4444;color:#fff">⚠️ ' + fp.skipped + ' خانة لمعدة غير معروفة (تم تخطيها)</div>' : '');
                 })() +
                 '<div style="max-height:300px;overflow:auto;border:1px solid #e2e8f0;border-radius:12px;margin-top:10px">' +
@@ -19160,7 +19160,7 @@ function importEquipmentData() {
 // الشهور الأقدم في الملف: إضافة + استبدال المختلف/المكرر فقط (بدون حذف).
 // أي معدة أو شهر غير موجودين في الملف يفضلوا زي ما هم.
 function planFuelSync(sheet) {
-    var plan = { adds: [], updates: [], deletes: [], same: 0, skipped: 0, valid: false, latestMonth: '' };
+    var plan = { adds: [], updates: [], deletes: [], same: 0, skipped: 0, valid: false, latestMonth: '', minDate: '', maxDate: '' };
     if (!sheet || sheet.length < 2) return plan;
 
     var headers = sheet[0];
@@ -19216,9 +19216,11 @@ function planFuelSync(sheet) {
             else if (amountRaw.toString().trim() !== '') amount = parseFloat(amountRaw) || 0;
             if (amount <= 0) continue;
             if (!col.eqId) { plan.skipped++; continue; }
-            fileMap[col.eqId + '|' + date] = { equipmentId: col.eqId, date: date, amount: amount };
+            (fileMap[col.eqId + '|' + date] = fileMap[col.eqId + '|' + date] || { equipmentId: col.eqId, date: date, amounts: [] }).amounts.push(amount);   // الرقم زي ما هو
             var m = date.substring(0, 7);
             if (m > latestMonth) latestMonth = m;
+            if (!plan.minDate || date < plan.minDate) plan.minDate = date;
+            if (date > plan.maxDate) plan.maxDate = date;
         }
     }
     plan.latestMonth = latestMonth;
@@ -19232,27 +19234,19 @@ function planFuelSync(sheet) {
 
     // 3) قارن: إضافة / استبدال / مطابق
     Object.keys(fileMap).forEach(function(k) {
-        var item = fileMap[k];
-        var recs = saved[k];
-        if (!recs || !recs.length) { plan.adds.push(item); return; }
-        var oldTotal = recs.reduce(function(s, f) { return s + (parseFloat(f.amount) || 0); }, 0);
-        // مطابق فقط لو سجل واحد بنفس الكمية؛ أي تكرار يتجمّع في سجل واحد
-        if (recs.length === 1 && Math.abs(oldTotal - item.amount) < 0.01) { plan.same++; return; }
-        plan.updates.push({
-            keep: recs[0],
-            remove: recs.slice(1),
-            oldAmount: oldTotal,
-            newAmount: item.amount,
-            equipmentId: item.equipmentId,
-            date: item.date
-        });
+        var item = fileMap[k], recs = saved[k] || [];
+        if (!recs.length) { item.amounts.forEach(function(am) { plan.adds.push({ equipmentId: item.equipmentId, date: item.date, amount: am }); }); return; }
+        var sortNum = function(a, b) { return a - b; };
+        var oa = recs.map(function(r) { return parseFloat(r.amount) || 0; }).sort(sortNum), na = item.amounts.slice().sort(sortNum);
+        if (oa.length === na.length && oa.every(function(v, i) { return v === na[i]; })) { plan.same++; return; }
+        plan.updates.push({ recs: recs, amounts: item.amounts, equipmentId: item.equipmentId, date: item.date });
     });
 
     // 4) آخر شهر: احذف أي سجل محفوظ (لمعدات الملف) مش موجود في الملف
-    if (latestMonth) {
+    if (plan.minDate) {
         fuelData.forEach(function(f) {
             if (!fileEqIds[f.equipmentId]) return;
-            if (!f.date || f.date.substring(0, 7) !== latestMonth) return;
+            if (!f.date || f.date < plan.minDate || f.date > plan.maxDate) return;
             if (!fileMap[f.equipmentId + '|' + f.date]) plan.deletes.push(f);
         });
     }
@@ -19282,22 +19276,29 @@ function importFuelDataFromDailySheet() {
             notes: 'استيراد من الجدول اليومي',
             createdAt: nowIso
         };
-        if (price) rec.cost = Math.round(item.amount * price * 100) / 100;
+        if (price) rec.cost = item.amount * price;
         if (currentUid) rec.ownerId = currentUid;
         batch['fuelRecords/' + newKey] = rec;
     });
 
     plan.updates.forEach(function(u) {
-        var base = 'fuelRecords/' + u.keep.id + '/';
         var price = getFuelPriceForEquipment(u.equipmentId);
-        var oldCost = parseFloat(u.keep.cost) || 0;
-        var newCost;
-        if (price) newCost = Math.round(u.newAmount * price * 100) / 100;
-        else if (oldCost > 0 && u.oldAmount > 0) newCost = Math.round(oldCost / u.oldAmount * u.newAmount * 100) / 100;
-        batch[base + 'amount'] = u.newAmount;
-        if (newCost !== undefined) batch[base + 'cost'] = newCost;
-        batch[base + 'updatedAt'] = nowIso;
-        u.remove.forEach(function(r) { batch['fuelRecords/' + r.id] = null; });
+        u.amounts.forEach(function(am, i) {
+            var rec = u.recs[i];
+            if (!rec) {
+                var nk = fbDb.ref('fuelRecords').push().key;
+                var nr = { equipmentId: u.equipmentId, amount: am, date: u.date, notes: 'استيراد من الجدول اليومي', createdAt: nowIso };
+                if (price) nr.cost = am * price;
+                if (currentUid) nr.ownerId = currentUid;
+                batch['fuelRecords/' + nk] = nr; return;
+            }
+            var base = 'fuelRecords/' + rec.id + '/', oc = parseFloat(rec.cost) || 0, oa = parseFloat(rec.amount) || 0, nc;
+            if (price) nc = am * price; else if (oc > 0 && oa > 0) nc = oc / oa * am;
+            batch[base + 'amount'] = am;
+            if (nc !== undefined) batch[base + 'cost'] = nc;
+            batch[base + 'updatedAt'] = nowIso;
+        });
+        u.recs.slice(u.amounts.length).forEach(function(r) { batch['fuelRecords/' + r.id] = null; });
     });
 
     plan.deletes.forEach(function(f) { batch['fuelRecords/' + f.id] = null; });
@@ -27353,7 +27354,7 @@ function pmwParseFuel(rows) {
             if (!min || ymd < min) min = ymd; if (!max || ymd > max) max = ymd;
         });
     }
-    return { entries: entries, cols: cols.filter(function(x) { return x.count; }), min: min, max: max };
+    return { entries: entries, cols: cols.filter(function(x) { return x.count; }), allCols: cols, min: min, max: max };
 }
 function pmwEqMap() {
     var m = {}; (equipmentData || []).forEach(function(e) { [e.code, e.sapCode, e.name].forEach(function(x) { var k = pmwKey(x); if (k && !m[k]) m[k] = e; }); }); return m;
@@ -27367,13 +27368,30 @@ function pmwPlan() {
         out.meters.push({ r: r, eq: eq || null, state: !eq ? 'missing' : (!has ? 'nometer' : (ch ? 'update' : 'same')), old: eq ? (parseFloat(eq.hours) || 0) : null });
     });
     if (P.fuel) {
-        var sums = {}; (fuelData || []).forEach(function(f) { var k = f.equipmentId + '|' + f.date; sums[k] = (sums[k] || 0) + (parseFloat(f.amount) || 0); });
-        var from = P.from || '0000', to = P.to || '9999', f = { fresh: [], same: 0, diff: [], missing: {}, liters: 0 }, seen = {};
+        // الملف هو المرجع: داخل مدى التواريخ ولكل معدة موجودة في الملف، السجل لازم يطابق الملف تماماً
+        var from = P.from || '0000', to = P.to || '9999', f = { fresh: [], same: 0, diff: [], del: [], missing: {}, liters: 0 };
+        var saved = {}; (fuelData || []).forEach(function(x) { var k = x.equipmentId + '|' + x.date; (saved[k] = saved[k] || []).push(x); });
+        var fileMap = {}, fileEq = {};
+        (P.fuel.allCols || []).forEach(function(c) { var e0 = map[c.key]; if (e0) fileEq[e0.id] = true; });
         P.fuel.entries.forEach(function(e) {
             if (e.date < from || e.date > to) return;
             var eq = map[e.key]; if (!eq) { var m = (f.missing[e.name] = f.missing[e.name] || { n: 0, l: 0 }); m.n++; m.l += e.amount; return; }
-            var k = eq.id + '|' + e.date, app = sums[k];
-            if (app == null) { f.fresh.push({ eq: eq, e: e }); f.liters += e.amount; } else if (Math.abs(app - e.amount) < 0.1) f.same++; else f.diff.push({ eq: eq, e: e, app: app });
+            var k = eq.id + '|' + e.date;
+            (fileMap[k] = fileMap[k] || { eq: eq, date: e.date, amounts: [] }).amounts.push(e.amount);   // الرقم زي ما هو في الملف بدون جمع أو تقريب
+        });
+        var sortNum = function(a, b) { return a - b; };
+        Object.keys(fileMap).forEach(function(k) {
+            var it = fileMap[k], recs = saved[k] || [];
+            if (!recs.length) { it.amounts.forEach(function(am) { f.fresh.push({ eq: it.eq, e: { date: it.date, amount: am } }); f.liters += am; }); return; }
+            var oa = recs.map(function(r) { return parseFloat(r.amount) || 0; }).sort(sortNum), na = it.amounts.slice().sort(sortNum);
+            var same = oa.length === na.length && oa.every(function(v, i) { return v === na[i]; });
+            if (same) { f.same++; return; }
+            f.diff.push({ eq: it.eq, date: it.date, amounts: it.amounts, recs: recs, app: oa.reduce(function(a, b) { return a + b; }, 0) });
+        });
+        // أي سجل محفوظ لمعدة موجودة في الملف داخل نفس المدى وغير موجود في الملف يتحذف
+        (fuelData || []).forEach(function(x) {
+            if (!fileEq[x.equipmentId] || !x.date || x.date < from || x.date > to) return;
+            if (!fileMap[x.equipmentId + '|' + x.date]) f.del.push(x);
         });
         out.fuel = f;
     }
@@ -27438,8 +27456,8 @@ function pmwRender() {
     if (P.fuel) {
         var f = plan.fuel, miss = Object.keys(f.missing);
         B = '<div style="display:flex;gap:8px;align-items:center;margin:8px 0;font-size:12px"><span>من</span><input type="date" value="' + (P.from || '') + '" onchange="PMW.from=this.value;pmwRender()" style="border:1px solid #cbd5e1;border-radius:9px;padding:5px;font-family:inherit"><span>إلى</span><input type="date" value="' + (P.to || '') + '" onchange="PMW.to=this.value;pmwRender()" style="border:1px solid #cbd5e1;border-radius:9px;padding:5px;font-family:inherit"></div>' +
-            '<div style="display:flex;gap:6px;margin-bottom:8px">' + chip(f.fresh.length, 'سجل جديد', '#059669') + chip(Math.round(f.liters), 'لتر جديد', '#0284c7') + chip(f.same, 'مسجّل بالفعل', '#64748b') + chip(f.diff.length, 'كمية مختلفة', f.diff.length ? '#d97706' : '#64748b') + '</div>' +
-            (f.diff.length ? '<label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:6px"><span>لو الكمية في الشيت أكبر من المسجّل في البرنامج:</span><select onchange="PMW.diffMode=this.value" style="border:1px solid #cbd5e1;border-radius:9px;padding:4px;font-family:inherit"><option value="skip"' + (P.diffMode === 'skip' ? ' selected' : '') + '>تخطّي (سيب المسجّل)</option><option value="diff"' + (P.diffMode === 'diff' ? ' selected' : '') + '>إضافة الفرق</option></select></label>' : '') +
+            '<div style="display:flex;gap:6px;margin-bottom:8px">' + chip(f.fresh.length, 'سجل جديد', '#059669') + chip(Math.round(f.liters), 'لتر جديد', '#0284c7') + chip(f.same, 'مطابق بالفعل', '#64748b') + chip(f.diff.length, 'هيتبدّل بالملف', f.diff.length ? '#d97706' : '#64748b') + chip(f.del.length, 'هيتحذف', f.del.length ? '#dc2626' : '#64748b') + '</div>' +
+            '<div style="font-size:11.5px;color:#0f172a;background:#ecfeff;border-radius:10px;padding:6px 10px;margin-bottom:6px">🔄 السجل بيتطابق مع الملف تماماً (داخل المدى أعلاه، للمعدات الموجودة في الملف): الأرقام بتتسجّل زي ما هي في الملف بالظبط (من غير جمع أو تقريب)، والمختلف بيتبدّل، وأي سجل غير موجود في الملف بيتحذف. معدات أو تواريخ برّه الملف مبتتغيّرش.</div>' +
             (miss.length ? '<div style="font-size:11.5px;color:#b45309;background:#fffbeb;border-radius:10px;padding:6px 10px;margin-bottom:4px">⚠️ أعمدة مش مطابقة لمعدة في البرنامج (' + miss.length + '): ' + miss.map(function(k) { return escapeHtml(k) + ' (' + Math.round(f.missing[k].l) + ' لتر)'; }).join(' • ') + '</div>' : '');
     }
     if (P.groupsRes) {
@@ -27454,7 +27472,7 @@ function pmwRender() {
     var go = document.getElementById('pmw-go'); go.disabled = !any; go.style.opacity = any ? '1' : '.5';
 }
 function pmwApply() {
-    var P = PMW; if (!P) return; var plan = pmwPlan(), updates = {}, res = { meters: 0, created: 0, fuel: 0, groups: 0 }, today = localDateStr(new Date()), now = new Date().toISOString();
+    var P = PMW; if (!P) return; var plan = pmwPlan(), updates = {}, res = { meters: 0, created: 0, fuel: 0, fuelUpd: 0, fuelDel: 0, groups: 0 }, today = localDateStr(new Date()), now = new Date().toISOString();
     var canM = hasPermission('all') || canEdit('equipment'), canF = hasPermission('all') || canEdit('fuel') || canAdd('fuel'), canG = hasPermission('all') || canEdit('inventory');
     if (P.use.meters && P.meters && canM) plan.meters.forEach(function(x) {
         var r = x.r, base = x.eq ? 'equipment/' + x.eq.id + '/' : null;
@@ -27483,9 +27501,27 @@ function pmwApply() {
     });
     var fuelBatch = {};
     if (P.use.fuel && P.fuel && canF) {
-        var f = plan.fuel, add = function(eqId, date, amount, note) { fuelBatch['fuelRecords/' + fbDb.ref('fuelRecords').push().key] = { equipmentId: eqId, amount: Math.round(amount * 100) / 100, date: date, notes: note, createdAt: now }; res.fuel++; };
+        var f = plan.fuel, add = function(eqId, date, amount, note) {
+            var rec = { equipmentId: eqId, amount: amount, date: date, notes: note, createdAt: now };
+            var pr = getFuelPriceForEquipment(eqId); if (pr) rec.cost = amount * pr;
+            if (currentUid) rec.ownerId = currentUid;
+            fuelBatch['fuelRecords/' + fbDb.ref('fuelRecords').push().key] = rec; res.fuel++;
+        };
         f.fresh.forEach(function(x) { add(x.eq.id, x.e.date, x.e.amount, 'استيراد من ملف PM'); });
-        if (P.diffMode === 'diff') f.diff.forEach(function(x) { if (x.e.amount > x.app) add(x.eq.id, x.e.date, x.e.amount - x.app, 'استيراد من ملف PM (فرق)'); });
+        f.diff.forEach(function(x) {
+            // السجلات المحفوظة بتتحدّث بأرقام الملف بالترتيب، الزيادة في الملف بتتضاف، والزيادة في المحفوظ بتتحذف
+            var pr = getFuelPriceForEquipment(x.eq.id);
+            x.amounts.forEach(function(am, i) {
+                var rec = x.recs[i];
+                if (!rec) { add(x.eq.id, x.date, am, 'استيراد من ملف PM'); return; }
+                var base = 'fuelRecords/' + rec.id + '/', oc = parseFloat(rec.cost) || 0, oa = parseFloat(rec.amount) || 0, nc;
+                if (pr) nc = am * pr; else if (oc > 0 && oa > 0) nc = oc / oa * am;
+                fuelBatch[base + 'amount'] = am; if (nc !== undefined) fuelBatch[base + 'cost'] = nc; fuelBatch[base + 'updatedAt'] = now;
+            });
+            x.recs.slice(x.amounts.length).forEach(function(r) { fuelBatch['fuelRecords/' + r.id] = null; });
+            res.fuelUpd++;
+        });
+        f.del.forEach(function(r) { fuelBatch['fuelRecords/' + r.id] = null; res.fuelDel++; });
     }
     var keys = Object.keys(fuelBatch), step = function(i) {
         if (i >= keys.length) return done();
@@ -27494,8 +27530,8 @@ function pmwApply() {
     };
     function done() {
         if (P.use.groups && P.groupsRes && canG) { PM_IMP = { res: P.groupsRes, file: P.file }; pmImportApply(); res.groups = P.groupsRes.groups.length; }
-        try { var hl = document.getElementById('import-history-list'); if (hl) hl.innerHTML = '<div style="padding:10px;border-bottom:1px solid #eef2f6"><div><span>📅 ' + new Date().toLocaleString('ar-EG') + '</span> <span class="status-badge status-success">✅ مكتمل</span></div><div>' + escapeHtml(P.file || '') + ' — ' + res.meters + ' معدة | ' + res.fuel + ' سجل وقود | ' + res.groups + ' مجموعة فلاتر</div></div>' + hl.innerHTML; } catch (e) {}
-        showToast('✅ تم التحديث — عدادات: ' + res.meters + (res.created ? ' (+' + res.created + ' جديدة)' : '') + ' • سجلات وقود: ' + res.fuel + ' • مجموعات فلاتر: ' + res.groups);
+        try { var hl = document.getElementById('import-history-list'); if (hl) hl.innerHTML = '<div style="padding:10px;border-bottom:1px solid #eef2f6"><div><span>📅 ' + new Date().toLocaleString('ar-EG') + '</span> <span class="status-badge status-success">✅ مكتمل</span></div><div>' + escapeHtml(P.file || '') + ' — ' + res.meters + ' معدة | ' + res.fuel + ' سجل وقود جديد، ' + res.fuelUpd + ' مستبدل، ' + res.fuelDel + ' محذوف | ' + res.groups + ' مجموعة فلاتر</div></div>' + hl.innerHTML; } catch (e) {}
+        showToast('✅ تم التحديث — عدادات: ' + res.meters + (res.created ? ' (+' + res.created + ' جديدة)' : '') + ' • وقود: ' + res.fuel + ' جديد، ' + res.fuelUpd + ' تم استبداله، ' + res.fuelDel + ' تم حذفه • مجموعات فلاتر: ' + res.groups);
         var m = document.getElementById('pmw-modal'); if (m) m.remove();
         try { refreshUI(); forceRefreshData(); } catch (e) {}
     }
