@@ -5003,7 +5003,7 @@ let windowInvAltCount = 0;
 let currentMaintenanceAttachment = null;
 let pendingImportData = null;
 let pendingInventoryData = null;
-let importResults = { equipment: 0, fuel: 0, parts: 0 };
+let importResults = { equipment: 0, fuel: 0, fuelUpdated: 0, parts: 0 };
 let lastAlertCheck = 0;
 let notifSettings = { whatsappNumber: '', threshold: 50 };
 
@@ -18792,7 +18792,14 @@ function handleEquipmentFileUpload(inputElement) {
                 '<div class="stat-card"><div class="stat-number">' + updateCount + '</div><div class="stat-label">سيتم تحديث</div></div>' +
                 '<div class="stat-card"><div class="stat-number">' + newCount + '</div><div class="stat-label">جديد</div></div>' +
                 '<div class="stat-card"><div class="stat-number">' + sameCount + '</div><div class="stat-label">مطابق (بدون تغيير)</div></div></div>' +
-                (totalFuelRecords > 0 ? '<div class="status-badge status-success" style="margin:5px">⛽ سيتم إضافة ' + totalFuelRecords + ' سجل تزويد وقود</div>' : '') +
+                (function() {
+                    var fp = planFuelSync(dailyRows);
+                    if (!fp.valid) return '';
+                    return '<div class="status-badge status-success" style="margin:5px">⛽ وقود: ' + fp.adds.length + ' جديد</div>' +
+                        '<div class="status-badge" style="margin:5px;background:#f59e0b;color:#fff">♻️ ' + fp.updates.length + ' سيتم استبدال كميته بقيمة الملف</div>' +
+                        '<div class="status-badge" style="margin:5px;background:#6b7a8d;color:#fff">✔️ ' + fp.same + ' مطابق (بدون تغيير)</div>' +
+                        (fp.skipped ? '<div class="status-badge" style="margin:5px;background:#ef4444;color:#fff">⚠️ ' + fp.skipped + ' خانة لمعدة غير معروفة (تم تخطيها)</div>' : '');
+                })() +
                 '<div style="max-height:300px;overflow:auto;border:1px solid #e2e8f0;border-radius:12px;margin-top:10px">' +
                 '<table style="width:100%"><thead><tr><th>#</th><th>كود</th><th>الاسم</th><th>عداد الساعات</th><th>الحالة</th></tr></thead><tbody>' +
                 itemsToUpdate.map(function(item, idx) {
@@ -18833,7 +18840,7 @@ function confirmImport() {
     document.getElementById('import-progress-bar').style.width = '0%';
     document.getElementById('import-progress-text').innerHTML = 'جارٍ استيراد المعدات...';
     document.getElementById('import-status-list').innerHTML = '';
-    importResults = { equipment: 0, fuel: 0, parts: 0 };
+    importResults = { equipment: 0, fuel: 0, fuelUpdated: 0, parts: 0 };
     setTimeout(function() { importEquipmentData(); }, 100);
 }
 
@@ -19144,123 +19151,156 @@ function importEquipmentData() {
     }
 }
 
-function importFuelDataFromDailySheet() {
-    var sheet = pendingImportData.fuel;
-    if (!sheet || sheet.length < 2) {
-        finalizeImport();
-        return;
-    }
-    
+// ==================== مزامنة الوقود اليومي من الملف (إضافة جديد / تحديث المختلف / ترك الباقي) ====================
+// القاعدة: الملف هو المرجع لكل (معدة + تاريخ) موجودة فيه:
+//   - غير موجودة في الحفظ  -> تُضاف
+//   - موجودة والكمية مطابقة -> لا يتغير شيء
+//   - موجودة والكمية مختلفة -> تُستبدل بقيمة الملف ويُلغى القديم
+// أي سجل وقود محفوظ ومش موجود في الملف يفضل زي ما هو بدون أي تعديل.
+function planFuelSync(sheet) {
+    var plan = { adds: [], updates: [], same: 0, skipped: 0, valid: false };
+    if (!sheet || sheet.length < 2) return plan;
+
     var headers = sheet[0];
     var dateColIndex = -1;
     var equipmentCols = [];
-    
     for (var i = 0; i < headers.length; i++) {
         var header = headers[i] ? headers[i].toString().trim() : '';
         if (header === 'التاريخ' || header.toLowerCase() === 'date') {
             dateColIndex = i;
-        } else if (header && header !== 'م' && header !== 'اليوم' && header !== 'التاريخ' && 
+        } else if (header && header !== 'م' && header !== 'اليوم' && header !== 'التاريخ' &&
                    !header.toLowerCase().includes('ملاحظات')) {
             equipmentCols.push({ index: i, name: header });
         }
     }
-    
-    if (dateColIndex === -1 || equipmentCols.length === 0) {
-        finalizeImport();
-        return;
-    }
-    
+    if (dateColIndex === -1 || equipmentCols.length === 0) return plan;
+    plan.valid = true;
+
     var equipMap = {};
     equipmentData.forEach(function(eq) {
         equipMap[eq.code] = eq.id;
         equipMap[eq.name] = eq.id;
         if (eq.sapCode) equipMap[eq.sapCode] = eq.id;
     });
-    
-    var fuelBatch = {};
-    var fuelCount = 0;
-    var skippedCount = 0;
-    
-    for (var i = 1; i < sheet.length; i++) {
-        var row = sheet[i];
+
+    // 1) اقرأ الملف: لكل (معدة + تاريخ) آخر قيمة في الملف هي المعتمدة
+    var fileMap = {};
+    for (var r = 1; r < sheet.length; r++) {
+        var row = sheet[r];
         if (!row || row.length <= dateColIndex) continue;
-        
         var date = parseDateFromExcel(row[dateColIndex]);
         if (!date) continue;
-        
+
         for (var j = 0; j < equipmentCols.length; j++) {
             var col = equipmentCols[j];
             var amountRaw = row[col.index];
             if (!amountRaw) continue;
-            
             var amount = 0;
             if (typeof amountRaw === 'number') amount = amountRaw;
             else if (amountRaw.toString().trim() !== '') amount = parseFloat(amountRaw) || 0;
             if (amount <= 0) continue;
-            
+
             var eqId = equipMap[col.name];
             if (!eqId) {
                 for (var code in equipMap) {
-                    if (col.name.includes(code) || code.includes(col.name)) {
-                        eqId = equipMap[code];
-                        break;
-                    }
+                    if (col.name.includes(code) || code.includes(col.name)) { eqId = equipMap[code]; break; }
                 }
             }
-            if (!eqId) {
-                skippedCount++;
-                continue;
-            }
-            
-            var isDuplicate = fuelData.some(function(f) {
-                return f.equipmentId === eqId && f.date === date && Math.abs(f.amount - amount) < 0.1;
-            });
-            
-            if (!isDuplicate) {
-                var newKey = fbDb.ref('fuelRecords').push().key;
-                fuelBatch['fuelRecords/' + newKey] = {
-                    equipmentId: eqId,
-                    amount: amount,
-                    date: date,
-                    notes: 'استيراد من الجدول اليومي',
-                    createdAt: new Date().toISOString()
-                };
-                fuelCount++;
-            }
+            if (!eqId) { plan.skipped++; continue; }
+            fileMap[eqId + '|' + date] = { equipmentId: eqId, date: date, amount: amount };
         }
     }
-    
-    if (Object.keys(fuelBatch).length > 0) {
-        var batchKeys = Object.keys(fuelBatch);
-        var batchSize = 500;
-        var start = 0;
-        
-        function processFuelBatch() {
-            var end = Math.min(start + batchSize, batchKeys.length);
-            var batch = {};
-            for (var i = start; i < end; i++) {
-                batch[batchKeys[i]] = fuelBatch[batchKeys[i]];
-            }
-            fbDb.ref('/').update(batch).then(function() {
-                start = end;
-                if (start < batchKeys.length) {
-                    processFuelBatch();
-                } else {
-                    importResults.fuel = fuelCount;
-                    finalizeImport();
-                }
-            }).catch(function(err) {
-                console.error('خطأ في حفظ الوقود:', err);
-                importResults.fuel = fuelCount;
-                finalizeImport();
-            });
-        }
-        
-        processFuelBatch();
-    } else {
-        importResults.fuel = fuelCount;
+
+    // 2) فهرس السجلات المحفوظة حسب (معدة + تاريخ)
+    var saved = {};
+    fuelData.forEach(function(f) {
+        var k = f.equipmentId + '|' + f.date;
+        (saved[k] = saved[k] || []).push(f);
+    });
+
+    // 3) قارن
+    Object.keys(fileMap).forEach(function(k) {
+        var item = fileMap[k];
+        var recs = saved[k];
+        if (!recs || !recs.length) { plan.adds.push(item); return; }
+        var oldTotal = recs.reduce(function(s, f) { return s + (parseFloat(f.amount) || 0); }, 0);
+        if (Math.abs(oldTotal - item.amount) < 0.1) { plan.same++; return; }
+        plan.updates.push({
+            keep: recs[0],                 // السجل اللي هيتحدّث
+            remove: recs.slice(1),         // باقي سجلات نفس اليوم تتلغي (الملف هو إجمالي اليوم)
+            oldAmount: oldTotal,
+            newAmount: item.amount,
+            equipmentId: item.equipmentId,
+            date: item.date
+        });
+    });
+    return plan;
+}
+
+function importFuelDataFromDailySheet() {
+    var plan = planFuelSync(pendingImportData.fuel);
+    if (!plan.valid || (!plan.adds.length && !plan.updates.length)) {
+        importResults.fuel = 0;
+        importResults.fuelUpdated = 0;
         finalizeImport();
+        return;
     }
+
+    var nowIso = new Date().toISOString();
+    var batch = {};
+
+    // جديد
+    plan.adds.forEach(function(item) {
+        var newKey = fbDb.ref('fuelRecords').push().key;
+        var price = getFuelPriceForEquipment(item.equipmentId);
+        var rec = {
+            equipmentId: item.equipmentId,
+            amount: item.amount,
+            date: item.date,
+            notes: 'استيراد من الجدول اليومي',
+            createdAt: nowIso
+        };
+        if (price) rec.cost = Math.round(item.amount * price * 100) / 100;
+        if (currentUid) rec.ownerId = currentUid;
+        batch['fuelRecords/' + newKey] = rec;
+    });
+
+    // مختلف: استبدل القديم بقيمة الملف (تحديث جزئي بدون المساس ببقية بيانات السجل)
+    plan.updates.forEach(function(u) {
+        var base = 'fuelRecords/' + u.keep.id + '/';
+        var price = getFuelPriceForEquipment(u.equipmentId);
+        var oldCost = parseFloat(u.keep.cost) || 0;
+        var newCost;
+        if (price) newCost = Math.round(u.newAmount * price * 100) / 100;
+        else if (oldCost > 0 && u.oldAmount > 0) newCost = Math.round(oldCost / u.oldAmount * u.newAmount * 100) / 100;
+        batch[base + 'amount'] = u.newAmount;
+        if (newCost !== undefined) batch[base + 'cost'] = newCost;
+        batch[base + 'prevAmount'] = u.oldAmount;
+        batch[base + 'updatedAt'] = nowIso;
+        u.remove.forEach(function(r) { batch['fuelRecords/' + r.id] = null; });
+    });
+
+    var batchKeys = Object.keys(batch);
+    var batchSize = 500;
+    var start = 0;
+    importResults.fuel = plan.adds.length;
+    importResults.fuelUpdated = plan.updates.length;
+
+    function processFuelBatch() {
+        var end = Math.min(start + batchSize, batchKeys.length);
+        var part = {};
+        for (var i = start; i < end; i++) part[batchKeys[i]] = batch[batchKeys[i]];
+        fbDb.ref('/').update(part).then(function() {
+            start = end;
+            if (start < batchKeys.length) processFuelBatch();
+            else finalizeImport();
+        }).catch(function(err) {
+            console.error('خطأ في حفظ الوقود:', err);
+            showToast('⚠️ خطأ في حفظ الوقود: ' + err.message, true);
+            finalizeImport();
+        });
+    }
+    processFuelBatch();
 }
 
 function finalizeImport() {
@@ -19268,7 +19308,7 @@ function finalizeImport() {
     document.getElementById('import-progress-bar').style.width = '100%';
     setTimeout(function() {
         closeModal('import-progress-modal');
-        showToast('✅ تم الاستيراد: ' + importResults.equipment + ' معدة، ' + importResults.fuel + ' سجل وقود');
+        showToast('✅ تم الاستيراد: ' + importResults.equipment + ' معدة، وقود: ' + importResults.fuel + ' جديد' + (importResults.fuelUpdated ? ' و ' + importResults.fuelUpdated + ' تم تحديثه' : ''));
         refreshUI();
         forceRefreshData();
         pendingImportData = null;
