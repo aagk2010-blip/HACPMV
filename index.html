@@ -2265,7 +2265,7 @@ html:not([data-theme="dark"]) #view-home #home-hr-section div[style*="font-size:
 <div class="eq-step-dot" data-step="3" style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="eq-step-circle" style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:#e2e8f0;color:var(--gray)">3</div><span style="font-size:10px;color:var(--gray)"><span class="i18n-label" data-en="Attachments" data-ar="المرفقات"></span></span></div>
 </div>
 
-<div id="eq-step-1" class="eq-wizard-step"><div class="form-group"><div class="form-field"><label class="form-label"><span class="i18n-label" data-en="Equipment Code" data-ar="كود المعدة"></span> *</label><input class="form-input" id="eq-code" placeholder="EX-001"></div><div class="form-field"><label class="form-label"><span class="i18n-label" data-en="Equipment Name" data-ar="اسم المعدة"></span> *</label><input class="form-input" id="eq-name" placeholder="حفارة كاتربيلار"></div><div class="form-field"><label class="form-label"><span class="i18n-label" data-en="Type" data-ar="النوع"></span></label><select class="form-select" id="eq-type"><option>حفارة</option><option>لودر</option><option>باك لودر</option><option>ميني لودر</option><option>رافعة</option><option>بلدوزر</option><option>شاحنة</option><option>جرار</option><option>مولد كهربائي</option><option>برج إنارة</option><option>ماكينة لحام</option><option>دكاك</option><option>هزاز</option><option>رافعة شوكية 14</option><option>رافعة شوكية 17</option><option>مقطورة سطحة</option><option>مقطورة تانك</option><option>أخرى</option></select><div id="eq-type-lock-msg" style="display:none;margin-top:5px;font-size:11px;color:var(--warning);background:#fef3c7;padding:5px 10px;border-radius:8px">🔒 <span class="i18n-label" data-en="Equipment type cannot be changed after creation" data-ar="لا يمكن تغيير نوع المعدة بعد الإنشاء"></span></div></div><div class="form-field"><label class="form-label"><span class="i18n-label" data-en="Chassis No." data-ar="رقم الشاسيه"></span></label><input class="form-input" id="eq-chassis"></div><div class="form-field"><label class="form-label">القدرة / السعة (تظهر في Time Sheet)</label><input class="form-input" id="eq-capacity" placeholder="مثال: 100 KVA أو 4م"></div><div class="form-field"><label class="form-label"><span class="i18n-label" data-en="Location" data-ar="الموقع"></span></label><input class="form-input" id="eq-location"></div><div class="form-field"><label class="form-label">🏗️ <span class="i18n-label" data-en="Project Name" data-ar="اسم المشروع"></span></label><input class="form-input" id="eq-project-site" placeholder="مثال: مشروع القاهرة الجديدة"></div><div class="form-field"><label class="form-label"><span class="i18n-label" data-en="Assigned Driver" data-ar="السائق المسند" id="eq-driver-label"></span></label><select class="form-select" id="eq-driver"></select></div><div class="form-field"><label class="form-label"><span class="i18n-label" data-en="Status" data-ar="الحالة"></span></label><select class="form-select" id="eq-status"><option>يعمل</option><option>صيانة</option><option>متوقف</option></select></div><div class="form-field"><label class="form-label">🏷️ <span class="i18n-label" data-en="Ownership Type" data-ar="نوع الملكية"></span></label><select class="form-select" id="eq-ownership" onchange="updateDriverSelects()"><option value="ملك">🔑 ملك</option><option value="إيجار">📋 إيجار</option></select></div><div class="form-field"><label class="form-label">⛽ <span class="i18n-label" data-en="Fuel Type" data-ar="نوع الوقود"></span></label><select class="form-select" id="eq-fuel-type"><option value="ديزل">⛽ ديزل</option><option value="بنزين">⛽ بنزين</option></select></div><div class="form-field"><label class="form-label">💰 <span class="i18n-label" data-en="Asset Book Value (EGP)" data-ar="القيمة الدفترية للأصل (ج.م)"></span> <span style="font-weight:400;color:var(--gray);font-size:11px">— <span class="i18n-label" data-en="Optional, used in the executive dashboard" data-ar="اختياري، تُستخدم في لوحة مؤشرات المديرين"></span></span></label><input class="form-input" type="number" id="eq-asset-value" placeholder="0"></div></div>
+<div id="eq-step-1" class="eq-wizard-step"><div class="form-group"><div class="form-field"><label class="form-label"><span class="i18n-label" data-en="Equipment Code" data-ar="كود المعدة"></span> *</label><input class="form-input" id="eq-code" placeholder="EX-001"></div><div class="form-field"><label class="form-label"><span class="i18n-label" data-en="Equipment Name" data-ar="اسم المعدة"></span> *</label><input class="form-input" id="eq-name" placeholder="حفارة كاتربيلار"></div><div class="form-field"><label class="form-label"><span class="i18n-label" data-en="Type" data-ar="النوع"></span></label><select class="form-select" id="eq-type" onchange="eqDayHoursRefreshPlaceholder()"><option>حفارة</option><option>لودر</option><option>باك لودر</option><option>ميني لودر</option><option>رافعة</option><option>بلدوزر</option><option>شاحنة</option><option>جرار</option><option>مولد كهربائي</option><option>برج إنارة</option><option>ماكينة لحام</option><option>دكاك</option><option>هزاز</option><option>رافعة شوكية 14</option><option>رافعة شوكية 17</option><option>مقطورة سطحة</option><option>مقطورة تانك</option><option>أخرى</option></select><div id="eq-type-lock-msg" style="display:none;margin-top:5px;font-size:11px;color:var(--warning);background:#fef3c7;padding:5px 10px;border-radius:8px">🔒 <span class="i18n-label" data-en="Equipment type cannot be changed after creation" data-ar="لا يمكن تغيير نوع المعدة بعد الإنشاء"></span></div></div><div class="form-field"><label class="form-label"><span class="i18n-label" data-en="Chassis No." data-ar="رقم الشاسيه"></span></label><input class="form-input" id="eq-chassis"></div><div class="form-field"><label class="form-label">القدرة / السعة (تظهر في Time Sheet)</label><input class="form-input" id="eq-capacity" placeholder="مثال: 100 KVA أو 4م"></div><div class="form-field"><label class="form-label"><span class="i18n-label" data-en="Location" data-ar="الموقع"></span></label><input class="form-input" id="eq-location"></div><div class="form-field"><label class="form-label">🏗️ <span class="i18n-label" data-en="Project Name" data-ar="اسم المشروع"></span></label><input class="form-input" id="eq-project-site" placeholder="مثال: مشروع القاهرة الجديدة"></div><div class="form-field"><label class="form-label"><span class="i18n-label" data-en="Assigned Driver" data-ar="السائق المسند" id="eq-driver-label"></span></label><select class="form-select" id="eq-driver"></select></div><div class="form-field"><label class="form-label"><span class="i18n-label" data-en="Status" data-ar="الحالة"></span></label><select class="form-select" id="eq-status"><option>يعمل</option><option>صيانة</option><option>متوقف</option></select></div><div class="form-field"><label class="form-label">🏷️ <span class="i18n-label" data-en="Ownership Type" data-ar="نوع الملكية"></span></label><select class="form-select" id="eq-ownership" onchange="updateDriverSelects();eqDayHoursRefreshPlaceholder()"><option value="ملك">🔑 ملك</option><option value="إيجار">📋 إيجار</option></select></div><div class="form-field"><label class="form-label">⛽ <span class="i18n-label" data-en="Fuel Type" data-ar="نوع الوقود"></span></label><select class="form-select" id="eq-fuel-type"><option value="ديزل">⛽ ديزل</option><option value="بنزين">⛽ بنزين</option></select></div><div class="form-field"><label class="form-label">💰 <span class="i18n-label" data-en="Asset Book Value (EGP)" data-ar="القيمة الدفترية للأصل (ج.م)"></span> <span style="font-weight:400;color:var(--gray);font-size:11px">— <span class="i18n-label" data-en="Optional, used in the executive dashboard" data-ar="اختياري، تُستخدم في لوحة مؤشرات المديرين"></span></span></label><input class="form-input" type="number" id="eq-asset-value" placeholder="0"></div><div class="form-field"><label class="form-label">🕒 <span class="i18n-label" data-en="Daily Work Hours (counts as 1 working day)" data-ar="ساعات العمل اليومية (تُحسب يوم عمل)"></span> <span style="font-weight:400;color:var(--gray);font-size:11px">— <span class="i18n-label" data-en="leave empty for the default" data-ar="سيبها فاضية للافتراضي"></span></span></label><input class="form-input" type="number" id="eq-day-hours" min="1" max="24" step="0.5" placeholder="8" inputmode="decimal"></div></div>
 <button class="save-btn" style="margin:0" onclick="eqWizardNext(1)"><span class="i18n-label" data-en="Next: Meter ⬅️" data-ar="التالي: العداد ⬅️"></span></button>
 </div>
 
@@ -7611,6 +7611,7 @@ function openAddEquipmentModal() {
     document.getElementById('eq-ownership').value = equipmentActiveOwnershipTab || 'ملك';
     document.getElementById('eq-fuel-type').value = 'ديزل';
     document.getElementById('eq-asset-value').value = '';
+    if (document.getElementById('eq-day-hours')) { document.getElementById('eq-day-hours').value = ''; eqDayHoursRefreshPlaceholder(); }
     updateDriverSelects();
     currentEquipmentAttachments = [];
     renderEquipmentAttachmentsPreview();
@@ -7626,7 +7627,7 @@ var CHANGE_LOG_FIELD_LABELS = {
     engineModel: 'موديل الموتور', engineSN: 'سيريال الموتور',
     arrivalDate: 'تاريخ الوصول', arrivalHours: 'عداد الوصول',
     lastMaintenanceDate: 'تاريخ آخر صيانة', lastMaintenanceHours: 'عداد آخر صيانة',
-    status: 'الحالة', ownership: 'الملكية', notes: 'ملاحظات'
+    status: 'الحالة', ownership: 'الملكية', notes: 'ملاحظات', dayHours: 'ساعات العمل اليومية'
 };
 // ==================== استثناءات تسجيل الساعات + تنبيهات تعديل القيم ====================
 function notifyValueEditIfNeeded(title, changes, who) {
@@ -7753,6 +7754,7 @@ function saveEquipment() {
         ownership: document.getElementById('eq-ownership').value || 'ملك',
         fuelType: document.getElementById('eq-fuel-type').value || 'ديزل',
         assetValue: parseFloat(document.getElementById('eq-asset-value').value) || 0,
+        dayHours: (function() { var el = document.getElementById('eq-day-hours'); var v = el ? parseFloat(el.value) : NaN; return (v > 0 && v <= 24) ? v : null; })(),
         notes: document.getElementById('eq-notes').value,
         attachments: currentEquipmentAttachments,
         updatedAt: new Date().toISOString()
@@ -7829,6 +7831,7 @@ function editEquipment(id) {
     document.getElementById('eq-ownership').value = equipment.ownership || 'ملك';
     document.getElementById('eq-fuel-type').value = equipment.fuelType || 'ديزل';
     document.getElementById('eq-asset-value').value = equipment.assetValue || '';
+    if (document.getElementById('eq-day-hours')) { document.getElementById('eq-day-hours').value = equipment.dayHours || ''; eqDayHoursRefreshPlaceholder(); }
     document.getElementById('eq-notes').value = equipment.notes || '';
     updateDriverSelects(equipment.assignedDriver || '');
     if (equipment.assignedDriver) {
@@ -9844,7 +9847,7 @@ function renderEquipmentPublicView(eq, last4Maint, driverName, maintDenied, last
     if (actionsEl) {
         actionsEl.innerHTML = eqpvOwnedActionsHtml(eq, driverName);
         if (eq.assignedDriver) {
-            try { wireOwnedEquipmentWorkCard(eq.assignedDriver, eq.type); } catch (e) { console.error('work card wiring error:', e); }
+            try { wireOwnedEquipmentWorkCard(eq.assignedDriver, eq.type, eq); } catch (e) { console.error('work card wiring error:', e); }
         }
     }
 }
@@ -16389,11 +16392,11 @@ function uploadMeterPhoto(file, driverId) {
 }
 
 // يربط منطق مشاركة الموقع وتسجيل بدء/انتهاء العمل بالكارت المصغّر (نفس منطق initEquipmentMeterSharePage بالضبط، بس مربوط بعناصر الكارت المدمج داخل صفحة QR للمعدة)
-function wireOwnedEquipmentWorkCard(driverId, eqType) {
+function wireOwnedEquipmentWorkCard(driverId, eqType, eqObj) {
     try { wireMeterOCRButton('eqpv-share-ocr-btn', 'eqpv-share-ocr-file', 'eqpv-share-meter-input', 'eqpv-share-ocr-status', driverId); } catch (e) {}
     var driverName = '';
     var QUEUE_KEY = 'offlineLocQueue_' + driverId;
-    var standardHoursForBar = rentalStandardHours(eqType);
+    var standardHoursForBar = rentalStandardHours(eqType, eqObj);
 
     function getLocalDateKey(d) {
         d = d || new Date();
@@ -16626,7 +16629,7 @@ function wireRentalAttendanceCards(driverId, rentalId, rentalContract) {
     if (rentalContract.equipmentId) {
         fbDb.ref('equipment/' + rentalContract.equipmentId).once('value').then(function(snap) {
             var eq = snap.val();
-            if (eq) eqLabel = eq.type + (eq.name || eq.code ? ' — ' + (eq.name || eq.code) : '');
+            if (eq) { eqLabel = eq.type + (eq.name || eq.code ? ' — ' + (eq.name || eq.code) : ''); if (eq.dayHours) rentalContract._eqDayHours = eq.dayHours; }
             document.getElementById('attend-eq-label').textContent = '🚧 ' + eqLabel;
         });
     } else {
@@ -16676,7 +16679,7 @@ function wireRentalAttendanceCards(driverId, rentalId, rentalContract) {
     saveBtn.onclick = function() {
         var inTime = inInput.value, outTime = outInput.value;
         if (!inTime || !outTime) { statusEl.style.color = '#dc2626'; statusEl.style.background = '#fee2e2'; statusEl.innerHTML = '⚠️ من فضلك اكتب ساعة الحضور والانصراف'; return; }
-        var h = calcRentalHours(inTime, outTime, brkInput.checked, rentalStandardHours(rentalContract.equipmentType));
+        var h = calcRentalHours(inTime, outTime, brkInput.checked, rentalStdHoursForRental(rentalContract));
         var record = {
             equipmentId: rentalId, equipmentCode: rentalContract.equipmentCode || '', equipmentType: rentalContract.equipmentType || '',
             driverId: driverId, company: rentalContract.company || '', date: todayStr,
@@ -16721,13 +16724,13 @@ function wireRentalAttendanceCards(driverId, rentalId, rentalContract) {
 
         // ---- شريط ساعات العمل الحي (بديل الخريطة) ----
         var hoursBarInterval = null;
-        var standardHoursForBar = rentalStandardHours(rentalContract.equipmentType);
+        var standardHoursForBar = rentalStdHoursForRental(rentalContract);
         function startHoursBarTimer(startedAtIso) {
             if (!startedAtIso) return;
-            updateTodayHoursBar('loc-hours-bar', startedAtIso, standardHoursForBar);
+            updateTodayHoursBar('loc-hours-bar', startedAtIso, rentalStdHoursForRental(rentalContract));
             if (hoursBarInterval) clearInterval(hoursBarInterval);
             hoursBarInterval = setInterval(function() {
-                updateTodayHoursBar('loc-hours-bar', startedAtIso, standardHoursForBar);
+                updateTodayHoursBar('loc-hours-bar', startedAtIso, rentalStdHoursForRental(rentalContract));
             }, 30000);
         }
         function stopHoursBarTimer() {
@@ -18633,7 +18636,7 @@ function printRentalEquipmentCycleReport() {
         var drv = rc ? driversData.find(function(d) { return d.id === rc.driverId; }) : null;
         var driverName = drv ? (drv.name || '') : (eq.assignedDriverName || (rc && rc.driverName) || '');
         var fuel = computeFuelForEquipmentInRange(eq, range.from, range.to);
-        var dayHrs = rc ? rentalBillingDayHours(rc) : 8;
+        var dayHrs = eqDayHoursOverride(eq) || (rc ? rentalBillingDayHours(rc) : 8);
         return { eq: eq, driverName: driverName, hours: hours, days: hours / dayHrs, workedDays: Object.keys(workDates).length, fuel: fuel };
     }).sort(function(a, b) { return b.hours - a.hours; });
 
@@ -27875,18 +27878,47 @@ var RENTAL_STANDARD_END_MINS = 17 * 60; // 5:00 م
 // بعض أنواع المعدات (زي المولد الكهربائي) بتشتغل يوم عمل أساسي أطول من الـ8 ساعات العادية —
 // فبنديها سقف ساعات أساسي مختلف قبل ما يتحسب أي وقت زيادة "إضافي"
 var RENTAL_GENERATOR_STANDARD_HOURS = 12;
-function rentalStandardHours(equipmentType) {
+// ساعات اليوم المخصّصة لمعدة بعينها (من خانة «ساعات العمل اليومية» في نموذج المعدة). فاضية/غير صالحة = 0 → يرجع للافتراضي حسب النوع
+function eqDayHoursOverride(eq) {
+    var v = eq ? parseFloat(eq.dayHours) : NaN;
+    return (v > 0 && v <= 24) ? v : 0;
+}
+// الافتراضي حسب النوع (نفس المنطق القديم): الملك = مولد/برج/لحام 12، والإيجار = مولد كهربائي 12، غير كده 8
+function eqDefaultDayHours(type, ownership) {
+    type = String(type || '').trim();
+    if (ownership === 'ملك') return /مولد|برج|لحام/.test(type) ? 12 : 8;
+    return (type === 'مولد كهربائي') ? RENTAL_GENERATOR_STANDARD_HOURS : 8;
+}
+function eqDayHoursRefreshPlaceholder() {
+    var inp = document.getElementById('eq-day-hours');
+    if (!inp) return;
+    var t = (document.getElementById('eq-type') || {}).value;
+    var o = (document.getElementById('eq-ownership') || {}).value || 'ملك';
+    inp.placeholder = RL('Default: ', 'الافتراضي: ') + eqDefaultDayHours(t, o);
+}
+function rentalStandardHours(equipmentType, eq) {
+    var o = eqDayHoursOverride(eq);
+    if (o) return o;
     return (equipmentType === 'مولد كهربائي') ? RENTAL_GENERATOR_STANDARD_HOURS : 8;
 }
-// عدد ساعات العمل اللي بتساوي "يوم محاسب عليه" في المستخلص: 8 ساعات = يوم، والمولد الكهربائي 12 ساعة = يوم
+// عقد إيجار → ساعات يومه (من المعدة المرتبطة لو ليها قيمة مخصّصة، وإلا حسب النوع)
+function rentalStdHoursForRental(rental) {
+    if (!rental) return 8;
+    var o = parseFloat(rental._eqDayHours);   // بتتحمّل في صفحات السائق العامة من Firebase
+    if (o > 0 && o <= 24) return o;
+    var eq = (typeof equipmentData !== 'undefined' && rental.equipmentId) ? equipmentData.find(function(e) { return e.id === rental.equipmentId; }) : null;
+    return rentalStandardHours(String(rental.equipmentType || (eq ? eq.type : '') || '').trim(), eq);
+}
+// سجل يومي (equipmentId فيه = id عقد الإيجار)
+function rentalStdHoursForDaily(rec) {
+    if (!rec) return 8;
+    var rc = (typeof rentalData !== 'undefined') ? rentalData.find(function(r) { return r.id === rec.equipmentId; }) : null;
+    return rc ? rentalStdHoursForRental(rc) : rentalStandardHours(String(rec.equipmentType || '').trim());
+}
+// عدد ساعات العمل اللي بتساوي "يوم محاسب عليه" في المستخلص (قابل للتعديل من بيانات المعدة؛ الافتراضي 8، والمولد الكهربائي 12)
 function rentalBillingDayHours(rental) {
     if (!rental) return 8;
-    var type = rental.equipmentType;
-    if (!type) {
-        var eq = equipmentData.find(function(e) { return e.id === rental.equipmentId; });
-        type = eq ? eq.type : '';
-    }
-    return rentalStandardHours(String(type || '').trim());
+    return rentalStdHoursForRental(rental);
 }
 // تنسيق عدد الأيام الفعلي (لحد رقمين عشريين بدون أصفار زايدة)
 function formatBillableDays(n) {
@@ -28056,7 +28088,7 @@ function quickSaveRentalDay(rentalId,date,existingId,inTime,outTime,brk,ded,dedR
     var alreadyExists=rentalDailyData.find(function(d){ return d.equipmentId===rentalId&&d.date===date; });
     var targetId=existingId||(alreadyExists?alreadyExists.id:null);
     var existingRecord = targetId ? rentalDailyData.find(function(d){ return d.id===targetId; }) : null;
-    var h=calcRentalHours(inTime,outTime,brk,rentalStandardHours(rental.equipmentType));
+    var h=calcRentalHours(inTime,outTime,brk,rentalStdHoursForRental(rental));
     var record={ equipmentId:rentalId, equipmentCode:rental.equipmentCode||'', equipmentType:rental.equipmentType||'',
         driverId:rental.driverId||'', company:rental.company||'', date:date,
         inTime:inTime, outTime:outTime, totalHours:h.total-dedH, basicHours:h.basic, breakWorked:!!brk, breakHours:h.break, extraHours:h.extra-dedH,
@@ -28332,7 +28364,7 @@ function openAddDailyModal(rentalId) {
         var brk=document.getElementById('rental-daily-break').checked;
         var selEqId = document.getElementById('rental-daily-eq').value;
         var selRental = rentalData.find(function(r){ return r.id === selEqId; });
-        var h=calcRentalHours(inT,outT,brk,rentalStandardHours(selRental?selRental.equipmentType:''));
+        var h=calcRentalHours(inT,outT,brk,rentalStdHoursForRental(selRental));
         var div=document.getElementById('rental-daily-calc');
         div.style.display='block';
         div.innerHTML='<div style="font-weight:700;margin-bottom:6px;color:#065f46">⏱️ '+RL('Hours Summary','ملخص الساعات')+'</div>'+
@@ -28423,7 +28455,7 @@ function saveRentalDaily() {
     }
 
     var rental=rentalData.find(function(r){ return r.id===rId; });
-    var h=calcRentalHours(inT,outT,brk,rentalStandardHours(rental?rental.equipmentType:''));
+    var h=calcRentalHours(inT,outT,brk,rentalStdHoursForRental(rental));
     var record={ equipmentId:rId, equipmentCode:rental?rental.equipmentCode:'', equipmentType:rental?rental.equipmentType:'',
         driverId:rental?rental.driverId:'', company:rental?rental.company:'',
         date:date, inTime:inT, outTime:outT, totalHours:h.total, basicHours:h.basic, breakWorked:!!brk, breakHours:h.break, extraHours:h.extra,
@@ -28548,7 +28580,7 @@ function updateRentalTimes(id) {
     var brk=!!(document.getElementById('upd-brk-'+id)||{}).checked;
     if (!inT||!outT) { showToast(RL('Enter check-in and check-out time','أدخل وقت الحضور والانصراف'),true); return; }
     var existingRecord = rentalDailyData.find(function(d){ return d.id === id; });
-    var h=calcRentalHours(inT,outT,brk,rentalStandardHours(existingRecord?existingRecord.equipmentType:''));
+    var h=calcRentalHours(inT,outT,brk,rentalStdHoursForDaily(existingRecord));
     var updates={ inTime:inT,outTime:outT,breakWorked:brk,breakHours:h.break,totalHours:h.total,basicHours:h.basic,extraHours:h.extra,updatedAt:new Date().toISOString() };
 
     // نفس منطق التتبع في نافذة التعديل الكاملة: لو حساب غير المدير وغير نفس اللي سجّل عدّل، نسجّل مين اللي عدّل
@@ -29346,7 +29378,9 @@ function renderRentalReportContent(rentalId, dateFrom, dateTo, showFinancials) {
         '<div style="background:rgba(255,255,255,.15);padding:8px;border-radius:8px;text-align:center"><div style="font-size:20px;font-weight:700;color:#fbbf24">'+sk.toFixed(1)+'</div><div>'+RL('Break hour','ساعة راحة')+'</div></div>'+
         '<div style="background:rgba(255,255,255,.15);padding:8px;border-radius:8px;text-align:center"><div style="font-size:20px;font-weight:700;color:#fbbf24">'+se.toFixed(1)+'</div><div>'+RL('Overtime','إضافي')+'</div></div>'+
         '<div style="background:'+(absentCount?'rgba(220,38,38,.35)':'rgba(255,255,255,.15)')+';padding:8px;border-radius:8px;text-align:center"><div style="font-size:20px;font-weight:700">'+absentCount+'</div><div>\u{1F6AB} '+RL('Absent','غياب')+'</div></div>'+
-        '</div></div>'+
+        '</div>'+
+        (sk > 0 ? '<div style="margin-top:8px;font-size:11.5px;line-height:1.7;background:rgba(251,191,36,.18);border-radius:8px;padding:6px 10px">\u2615 '+RL('Break hour = hour worked during the unpaid break; counted as overtime in the Timesheet file','ساعة راحة = ساعة اشتغلتها المعدة وقت الراحة، وبتتحسب ضمن الإضافي في ملف التايم شيت')+'</div>' : '')+
+        '</div>'+
         (showFinancials ? (dailyRate > 0 ?
             '<div style="background:linear-gradient(135deg,#166534,#14532d);border-radius:14px;padding:14px;color:white;margin-bottom:10px">'+
             '<div style="font-weight:700;margin-bottom:8px">\u{1F4B0} '+RL('Settlement (Extract)','قيمة المستخلص')+'</div>'+
@@ -29449,7 +29483,7 @@ function openEditDailyEntryModal(entryId, rentalId, dateFrom, dateTo) {
         var brk = document.getElementById('edit-entry-brk').checked;
         var calcDiv = document.getElementById('edit-entry-calc');
         if (inT && outT) {
-            var h = calcRentalHours(inT, outT, brk, rentalStandardHours(entry.equipmentType));
+            var h = calcRentalHours(inT, outT, brk, rentalStdHoursForDaily(entry));
             calcDiv.style.display = 'block';
             calcDiv.innerHTML = '\u2705 '+RL('Basic','أساسي')+': <strong>'+h.basic.toFixed(1)+'</strong>'+RL('h','س')+
                 (h.break>0?' | \u2615 '+RL('Break','راحة')+': <strong style="color:#d97706">'+h.break.toFixed(1)+'</strong>'+RL('h','س'):'')+
@@ -29470,7 +29504,7 @@ function openEditDailyEntryModal(entryId, rentalId, dateFrom, dateTo) {
         var brk = document.getElementById('edit-entry-brk').checked;
         var notes = document.getElementById('edit-entry-notes').value;
         if (!inT || !outT) { showToast(RL('Enter check-in and check-out time','أدخل وقت الحضور والانصراف'), true); return; }
-        var h = calcRentalHours(inT, outT, brk, rentalStandardHours(entry.equipmentType));
+        var h = calcRentalHours(inT, outT, brk, rentalStdHoursForDaily(entry));
         var updated = Object.assign({}, entry, {
             inTime: inT, outTime: outT, breakWorked: !!brk, breakHours: h.break,
             totalHours: h.total, basicHours: h.basic, extraHours: h.extra,
@@ -31535,7 +31569,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // ==================== الملك ====================
-    function tsOwnedStd(type) { return /مولد|برج|لحام/.test(String(type || '')) ? 12 : 8; }
+    function tsOwnedStd(type, eq) { var o = (typeof eqDayHoursOverride === 'function') ? eqDayHoursOverride(eq) : 0; if (o) return o; return /مولد|برج|لحام/.test(String(type || '')) ? 12 : 8; }
     function tsIsTool(eq) { return (typeof isToolEquipment === 'function') ? !!isToolEquipment(eq) : /^مقطورة/.test(String(eq.type || '')); }
 
     // قراءات العداد: قراءة بداية المدة (آخر قراءة قبل الدورة، أو أول قراءة جواها) وقراءة نهايتها (آخر قراءة لحد 20) — نفس منطق getMonthlyHoursForEquipment في البرنامج
@@ -31640,7 +31674,7 @@ document.addEventListener('DOMContentLoaded', function() {
         h.setNum('F6', tsSerial(month + '-01'));
         h.setStr('O2', info.project); h.setStr('O3', info.operator); h.setStr('O4', 'HAC'); h.setStr('O5', info.code);
 
-        var days = tsCycleDays(range), n = days.length, std = tsOwnedStd(info.type), M = info.meter;
+        var days = tsCycleDays(range), n = days.length, std = tsOwnedStd(info.type, info.eq), M = info.meter;
         var fuel = tsFuelByDate(info.eq.id, range);
         var today = localDateStr(new Date());
         var arrival = info.eq.arrivalDate || '';
