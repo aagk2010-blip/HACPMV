@@ -27423,7 +27423,8 @@ function pmwPlan() {
     if (P.meters) P.meters.rows.forEach(function(r) {
         var eq = map[r.key], has = !isNaN(r.cur);
         var ch = eq && has && (parseFloat(eq.hours) || 0) !== r.cur;
-        out.meters.push({ r: r, eq: eq || null, state: !eq ? 'missing' : (!has ? 'nometer' : (ch ? 'update' : 'same')), old: eq ? (parseFloat(eq.hours) || 0) : null });
+        var older = !!eq && (eq.hoursLog || []).some(function(l) { return l && l.date && String(l.date).slice(0, 10) > P.date; });
+        out.meters.push({ r: r, older: older, eq: eq || null, state: !eq ? 'missing' : (!has ? 'nometer' : (ch ? 'update' : 'same')), old: eq ? (parseFloat(eq.hours) || 0) : null });
     });
     if (P.fuel) {
         // الملف هو المرجع: داخل مدى التواريخ ولكل معدة موجودة في الملف، السجل لازم يطابق الملف تماماً
@@ -27461,10 +27462,18 @@ function pmwOpen(autoPick) {
     ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:99997;display:flex;align-items:center;justify-content:center;padding:10px';
     ov.innerHTML = '<div style="background:#fff;border-radius:16px;padding:14px;width:100%;max-width:640px;direction:rtl;font-family:inherit;max-height:96vh;overflow:auto"><div style="font-size:16px;font-weight:800;color:#0d1b2a;margin-bottom:4px">📦 تحديث شامل — ملف معدات الموقع</div>' +
         '<div style="font-size:11.5px;color:#64748b;line-height:1.7;margin-bottom:10px">ارفع ملف معدات الموقع الشامل مرة واحدة: بيحدّث <b>بيانات المعدات وعداداتها</b> (شيت «معدات الموقع») و<b>صرف السولار اليومي</b> (شيت «متابعه صرف السولار» أو الشيت اليومي) و<b>مجموعات الفلاتر</b> (شيت «فلاتر الصيانه»). مخزون الفلاتر بيفضل من المخزن (SOH) ومش بيتغيّر.</div>' +
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:12.5px;font-weight:800;color:#0d1b2a"><span>📅 تاريخ قراءة العدادات</span><input type="date" id="pmw-date" style="border:1px solid #cbd5e1;border-radius:9px;padding:6px;font-family:inherit"></div>' +
+        '<div style="font-size:11px;color:#64748b;line-height:1.6;margin-bottom:10px">الافتراضي تاريخ اليوم. لو فيه قراءة مسجّلة بعد التاريخ المختار، قراءة الملف بتتضاف للسجل بس من غير ما تغيّر العداد الحالي ولا بيانات المعدة. تواريخ السولار بتتاخد من الملف.</div>' +
         '<input type="file" id="pmw-file" accept=".xlsx,.xls" style="width:100%;margin-bottom:10px"><div id="pmw-body"></div>' +
         '<div style="display:flex;gap:8px;margin-top:12px"><button id="pmw-go" onclick="pmwApply()" disabled style="flex:2;padding:12px;background:#059669;color:#fff;border:none;border-radius:12px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;opacity:.5">✅ تنفيذ التحديث</button>' +
         '<button onclick="document.getElementById(\'pmw-modal\').remove()" style="flex:1;padding:12px;background:#f1f5f9;color:#475569;border:none;border-radius:12px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer">إغلاق</button></div></div>';
     document.body.appendChild(ov);
+    var dEl = document.getElementById('pmw-date'), tdy = localDateStr(new Date());
+    PMW.date = tdy; dEl.value = tdy; dEl.max = tdy;
+    dEl.onchange = function() {
+        if (!this.value || this.value > tdy) this.value = tdy;   // مفيش قراءة بتاريخ مستقبلي
+        PMW.date = this.value; if (PMW.file) pmwRender();
+    };
     document.getElementById('pmw-file').onchange = function() { if (this.files && this.files[0]) pmwFile(this.files[0]); };
     if (autoPick) { try { document.getElementById('pmw-file').click(); } catch (e) {} } // فتح اختيار الملف مباشرة زي الزر القديم
 }
@@ -27500,14 +27509,15 @@ function pmwRender() {
     var canM = hasPermission('all') || canEdit('equipment'), canF = hasPermission('all') || canEdit('fuel') || canAdd('fuel'), canG = hasPermission('all') || canEdit('inventory');
     var A = '', B = '', G = '';
     if (P.meters) {
-        var n = { update: 0, same: 0, missing: 0, nometer: 0 }; plan.meters.forEach(function(x) { n[x.state]++; });
-        A = '<div style="display:flex;gap:6px;margin:8px 0">' + chip(n.update, 'عداد هيتحدّث', '#d97706') + chip(n.same, 'مطابق', '#059669') + chip(n.missing, 'مش في البرنامج', n.missing ? '#dc2626' : '#64748b') + chip(n.nometer, 'بدون عداد', '#64748b') + '</div>' +
+        var n = { update: 0, same: 0, missing: 0, nometer: 0, logonly: 0 }; plan.meters.forEach(function(x) { n[x.older && x.state !== 'nometer' ? 'logonly' : x.state]++; });
+        A = '<div style="display:flex;gap:6px;margin:8px 0">' + chip(n.update, 'عداد هيتحدّث', '#d97706') + chip(n.same, 'مطابق', '#059669') + chip(n.missing, 'مش في البرنامج', n.missing ? '#dc2626' : '#64748b') + chip(n.nometer, 'بدون عداد', '#64748b') + (n.logonly ? chip(n.logonly, 'سجل فقط', '#0284c7') : '') + '</div>' +
             '<label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:6px;cursor:pointer"><input type="checkbox" ' + (P.fix ? 'checked' : '') + ' onchange="PMW.fix=this.checked;pmwRender()"> تصحيح تواريخ الإكسل المقلوبة (يوم/شهر) لخلايا التاريخ</label>' +
             '<label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:6px;cursor:pointer"><input type="checkbox" ' + (P.createNew ? 'checked' : '') + ' onchange="PMW.createNew=this.checked;pmwRender()"> إنشاء المعدات الغير موجودة في البرنامج</label>' +
         '<label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:6px;cursor:pointer"><input type="checkbox" ' + (P.fullData ? 'checked' : '') + ' onchange="PMW.fullData=this.checked"> تحديث بيانات المعدة كاملة من الملف (الاسم، الموقع، الشاسيه، المحرك، الحالة وكل أعمدة الملف اللي بتظهر في تفاصيل المعدة)</label>' +
             '<div style="max-height:190px;overflow:auto;border:1px solid #e2e8f0;border-radius:10px"><table style="width:100%;border-collapse:collapse"><thead style="position:sticky;top:0;background:#f8fafc"><tr><th style="' + th + '">المعدة</th><th style="' + th + '">العداد الحالي ← الجديد</th><th style="' + th + '">الصيانة القادمة</th><th style="' + th + '">آخر صيانة</th><th style="' + th + '"></th></tr></thead><tbody>' +
             plan.meters.map(function(x) {
                 var r = x.r, lst = pmwDate(r.lastDateRaw, P.fix), stc = { update: '#d97706', same: '#059669', missing: '#dc2626', nometer: '#94a3b8' }[x.state], stl = { update: 'تحديث', same: 'مطابق', missing: 'مش موجودة', nometer: 'بدون عداد' }[x.state];
+                if (x.older && x.state !== 'nometer') { stc = '#0284c7'; stl = 'سجل فقط'; }
                 return '<tr><td style="' + td + ';font-weight:700">' + escapeHtml(r.code) + '</td><td style="' + td + '">' + (x.eq ? (x.old + ' ← ') : '') + (isNaN(r.cur) ? '—' : '<b>' + r.cur + '</b>') + '</td><td style="' + td + '">' + (isNaN(r.next) ? '—' : r.next) + '</td><td style="' + td + ';font-size:10.5px">' + (isNaN(r.lastHours) ? '' : r.lastHours + ' ') + (lst || '') + '</td><td style="' + td + ';color:' + stc + ';font-size:10.5px;font-weight:700">' + stl + '</td></tr>';
             }).join('') + '</tbody></table></div>';
     }
@@ -27530,7 +27540,7 @@ function pmwRender() {
     var go = document.getElementById('pmw-go'); go.disabled = !any; go.style.opacity = any ? '1' : '.5';
 }
 function pmwApply() {
-    var P = PMW; if (!P) return; var plan = pmwPlan(), updates = {}, res = { meters: 0, created: 0, fuel: 0, fuelUpd: 0, fuelDel: 0, groups: 0 }, today = localDateStr(new Date()), now = new Date().toISOString();
+    var P = PMW; if (!P) return; var plan = pmwPlan(), updates = {}, res = { meters: 0, created: 0, fuel: 0, fuelUpd: 0, fuelDel: 0, groups: 0 }, readDate = P.date || localDateStr(new Date()), backDated = readDate < localDateStr(new Date()), now = new Date().toISOString();
     var canM = hasPermission('all') || canEdit('equipment'), canF = hasPermission('all') || canEdit('fuel') || canAdd('fuel'), canG = hasPermission('all') || canEdit('inventory');
     if (P.use.meters && P.meters && canM) plan.meters.forEach(function(x) {
         var r = x.r, base = x.eq ? 'equipment/' + x.eq.id + '/' : null;
@@ -27539,8 +27549,18 @@ function pmwApply() {
             var id = fbDb.ref('equipment').push().key, nextH = isNaN(r.next) ? 0 : r.next, itv = (nextH > r.cur && nextH - r.cur <= 1000) ? nextH - r.cur : 250;
             updates['equipment/' + id] = { code: r.code, sapCode: r.code, name: (P.fullData && r.name) || r.sapName || r.code, type: (P.fullData && r.type) || 'معدة', chassis: r.sn, location: (P.fullData && r.location) || '', assignedDriver: null, hours: r.cur, nextHours: nextH, interval: (P.fullData && r.interval > 0) ? r.interval : itv, siteFile: P.fullData ? (r.siteFile || []) : [], engineModel: r.engModel, engineSN: r.engSN,
                 arrivalDate: pmwDate(r.arrDateRaw, P.fix), arrivalHours: isNaN(r.arrHours) ? 0 : r.arrHours, lastMaintenanceDate: pmwDate(r.lastDateRaw, P.fix), lastMaintenanceHours: isNaN(r.lastHours) ? 0 : r.lastHours,
-                status: (P.fullData && r.fstatus) || 'يعمل', notes: r.notes, filters: {}, maintenanceLogs: [], hoursLog: [{ date: today, hours: r.cur, updatedBy: 'استيراد ملف PM' }], fuelRecords: [], createdAt: now, updatedAt: now };
+                status: (P.fullData && r.fstatus) || 'يعمل', notes: r.notes, filters: {}, maintenanceLogs: [], hoursLog: [{ date: readDate, hours: r.cur, updatedBy: 'استيراد ملف PM' }], fuelRecords: [], createdAt: now, updatedAt: now };
             res.created++; return;
+        }
+        var addReading = function(log) {
+            if (log.some(function(l) { return l.hours === r.cur && l.date === readDate; })) return false;
+            updates[base + 'hoursLog'] = log.concat([{ date: readDate, hours: r.cur, updatedBy: 'استيراد ملف PM' }])
+                .sort(function(a, b) { var p = String(a.date || ''), q = String(b.date || ''); return p < q ? -1 : (p > q ? 1 : 0); });
+            return true;
+        };
+        if (x.older) {   // فيه قراءة أحدث: نضيف للسجل بس
+            if (x.state !== 'nometer' && addReading(x.eq.hoursLog || [])) { updates[base + 'updatedAt'] = now; res.meters++; }
+            return;
         }
         if (x.state === 'nometer') { if (P.fullData && x.eq) { pmwFullFields(updates, base, x.eq, r); updates[base + 'updatedAt'] = now; res.meters++; } return; }
         var eq = x.eq, log = eq.hoursLog || [];
@@ -27552,7 +27572,7 @@ function pmwApply() {
         if (ld) updates[base + 'lastMaintenanceDate'] = ld; if (ad) updates[base + 'arrivalDate'] = ad;
         if (r.engModel && !eq.engineModel) updates[base + 'engineModel'] = r.engModel; if (r.engSN && !eq.engineSN) updates[base + 'engineSN'] = r.engSN; if (r.sn && !eq.chassis) updates[base + 'chassis'] = r.sn;
         if (r.notes) updates[base + 'notes'] = r.notes;
-        if (x.state === 'update' && !log.some(function(l) { return l.hours === r.cur && l.date === today; })) updates[base + 'hoursLog'] = log.concat([{ date: today, hours: r.cur, updatedBy: 'استيراد ملف PM' }]);
+        if (x.state === 'update' || backDated) addReading(log);
         if (pmwAutoStatus(eq.status) && !isNaN(r.next)) { var rem = r.next - r.cur; updates[base + 'status'] = rem <= 0 ? 'متأخر' : (rem <= 10 ? 'عاجل' : (rem <= 50 ? 'قريب' : 'يعمل')); }
         if (P.fullData) pmwFullFields(updates, base, eq, r);
         updates[base + 'updatedAt'] = now; res.meters++;
@@ -31512,7 +31532,7 @@ document.addEventListener('DOMContentLoaded', function() {
 /* ==================== Time Sheet — بيان تشغيل المعدات (إيجار + ملك) — توليد إكسيل شهري من بيانات البرنامج ====================
    بيطلّع ملف إكسيل بنفس تصميم الملفات الأصلية (شيت لكل معدة، لوجو الهيدر، الفوتر، المعادلات) بدورة 21 → 20.
    • الإيجار: من عقود الإيجار + السجل اليومي + المقاول + السائق + الوقود.
-   • الملك: ساعات التشغيل ثابتة كل يوم (12 للمولدات والأبراج واللحام، 8 للباقي)، تحت الإصلاح من أيام العطل المسجلة في البرنامج، والتوقف لعدم وجود أعمال (أو الإضافي) بيتوزّع بالتساوي بمقارنة فرق العداد. المقطورات (بدون عداد) 8 ساعات/يوم.
+   • الملك: ساعات التشغيل ثابتة في كل أيام الدورة (12 للمولدات والأبراج واللحام، 8 للباقي) حتى لو العداد ما اتحدّثش، تحت الإصلاح من أيام العطل المسجلة في البرنامج، والتوقف لعدم وجود أعمال (أو الإضافي) بيتوزّع بالتساوي بمقارنة فرق العداد. المقطورات (بدون عداد) 8 ساعات/يوم.
    • الزراير في صفحة التقارير فقط، وللمدير فقط.
    • يوم الجمعة هو اليوم الوحيد المتلوّن (رمادي) — بيتحدد من التاريخ الفعلي لكل صف، مش من مكان الصف.
    القوالب (التصميم) متخزّنة جوه الملف نفسه، ومكتبة JSZip بتتحمّل أول مرة بس عند الحاجة. */
@@ -31715,7 +31735,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // ----- فحص صحة قراءتي البداية والنهاية -----
         var msgs = [], todayS = localDateStr(new Date()), effEnd = range.to < todayS ? range.to : todayS, cycleDays = tsDaysBetween(range.from, range.to) + 1;
-        if (!before) msgs.push('مفيش قراءة قبل بداية الدورة — الحساب بدأ من أول قراءة بتاريخ ' + base.date + ' (الأيام اللي قبلها غير محسوبة)');
+        if (!before) msgs.push('مفيش قراءة قبل بداية الدورة — الحساب بدأ من أول قراءة بتاريخ ' + base.date + ' (ساعات العداد قبلها غير محسوبة)');
         else { var gs = tsDaysBetween(before.date, range.from); if (gs > 3) msgs.push('قراءة البداية قديمة: بتاريخ ' + before.date + ' (قبل بداية الدورة بـ ' + gs + ' يوم) — ساعات الفترة دي بتتحسب ضمن الدورة'); }
         if (!inCycle.length) msgs.push('مفيش أي قراءة جديدة داخل الدورة');
         else { var ge = tsDaysBetween(end.date, effEnd); if (ge > 3) msgs.push('آخر قراءة بتاريخ ' + end.date + ' (قبل نهاية الدورة بـ ' + ge + ' يوم) — الساعات بعدها غير محسوبة'); }
@@ -31793,7 +31813,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
         var days = tsCycleDays(range), n = days.length, std = tsOwnedStd(info.type, info.eq), M = info.meter;
         var fuel = tsFuelByDate(info.eq.id, range);
-        var today = localDateStr(new Date());
         var arrival = info.eq.arrivalDate || '';
 
         // ----- نموذج الحساب (معدات ليها عداد): ساعات التشغيل = std كل يوم (12 للمولدات والأبراج واللحام، 8 للباقي)
@@ -31803,15 +31822,20 @@ document.addEventListener('DOMContentLoaded', function() {
         //     لو العداد أكتر → الزيادة "ساعات إضافية" موزّعة بنفس الطريقة، والمجموع دايمًا = فرق العداد -----
         var down = tsDowntimeDays(info.eq.id, range);
         var plan = {};   // date -> {f, g, l, i}
-        if (M && M.days.length) {
-            var workDays = M.days.filter(function (d) { return !down[d]; });
+        // كل أيام الدورة بتاخد الساعات الافتراضية سواء العداد اتحدّث في اليوم ده أو لا (ما عدا الأيام اللي قبل تاريخ وصول المعدة)
+        var cycleDays = days.filter(function (d) { return !arrival || d >= arrival; });
+        if (M) {
+            var workDays = cycleDays.filter(function (d) { return !down[d]; });
             var cap = std * workDays.length, diff = cap - M.total;
             var lTot = diff > 0 ? diff : 0, gTot = diff < 0 ? -diff : 0;
             var dL = workDays.length ? tsDistribute(lTot, workDays.length) : [], dG = workDays.length ? tsDistribute(gTot, workDays.length) : [], wi = 0;
-            M.days.forEach(function (d) {
+            cycleDays.forEach(function (d) {
                 if (down[d]) plan[d] = { f: std, g: 0, l: 0, i: std };
                 else { plan[d] = { f: std, g: dG[wi], l: dL[wi], i: 0 }; wi++; }
             });
+        } else {
+            // مقطورات (بدون عداد) أو معدة مفيش لها أي قراءة: يوم عمل كامل، من غير توقف/إضافي لأن مفيش عداد نحسب منه
+            cycleDays.forEach(function (d) { plan[d] = { f: std, g: 0, l: 0, i: down[d] ? std : 0 }; });
         }
 
         var sF = 0, sG = 0, sI = 0, sJ = 0, sL = 0, sN = 0, wd = 0;
@@ -31821,9 +31845,7 @@ document.addEventListener('DOMContentLoaded', function() {
             h.setNum('C' + row, k + 1); h.setStr('D' + row, tsDayName(date)); h.setNum('E' + row, tsSerial(date));
             ['F', 'G', 'H', 'I', 'K', 'L', 'M', 'N'].forEach(function (c) { h.blank(c + row); });
             var f = 0, g = 0, iR = 0, l = 0, note = '';
-            if (info.tool) {
-                if (date <= today && (!arrival || date >= arrival)) { f = std; if (down[date]) iR = std; }      // مقطورات بدون عداد: يوم عمل كامل زي الملف الأصلي
-            } else if (plan[date]) { f = plan[date].f; g = plan[date].g; iR = plan[date].i; l = plan[date].l; }
+            if (plan[date]) { f = plan[date].f; g = plan[date].g; iR = plan[date].i; l = plan[date].l; }
             if (f > 0) h.setNum('F' + row, f);
             if (g > 0) h.setNum('G' + row, g);
             if (iR > 0) h.setNum('I' + row, iR);
@@ -32038,7 +32060,7 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('ts-kind-rent').style.cssText = tsTabStyle(kind === 'rent');
         document.getElementById('ts-kind-own').style.cssText = tsTabStyle(kind === 'own');
         document.getElementById('ts-contractor-field').style.display = kind === 'rent' ? '' : 'none';
-        document.getElementById('ts-include-label').textContent = kind === 'rent' ? ' تضمين العقود اللي مفيهاش تسجيلات في الدورة (شيت فاضي)' : ' تضمين المعدات اللي مفيهاش قراءات عداد (شيت فاضي) — المقطورات بتتضمّن دايمًا';
+        document.getElementById('ts-include-label').textContent = kind === 'rent' ? ' تضمين العقود اللي مفيهاش تسجيلات في الدورة (شيت فاضي)' : ' تضمين المعدات اللي مفيهاش قراءات عداد (بالساعات الافتراضية فقط) — المقطورات بتتضمّن دايمًا';
         tsRefreshInfo();
     }
     function tsTabStyle(on) {
