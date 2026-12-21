@@ -2613,6 +2613,7 @@ html:not([data-theme="dark"]) #view-home #home-hr-section div[style*="font-size:
     <button id="atab-users-btn" onclick="switchAdminTab('users')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:white;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">👥 المستخدمون</button>
     <button id="atab-identity-btn" onclick="switchAdminTab('identity')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:#f1f5f9;color:#64748b;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">🏢 هوية الشركة</button>
     <button id="atab-fuel-btn" onclick="switchAdminTab('fuel')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:#f1f5f9;color:#64748b;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">⛽ أسعار الوقود</button>
+    <button id="atab-workday-btn" onclick="switchAdminTab('workday')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:#f1f5f9;color:#64748b;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">🕖 مواعيد العمل</button>
     <button id="atab-backup-btn" onclick="switchAdminTab('backup')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:#f1f5f9;color:#64748b;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">💾 نسخ احتياطي</button>
     <button id="atab-loginlog-btn" onclick="switchAdminTab('loginlog')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:#f1f5f9;color:#64748b;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">📝 سجل الدخول</button>
     <button id="atab-cleanup-btn" onclick="switchAdminTab('cleanup')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:#f1f5f9;color:#64748b;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">🧹 تنظيف البيانات</button>
@@ -2735,6 +2736,16 @@ html:not([data-theme="dark"]) #view-home #home-hr-section div[style*="font-size:
   </div>
 
   <!-- تبويب أسعار الوقود -->
+  <div id="atab-workday" style="padding:14px;display:none">
+    <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:14px;padding:12px;margin-bottom:14px;font-size:12px;color:#065f46">
+      🕖 ميعاد بدء يوم العمل لمعدات الإيجار. الانصراف المقترح = البدء + ساعات عمل المعدة + ساعة راحة.
+    </div>
+    <label for="wd-start" style="font-size:12px;font-weight:700;display:block;margin-bottom:5px">ميعاد بدء العمل</label>
+    <input type="time" id="wd-start" style="width:100%;border:1.5px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;box-sizing:border-box;margin-bottom:8px">
+    <div id="wd-preview" style="font-size:12px;color:#64748b;margin-bottom:12px"></div>
+    <button onclick="saveRentalWorkDay()" style="width:100%;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:white;border:none;border-radius:12px;padding:12px;font-weight:800;cursor:pointer;font-size:14px;font-family:inherit">💾 حفظ</button>
+  </div>
+
   <div id="atab-fuel" style="padding:14px;display:none">
     <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:14px;padding:12px;margin-bottom:14px;font-size:12px;color:#065f46">
       ⛽ حدّد السعر الحالي لكل لتر من السولار والبنزين. يتم حفظ السعر ومزامنته تلقائياً على كل الأجهزة ليظهر لكل المستخدمين.
@@ -4345,7 +4356,7 @@ function deleteAdminUser(uid, email) {
 
 // ==================== إعدادات Firebase ====================
 function switchAdminTab(tab) {
-    var tabs = ['users', 'identity', 'fuel', 'backup', 'loginlog', 'cleanup', 'license', 'firebase', 'ai', 'danger'];
+    var tabs = ['users', 'identity', 'workday', 'fuel', 'backup', 'loginlog', 'cleanup', 'license', 'firebase', 'ai', 'danger'];
     tabs.forEach(function(t) {
         var panel = document.getElementById('atab-' + t);
         var btn = document.getElementById('atab-' + t + '-btn');
@@ -4362,6 +4373,9 @@ function switchAdminTab(tab) {
     });
     if (tab === 'identity') {
         loadCompanyIdentityFields();
+    }
+    if (tab === 'workday') {
+        loadRentalWorkDayFields();
     }
     if (tab === 'fuel') {
         loadFuelPrices();
@@ -6258,6 +6272,11 @@ function attachFirebaseListeners() {
     listen('appSettings/fuelPrices', function(snapshot) {
         var d = snapshot.val() || {};
         currentFuelPrices = { diesel: parseFloat(d.diesel) || 0, gasoline: parseFloat(d.gasoline) || 0 };
+    });
+
+    listen('appSettings/rentalWorkDay', function(snapshot) {
+        applyRentalWorkDay(snapshot.val());
+        renderRentalEquipment();
     });
 
     listen('appSettings/companyIdentity', function(snapshot) {
@@ -15997,7 +16016,8 @@ function initShareLocationPage(driverId) {
             if (rentalVal[k] && rentalVal[k].driverId === driverId) { rentalId = k; rentalContract = rentalVal[k]; }
         });
         if (rentalId) {
-            initRentalDriverAttendancePage(driverId, rentalId, rentalContract);
+            var openPage = function() { initRentalDriverAttendancePage(driverId, rentalId, rentalContract); };
+            fbDb.ref('appSettings/rentalWorkDay').once('value').then(function(snap) { applyRentalWorkDay(snap.val()); openPage(); }, openPage);
         } else {
             initEquipmentMeterSharePage(driverId);
         }
@@ -16016,11 +16036,11 @@ function buildAttendanceFormCardHtml() {
         '<div id="attend-status" style="font-size:13px;font-weight:700;color:#92400e;background:#fef3c7;border-radius:10px;padding:9px;margin-bottom:14px">⏳ لم يتم إرسال طلب اليوم بعد</div>' +
         '<div style="text-align:right;margin-bottom:10px">' +
             '<label style="font-size:12px;font-weight:700;color:#0d1b2a;display:block;margin-bottom:5px">🟢 ساعة الحضور</label>' +
-            '<input type="time" id="attend-in" value="08:00" style="width:100%;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;box-sizing:border-box">' +
+            '<input type="time" id="attend-in" value="' + RENTAL_DAY_START + '" style="width:100%;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;box-sizing:border-box">' +
         '</div>' +
         '<div style="text-align:right;margin-bottom:10px">' +
             '<label style="font-size:12px;font-weight:700;color:#0d1b2a;display:block;margin-bottom:5px">🔴 ساعة الانصراف</label>' +
-            '<input type="time" id="attend-out" value="17:00" style="width:100%;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;box-sizing:border-box">' +
+            '<input type="time" id="attend-out" value="' + rentalDefaultOutTime(8) + '" style="width:100%;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;box-sizing:border-box">' +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:8px;margin:6px 0 16px;text-align:right">' +
             '<input type="checkbox" id="attend-brk" style="width:18px;height:18px">' +
@@ -16629,7 +16649,9 @@ function wireRentalAttendanceCards(driverId, rentalId, rentalContract) {
     if (rentalContract.equipmentId) {
         fbDb.ref('equipment/' + rentalContract.equipmentId).once('value').then(function(snap) {
             var eq = snap.val();
-            if (eq) { eqLabel = eq.type + (eq.name || eq.code ? ' — ' + (eq.name || eq.code) : ''); if (eq.dayHours) rentalContract._eqDayHours = eq.dayHours; }
+            if (eq) { eqLabel = eq.type + (eq.name || eq.code ? ' — ' + (eq.name || eq.code) : ''); if (eq.dayHours) rentalContract._eqDayHours = eq.dayHours;
+                // لا نغيّر وقتًا سجّله السائق أو عدّله بنفسه
+                if (!latestRequest && outInput.value === outInput.defaultValue) outInput.value = rentalDefaultOutTime(rentalStdHoursForRental(rentalContract)); }
             document.getElementById('attend-eq-label').textContent = '🚧 ' + eqLabel;
         });
     } else {
@@ -16641,6 +16663,8 @@ function wireRentalAttendanceCards(driverId, rentalId, rentalContract) {
     var outInput = document.getElementById('attend-out');
     var brkInput = document.getElementById('attend-brk');
     var saveBtn = document.getElementById('attend-save-btn');
+    outInput.value = rentalDefaultOutTime(rentalStdHoursForRental(rentalContract));
+    outInput.defaultValue = outInput.value;
 
     function refreshStatusDisplay() {
         if (!latestRequest) return;
@@ -24336,6 +24360,7 @@ document.addEventListener('DOMContentLoaded', function() {
     window.switchAdminTab = switchAdminTab;
     window.loadFuelPrices = loadFuelPrices;
     window.saveFuelPrices = saveFuelPrices;
+    window.saveRentalWorkDay = saveRentalWorkDay;
     window.showDriverRoute = showDriverRoute;
     window.clearDriverRoute = clearDriverRoute;
     window.toggleAddUserForm = toggleAddUserForm;
@@ -27871,9 +27896,9 @@ window.confirmIssueVoucherImport = confirmIssueVoucherImport;
     document.body.insertAdjacentHTML('beforeend', html);
 })();
 
-// يوم العمل القياسي: 8 صباحًا → 5 مساءً = 8 ساعات أساسي (ساعة راحة غير مدفوعة ضمن الفترة)
+// يوم العمل القياسي: يبدأ 7 صباحًا، والأساسي = ساعات عمل المعدة (ساعة راحة غير مدفوعة ضمن الفترة)
 // breakWorked = true  → اشتغلت المعدة ساعة الراحة، فتُحسب ساعة الراحة ضمن ساعات العمل بشكل منفصل
-// أي وقت بعد 5 مساءً يُحسب "إضافي" تلقائيًا من وقت الانصراف الفعلي
+// أي وقت زيادة عن ساعات المعدة (بعد خصم الراحة) يُحسب "إضافي"
 var RENTAL_STANDARD_END_MINS = 17 * 60; // 5:00 م
 // بعض أنواع المعدات (زي المولد الكهربائي) بتشتغل يوم عمل أساسي أطول من الـ8 ساعات العادية —
 // فبنديها سقف ساعات أساسي مختلف قبل ما يتحسب أي وقت زيادة "إضافي"
@@ -27923,6 +27948,44 @@ function rentalBillingDayHours(rental) {
 // تنسيق عدد الأيام الفعلي (لحد رقمين عشريين بدون أصفار زايدة)
 function formatBillableDays(n) {
     return String(Math.round((n || 0) * 100) / 100);
+}
+// بدء يوم العمل الافتراضي 7:00 ص، والانصراف = البدء + ساعات عمل المعدة + ساعة راحة (القيم مقترحة وقابلة للتعديل)
+var RENTAL_DAY_START = '07:00';
+// القيمة المحفوظة من الضبط (appSettings/rentalWorkDay)، ونسخة محلية منها للعمل بدون إنترنت
+function applyRentalWorkDay(d) {
+    var v = d && d.start;
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(v || '')) return;
+    RENTAL_DAY_START = v;
+    try { localStorage.setItem('rentalDayStart', v); } catch (e) {}
+}
+try { applyRentalWorkDay({ start: localStorage.getItem('rentalDayStart') }); } catch (e) {}
+function loadRentalWorkDayFields() {
+    var el = document.getElementById('wd-start');
+    function preview() {
+        var saved = RENTAL_DAY_START;
+        RENTAL_DAY_START = el.value || saved;
+        document.getElementById('wd-preview').textContent = 'معدة 8 ساعات: الانصراف ' + rentalDefaultOutTime(8) + ' — معدة 12 ساعة: الانصراف ' + rentalDefaultOutTime(12);
+        RENTAL_DAY_START = saved;
+    }
+    el.value = RENTAL_DAY_START;
+    el.oninput = preview;
+    preview();
+}
+function saveRentalWorkDay() {
+    var v = document.getElementById('wd-start').value;
+    if (!v) { showToast('⚠️ اكتب ميعاد بدء العمل', true); return; }
+    if (!fbDb) { showToast('❌ لا يوجد اتصال بالسيرفر', true); return; }
+    fbDb.ref('appSettings/rentalWorkDay').set({ start: v, updatedAt: new Date().toISOString() }).then(function() {
+        applyRentalWorkDay({ start: v });
+        renderRentalEquipment();
+        showToast('✅ تم حفظ ميعاد بدء العمل');
+    }).catch(function(e) { showToast('❌ فشل الحفظ: ' + e.message, true); });
+}
+function rentalDefaultOutTime(standardHours) {
+    var p = RENTAL_DAY_START.split(':');
+    var span = Math.min((standardHours || 8) + 1, 24);
+    var mins = (parseInt(p[0], 10) * 60 + parseInt(p[1], 10) + Math.round(span * 60)) % 1440;
+    return ('0' + Math.floor(mins / 60)).slice(-2) + ':' + ('0' + (mins % 60)).slice(-2);
 }
 function calcRentalHours(inTime, outTime, breakWorked, standardHours) {
     standardHours = standardHours || 8;
@@ -28023,9 +28086,9 @@ function renderRentalEquipment() {
         '<div style="margin:0 9px 5px;background:'+(todayRec?'#f0fdf4':'#fef3c7')+';border:1px solid '+(todayRec?'#bbf7d0':'#fde68a')+';border-radius:8px;padding:5px">'+
         '<div style="font-size:9px;color:'+todayStatusColor+';margin-bottom:3px;font-weight:600">⚡ '+(todayRec?'تعديل اليوم':'تسجيل اليوم')+'</div>'+
         '<div style="display:flex;gap:3px;align-items:center">'+
-        '<input type="time" id="quick-in-'+rid+'" value="'+(todayRec?todayRec.inTime||'':'08:00')+'" style="flex:1;padding:3px;border:1px solid #e2e8f0;border-radius:6px;font-family:inherit;font-size:11px;min-width:0">'+
+        '<input type="time" id="quick-in-'+rid+'" value="'+(todayRec?todayRec.inTime||'':RENTAL_DAY_START)+'" style="flex:1;padding:3px;border:1px solid #e2e8f0;border-radius:6px;font-family:inherit;font-size:11px;min-width:0">'+
         '<span style="color:var(--gray);font-size:9.5px">→</span>'+
-        '<input type="time" id="quick-out-'+rid+'" value="'+(todayRec?todayRec.outTime||'':'17:00')+'" style="flex:1;padding:3px;border:1px solid #e2e8f0;border-radius:6px;font-family:inherit;font-size:11px;min-width:0">'+
+        '<input type="time" id="quick-out-'+rid+'" value="'+(todayRec?todayRec.outTime||'':rentalDefaultOutTime(rentalStdHoursForRental(r)))+'" style="flex:1;padding:3px;border:1px solid #e2e8f0;border-radius:6px;font-family:inherit;font-size:11px;min-width:0">'+
         '<button data-action="quick-save" data-id="'+rid+'" data-today="'+todayStr+'" data-existing="'+(todayRec?todayRec.id:'')+'" style="background:linear-gradient(135deg,#0284c7,#075985);color:white;border:none;border-radius:6px;padding:3px 8px;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer">✅</button>'+
         '</div>'+
         '<div style="display:flex;align-items:center;gap:4px;margin-top:3px">'+
@@ -28243,6 +28306,10 @@ function onRentalDailyEqChange() {
         infoDiv.style.display='block';
         infoDiv.innerHTML='🚧 '+(eq?escapeHtml(eq.type+' / '+eq.name):'')+(drv?' | 👨‍✈️ '+escapeHtml(drv.name):'')+(r.company?' | 🏢 '+escapeHtml(r.company):'');
     } else { infoDiv.style.display='none'; }
+    // اختيار معدة يضبط الانصراف المقترح على ساعات عملها
+    var inEl=document.getElementById('rental-daily-in');
+    document.getElementById('rental-daily-out').value=rentalDefaultOutTime(rentalStdHoursForRental(r));
+    if (inEl.oninput) inEl.oninput();
 }
 
 function openAddRentalModal() {
@@ -28346,8 +28413,8 @@ function openAddDailyModal(rentalId) {
     }).join('');
     document.getElementById('rental-daily-modal-title').innerHTML='📋 '+RL('Record Work Day','تسجيل يوم عمل');
     document.getElementById('rental-daily-date-input').value=businessDateStr(new Date());
-    document.getElementById('rental-daily-in').value='08:00';
-    document.getElementById('rental-daily-out').value='17:00';
+    document.getElementById('rental-daily-in').value=RENTAL_DAY_START;
+    document.getElementById('rental-daily-out').value=rentalDefaultOutTime(8);
     document.getElementById('rental-daily-break').checked=false;
     document.getElementById('rental-daily-notes').value='';
     document.getElementById('rental-daily-ded').value='';
@@ -28372,7 +28439,7 @@ function openAddDailyModal(rentalId) {
             '<div style="background:white;padding:6px 10px;border-radius:8px">📊 '+RL('Total','إجمالي')+': <strong>'+h.total.toFixed(1)+RL('h','س')+'</strong></div>'+
             '<div style="background:white;padding:6px 10px;border-radius:8px">✅ '+RL('Basic','أساسي')+': <strong>'+h.basic.toFixed(1)+RL('h','س')+'</strong></div>'+
             (h.break>0?'<div style="background:#fef3c7;color:#92400e;padding:6px 10px;border-radius:8px">☕ '+RL('Break hour (worked)','ساعة راحة (اشتغلت)')+': <strong>'+h.break.toFixed(1)+RL('h','س')+'</strong></div>':'<div style="background:white;padding:6px 10px;border-radius:8px;color:var(--gray)">☕ '+RL('Normal break (not counted)','راحة عادية (غير محسوبة)')+'</div>')+
-            (h.extra>0?'<div style="background:#fef3c7;color:#92400e;padding:6px 10px;border-radius:8px">⚡ '+RL('Overtime (after 5pm)','إضافي (بعد 5م)')+': <strong>'+h.extra.toFixed(2)+RL('h','س')+'</strong></div>':'<div style="background:white;padding:6px 10px;border-radius:8px;color:var(--gray)">⚡ '+RL('No overtime','لا إضافي')+'</div>')+
+            (h.extra>0?'<div style="background:#fef3c7;color:#92400e;padding:6px 10px;border-radius:8px">⚡ '+RL('Overtime','إضافي')+': <strong>'+h.extra.toFixed(2)+RL('h','س')+'</strong></div>':'<div style="background:white;padding:6px 10px;border-radius:8px;color:var(--gray)">⚡ '+RL('No overtime','لا إضافي')+'</div>')+
             '</div>';
         var dd=parseFloat((document.getElementById('rental-daily-ded')||{}).value)||0;
         if (dd>0) div.innerHTML+='<div style="margin-top:6px;background:#fef2f2;color:#b91c1c;padding:6px 10px;border-radius:8px">⛔ '+RL('Deduction','خصم')+': <strong>-'+dd.toFixed(2)+RL('h','س')+'</strong> — '+RL('Net','الصافي')+': <strong>'+(h.total-dd).toFixed(2)+RL('h','س')+'</strong></div>';
@@ -29463,7 +29530,7 @@ function openEditDailyEntryModal(entryId, rentalId, dateFrom, dateTo) {
         (entry.recordedByName ? '<div style="font-size:11px;color:#9ca3af;margin-bottom:14px">\u{1F464} '+RL('Recorded by','سجّلها')+': '+escapeHtml(entry.recordedByName)+(entry.editedByName?' <span style="color:#dc2626;font-weight:700">\u2014 '+RL('Edited by','تم التعديل بواسطة')+': '+escapeHtml(entry.editedByName)+'</span>':'')+'</div>' : '')+
         '<div style="display:grid;gap:10px">'+
         '<div><label style="font-size:12px;color:var(--gray);display:block;margin-bottom:4px">'+RL('Check-in Time','وقت الحضور')+'</label>'+
-        '<input type="time" id="edit-entry-in" value="'+(entry.inTime||'08:00')+'" style="width:100%;padding:8px;border:1px solid #e2e8f0;border-radius:10px;font-family:inherit;font-size:14px"></div>'+
+        '<input type="time" id="edit-entry-in" value="'+(entry.inTime||RENTAL_DAY_START)+'" style="width:100%;padding:8px;border:1px solid #e2e8f0;border-radius:10px;font-family:inherit;font-size:14px"></div>'+
         '<div><label style="font-size:12px;color:var(--gray);display:block;margin-bottom:4px">'+RL('Check-out Time','وقت الانصراف')+'</label>'+
         '<input type="time" id="edit-entry-out" value="'+(entry.outTime||'')+'" style="width:100%;padding:8px;border:1px solid #e2e8f0;border-radius:10px;font-family:inherit;font-size:14px"></div>'+
         '<div style="display:flex;align-items:center;gap:8px;background:#fff7ed;border-radius:10px;padding:8px 10px">'+
