@@ -2614,6 +2614,7 @@ html:not([data-theme="dark"]) #view-home #home-hr-section div[style*="font-size:
     <button id="atab-identity-btn" onclick="switchAdminTab('identity')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:#f1f5f9;color:#64748b;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">🏢 هوية الشركة</button>
     <button id="atab-fuel-btn" onclick="switchAdminTab('fuel')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:#f1f5f9;color:#64748b;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">⛽ أسعار الوقود</button>
     <button id="atab-workday-btn" onclick="switchAdminTab('workday')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:#f1f5f9;color:#64748b;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">🕖 مواعيد العمل</button>
+    <button id="atab-footer-btn" onclick="switchAdminTab('footer')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:#f1f5f9;color:#64748b;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">🧾 تذييل الطباعة</button>
     <button id="atab-backup-btn" onclick="switchAdminTab('backup')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:#f1f5f9;color:#64748b;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">💾 نسخ احتياطي</button>
     <button id="atab-loginlog-btn" onclick="switchAdminTab('loginlog')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:#f1f5f9;color:#64748b;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">📝 سجل الدخول</button>
     <button id="atab-cleanup-btn" onclick="switchAdminTab('cleanup')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:#f1f5f9;color:#64748b;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">🧹 تنظيف البيانات</button>
@@ -2744,6 +2745,15 @@ html:not([data-theme="dark"]) #view-home #home-hr-section div[style*="font-size:
     <input type="time" id="wd-start" style="width:100%;border:1.5px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;box-sizing:border-box;margin-bottom:8px">
     <div id="wd-preview" style="font-size:12px;color:#64748b;margin-bottom:12px"></div>
     <button onclick="saveRentalWorkDay()" style="width:100%;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:white;border:none;border-radius:12px;padding:12px;font-weight:800;cursor:pointer;font-size:14px;font-family:inherit">💾 حفظ</button>
+  </div>
+
+  <div id="atab-footer" style="padding:14px;display:none">
+    <label for="rf-text" style="font-size:12px;font-weight:700;display:block;margin-bottom:5px">نص التذييل أسفل التقارير المطبوعة</label>
+    <textarea id="rf-text" rows="3" style="width:100%;border:1.5px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:13px;font-family:inherit;box-sizing:border-box;margin-bottom:6px"></textarea>
+    <div style="font-size:11px;color:#64748b;margin-bottom:8px">{date} = تاريخ ووقت الطباعة — {user} = اسم المستخدم</div>
+    <div id="rf-preview" style="font-size:11px;color:#475569;text-align:center;border-top:1px solid #cbd5e1;padding-top:6px;margin-bottom:12px"></div>
+    <button onclick="saveReportFooter()" style="width:100%;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:white;border:none;border-radius:12px;padding:12px;font-weight:800;cursor:pointer;font-size:14px;font-family:inherit;margin-bottom:8px">💾 حفظ</button>
+    <button onclick="resetReportFooterField()" style="width:100%;background:#f1f5f9;color:#64748b;border:none;border-radius:12px;padding:10px;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit">↩️ استرجاع النص الأصلي (ثم اضغط حفظ)</button>
   </div>
 
   <div id="atab-fuel" style="padding:14px;display:none">
@@ -4356,7 +4366,7 @@ function deleteAdminUser(uid, email) {
 
 // ==================== إعدادات Firebase ====================
 function switchAdminTab(tab) {
-    var tabs = ['users', 'identity', 'workday', 'fuel', 'backup', 'loginlog', 'cleanup', 'license', 'firebase', 'ai', 'danger'];
+    var tabs = ['users', 'identity', 'workday', 'footer', 'fuel', 'backup', 'loginlog', 'cleanup', 'license', 'firebase', 'ai', 'danger'];
     tabs.forEach(function(t) {
         var panel = document.getElementById('atab-' + t);
         var btn = document.getElementById('atab-' + t + '-btn');
@@ -4373,6 +4383,9 @@ function switchAdminTab(tab) {
     });
     if (tab === 'identity') {
         loadCompanyIdentityFields();
+    }
+    if (tab === 'footer') {
+        loadReportFooterFields();
     }
     if (tab === 'workday') {
         loadRentalWorkDayFields();
@@ -5554,12 +5567,23 @@ function setupBrandedAppIcon() {
 
 // يبني ترويسة (هيدر) موحّدة بشعار واسم الشركة الحاليين لكل التقارير المصدّرة PDF
 // ===== توقيع آلي أسفل كل تقرير PDF/مطبوع: «تم إصدار التقرير آليًا من برنامج EMS بتاريخ ... بواسطة ...» =====
-function emsReportFooterHtml() {
-    var d = new Date(), p = function(n) { return (n < 10 ? '0' : '') + n; };
-    var when = p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+var REPORT_FOOTER_DEFAULT = 'تم إصدار التقرير آليًا من برنامج EMS - SAP بتاريخ {date} بواسطة {user}';
+var reportFooterTemplate = REPORT_FOOTER_DEFAULT;
+try { reportFooterTemplate = localStorage.getItem('reportFooterText') || REPORT_FOOTER_DEFAULT; } catch (e) {}
+function applyReportFooter(d) {
+    reportFooterTemplate = (d && d.text) || REPORT_FOOTER_DEFAULT;
+    try { localStorage.setItem('reportFooterText', reportFooterTemplate); } catch (e) {}
+}
+// نص التذييل جاهز للطباعة (مع التاريخ واسم المستخدم)
+function reportFooterText(template) {
+    var d = new Date();
+    var when = d.toLocaleDateString('ar-EG') + ' ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
     var who = (typeof currentUser !== 'undefined' && currentUser && (currentUser.name || currentUser.username)) || '—';
-    return '<div class="ems-footer" style="margin-top:26px;padding-top:8px;border-top:1px solid #e2e8f0;text-align:center;font-size:10px;line-height:1.8;color:#a3aebf;direction:rtl;font-family:Arial,Tahoma,sans-serif;font-weight:400;page-break-inside:avoid">' +
-        'تم إصدار التقرير آليًا من برنامج EMS بتاريخ ' + when + ' بواسطة ' + escapeHtml(String(who)) + '</div>';
+    return escapeHtml(template || reportFooterTemplate).split('{date}').join(when).split('{user}').join(escapeHtml(String(who)));
+}
+function emsReportFooterHtml() {
+    return '<div class="ems-footer" style="margin-top:10px;padding-top:6px;border-top:1px solid #e2e8f0;text-align:center;font-size:10px;line-height:1.8;color:#475569;direction:rtl;font-family:Arial,Tahoma,sans-serif;font-weight:400;page-break-inside:avoid;break-inside:avoid;page-break-before:avoid">' +
+        reportFooterText() + '</div>';
 }
 function emsInjectReportFooter(html) {
     html = String(html);
@@ -6272,6 +6296,10 @@ function attachFirebaseListeners() {
     listen('appSettings/fuelPrices', function(snapshot) {
         var d = snapshot.val() || {};
         currentFuelPrices = { diesel: parseFloat(d.diesel) || 0, gasoline: parseFloat(d.gasoline) || 0 };
+    });
+
+    listen('appSettings/reportFooter', function(snapshot) {
+        applyReportFooter(snapshot.val());
     });
 
     listen('appSettings/rentalWorkDay', function(snapshot) {
@@ -9122,7 +9150,7 @@ function pmhPrint() {
     w.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>سجل صيانات ' + escapeHtml(eq.code || '') + '</title><style>@page{size:A4 landscape;margin:7mm}body{font-family:Arial;direction:rtl;font-size:10px}tr{page-break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.foot{margin-top:10px;text-align:center;font-size:9px;color:#999}</style></head><body>' +
         reportHeaderHtml('سجل الصيانات', (eq.name || '') + ' — ' + (eq.code || '') + ' — العداد الحالي: ' + (eq.hours != null ? eq.hours : '—') + ' س') +
         pmhBuild(eq, rec, 'print') +
-        '<div class="foot">تم إصدار التقرير آليًا من برنامج EMS - SAP بتاريخ ' + now.toLocaleDateString('ar-EG') + ' ' + now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + ' بواسطة ' + escapeHtml(who) + '</div><script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script></body></html>');
+        '<div class="foot ems-footer">' + reportFooterText() + '</div><script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script></body></html>');
     w.document.close();
 }
 
@@ -18632,7 +18660,7 @@ function printOwnedEquipmentCycleReport() {
         '<table><thead><tr><th>#</th><th>كود المعدة</th><th>النوع</th><th>الحالة التشغيلية</th><th>ساعات العمل</th><th>استهلاك الوقود</th><th>ملاحظات</th></tr></thead><tbody>' +
         rowsHtml +
         '</tbody></table>' +
-        '<div class="footer">تم إصدار التقرير بتاريخ ' + new Date().toLocaleString('en-US') + '</div>' +
+        '<div class="footer ems-footer">' + reportFooterText() + '</div>' +
         '<div class="no-print" style="text-align:center;margin-top:18px"><button onclick="window.print()" style="padding:10px 30px;background:#e8a020;border:none;border-radius:10px;font-weight:700;cursor:pointer">🖨️ طباعة</button></div>' +
         '</body></html>');
     w.document.close();
@@ -18712,7 +18740,7 @@ function printRentalEquipmentCycleReport() {
         rowsHtml +
         '</tbody></table>' +
         '<div style="margin-top:6px;font-size:10px;color:#64748b">* الساعات من سجلات الإيجار اليومية (الأساسي + الراحة + الإضافي)، وأيام العمل = عدد الأيام التي سُجّلت فيها ساعات.</div>' +
-        '<div class="footer">تم إصدار التقرير بتاريخ ' + new Date().toLocaleString('en-US') + '</div>' +
+        '<div class="footer ems-footer">' + reportFooterText() + '</div>' +
         '<div class="no-print" style="text-align:center;margin-top:18px"><button onclick="window.print()" style="padding:10px 30px;background:#e8a020;border:none;border-radius:10px;font-weight:700;cursor:pointer">🖨️ طباعة</button></div>' +
         '</body></html>');
     w.document.close();
@@ -24361,6 +24389,8 @@ document.addEventListener('DOMContentLoaded', function() {
     window.loadFuelPrices = loadFuelPrices;
     window.saveFuelPrices = saveFuelPrices;
     window.saveRentalWorkDay = saveRentalWorkDay;
+    window.saveReportFooter = saveReportFooter;
+    window.resetReportFooterField = resetReportFooterField;
     window.showDriverRoute = showDriverRoute;
     window.clearDriverRoute = clearDriverRoute;
     window.toggleAddUserForm = toggleAddUserForm;
@@ -26393,7 +26423,7 @@ function generateIssueVoucherReport() {
         '<table><thead><tr><th>#</th><th>رقم الإذن</th><th>التاريخ</th><th>المعدة</th><th>الأصناف المنصرفة</th><th>الحالة</th><th>مراجعة يدوية</th></tr></thead><tbody>' +
         rowsHtml +
         '</tbody></table>' +
-        '<div class="footer">تم إصدار هذا التقرير آليًا من برنامج متابعة المعدات — ' + new Date().toLocaleString('ar-EG') + '</div>' +
+        '<div class="footer ems-footer">' + reportFooterText() + '</div>' +
         '<div class="no-print" style="text-align:center;margin-top:18px"><button onclick="window.print()" style="padding:10px 30px;background:#e8a020;border:none;border-radius:10px;font-weight:700;cursor:pointer">🖨️ طباعة</button></div>' +
         '</body></html>');
     w2.document.close();
@@ -27175,7 +27205,7 @@ function pmPrintOrder() {
         reportHeaderHtml('طلبية نواقص الفلاتر', 'حسب آخر ملف SOH') + pmOrderTable(rows, th, td) +
         '<h4 style="margin:8px 0">إجمالي الطلب بالرقم المقترح</h4><table><thead><tr><th style="' + th + '">رقم الفلتر</th><th style="' + th + '">النوع</th><th style="' + th + '">الكمية</th><th style="' + th + '">المجموعات</th></tr></thead><tbody>' +
         tots.map(function(r) { return '<tr><td style="' + td + '" dir="ltr"><b>' + escapeHtml(r.pn) + '</b></td><td style="' + td + '">' + escapeHtml(r.type) + '</td><td style="' + td + '"><b>' + r.qty + '</b></td><td style="' + td + '">' + escapeHtml(r.groups.join(' • ')) + '</td></tr>'; }).join('') + '</tbody></table>' +
-        '<div class="foot">تم إصدار التقرير آليًا من برنامج EMS - SAP بتاريخ ' + now.toLocaleDateString('ar-EG') + ' ' + now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + ' بواسطة ' + escapeHtml(who) + '</div><script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script></body></html>');
+        '<div class="foot ems-footer">' + reportFooterText() + '</div><script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script></body></html>');
     w.document.close();
 }
 // ---- طباعة جداول مجموعات الفلاتر (كل المجموعات أو مجموعة واحدة) ----
@@ -27212,7 +27242,7 @@ function pmPrintGroups(onlyGid) {
     w.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>' + title + '</title><style>@page{size:A4 landscape;margin:7mm}body{font-family:Arial;direction:rtl;font-size:10px}table{width:100%;border-collapse:collapse}tr{page-break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.grp{margin-bottom:14px}.grp h3{margin:8px 0 4px;font-size:13px;color:#0d1b2a;page-break-after:avoid}.grp small{color:#64748b;font-weight:600}.foot{margin-top:12px;text-align:center;font-size:9px;color:#999}</style></head><body>' +
         reportHeaderHtml(title, (meta.fileName ? meta.fileName + ' — ' : '') + 'الأرصدة من آخر ملف SOH (' + ix.count + ' صنف)') +
         '<div style="background:#f1f5f9;border-radius:8px;padding:6px 12px;margin-bottom:8px;font-size:11px;display:flex;gap:18px;flex-wrap:wrap"><span><b>المجموعات:</b> ' + groups.length + '</span><span style="color:#b91c1c"><b>NEED ORDER:</b> ' + tot.need + '</span><span style="color:#a16207"><b>WARNING:</b> ' + tot.warn + '</span><span><b>إجمالي المطلوب:</b> ' + tot.reqItems + ' بند • ' + tot.reqQty + ' قطعة</span><span style="color:#64748b">✎ = كمية معدّلة يدويًا</span></div>' +
-        body + '<div class="foot">تم إصدار التقرير آليًا من برنامج EMS - SAP بتاريخ ' + now.toLocaleDateString('ar-EG') + ' ' + now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + ' بواسطة ' + escapeHtml(who) + '</div><script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script></body></html>');
+        body + '<div class="foot ems-footer">' + reportFooterText() + '</div><script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script></body></html>');
     w.document.close();
 }
 
@@ -27950,6 +27980,26 @@ function formatBillableDays(n) {
     return String(Math.round((n || 0) * 100) / 100);
 }
 // بدء يوم العمل الافتراضي 7:00 ص، والانصراف = البدء + ساعات عمل المعدة + ساعة راحة (القيم مقترحة وقابلة للتعديل)
+function loadReportFooterFields() {
+    var el = document.getElementById('rf-text');
+    el.value = reportFooterTemplate;
+    el.oninput = function() { document.getElementById('rf-preview').innerHTML = reportFooterText(el.value); };
+    el.oninput();
+}
+function resetReportFooterField() {
+    var el = document.getElementById('rf-text');
+    el.value = REPORT_FOOTER_DEFAULT;
+    el.oninput();
+}
+function saveReportFooter() {
+    var v = document.getElementById('rf-text').value.trim();
+    if (!v) { showToast('⚠️ اكتب نص التذييل', true); return; }
+    if (!fbDb) { showToast('❌ لا يوجد اتصال بالسيرفر', true); return; }
+    fbDb.ref('appSettings/reportFooter').set({ text: v, updatedAt: new Date().toISOString() }).then(function() {
+        applyReportFooter({ text: v });
+        showToast('✅ تم حفظ تذييل الطباعة');
+    }).catch(function(e) { showToast('❌ فشل الحفظ: ' + e.message, true); });
+}
 var RENTAL_DAY_START = '07:00';
 // القيمة المحفوظة من الضبط (appSettings/rentalWorkDay)، ونسخة محلية منها للعمل بدون إنترنت
 function applyRentalWorkDay(d) {
@@ -29147,7 +29197,7 @@ function printRentalStatement(rentalId, dateFrom, dateTo) {
         '<div class="value">' + statementValue.toLocaleString(undefined,{maximumFractionDigits:2}) + '</div>' +
         (absentCount ? '<div style="font-size:11px;margin-top:6px;opacity:.85">⚠️ ' + absentCount + ' يوم غياب خلال الفترة (غير محسوب)</div>' : '') +
         '</div>' +
-        '<div class="footer">تم إصدار هذا المستخلص آليًا من برنامج متابعة المعدات — ' + new Date().toLocaleString('ar-EG') + '</div>' +
+        '<div class="footer ems-footer">' + reportFooterText() + '</div>' +
         '<div class="no-print" style="text-align:center;margin-top:18px"><button onclick="window.print()" style="padding:10px 30px;background:#e8a020;border:none;border-radius:10px;font-weight:700;cursor:pointer">🖨️ طباعة</button></div>' +
         '</body></html>');
     w.document.close();
@@ -29281,7 +29331,7 @@ function printFullAccountsStatement(includeCost) {
             '<div class="value" id="final-total-display">' + grandTotal.toLocaleString(undefined, { maximumFractionDigits: 2 }) + '</div>' +
             '</div>'
         ) : '') +
-        '<div class="footer">تم إصدار هذا المستخلص آليًا من برنامج متابعة المعدات — ' + new Date().toLocaleString('ar-EG') + '</div>' +
+        '<div class="footer ems-footer">' + reportFooterText() + '</div>' +
         '<div class="no-print" style="text-align:center;margin-top:18px"><button onclick="window.print()" style="padding:10px 30px;background:#e8a020;border:none;border-radius:10px;font-weight:700;cursor:pointer">🖨️ طباعة</button></div>' +
         (includeCost ? '<script>var GRAND_TOTAL=' + grandTotal + ';function updateFullStatementTotal(){var d=parseFloat(document.getElementById("deduction-input").value)||0;document.getElementById("final-total-display").textContent=(GRAND_TOTAL-d).toLocaleString(undefined,{maximumFractionDigits:2});}<\/script>' : '') +
         '</body></html>');
@@ -29699,7 +29749,7 @@ function exportSingleRentalPDF(rentalId) {
         '<div class="info"><div class="info-text"><b>المعدة:</b> '+(eq?eq.type+' — '+eq.name:'—')+'&nbsp;&nbsp;<b>الكود:</b> '+(eq?eq.code:'—')+'&nbsp;&nbsp;<b>السائق:</b> '+(drv?drv.name:'—')+'<br>'+
         '<b>الشركة:</b> '+(rental?rental.company||'—':'—')+'&nbsp;&nbsp;<b>الفترة:</b> '+periodLabel+'&nbsp;&nbsp;<b>الطباعة:</b> '+new Date().toLocaleDateString('ar-EG')+'</div>'+
         (qrUrl ? '<div class="info-qr"><div id="pdfQrBox"></div><div class="lbl">📱 امسح للتفاصيل</div></div>' : '')+
-        '</div>'+
+        emsReportFooterHtml() + '</div>'+
         '<div class="summary"><div class="sum-box"><div class="num">'+records.length+'</div><div class="lbl">يوم عمل</div></div>'+
         '<div class="sum-box"><div class="num">'+sb.toFixed(1)+'</div><div class="lbl">ساعة أساسية</div></div>'+
         '<div class="sum-box" style="background:#d97706"><div class="num">'+sk.toFixed(1)+'</div><div class="lbl">ساعة راحة</div></div>'+
@@ -29711,7 +29761,7 @@ function exportSingleRentalPDF(rentalId) {
         '</table>'+
         '</div>'+
         (qrUrl ? '<script>window.addEventListener("load",function(){ new QRCode(document.getElementById("pdfQrBox"),{text:'+JSON.stringify(qrUrl)+',width:64,height:64,correctLevel:QRCode.CorrectLevel.M}); });<\/script>' : '')+
-        '<script>(function(){function fit(){var wrap=document.getElementById("print-wrap");var pageTag=document.getElementById("pageOrient");if(!wrap||!pageTag)return;wrap.style.zoom=1;var pW=733,pH=1062,lW=1062,lH=733;var w0=wrap.scrollWidth,h0=wrap.scrollHeight;var scaleP=Math.min(1,pW/w0,pH/h0);var scaleL=Math.min(1,lW/w0,lH/h0);if(scaleP>=0.55||scaleP>=scaleL){pageTag.textContent="@page{size:A4 portrait;margin:8mm}";wrap.style.zoom=Math.max(scaleP,0.45);}else{pageTag.textContent="@page{size:A4 landscape;margin:8mm}";wrap.style.zoom=Math.max(scaleL,0.45);}}window.fitReportToPage=fit;window.addEventListener("load",function(){setTimeout(fit,qrUrl?400:50);});<\/script>'+
+        '<script>(function(){function fit(){var wrap=document.getElementById("print-wrap");var pageTag=document.getElementById("pageOrient");if(!wrap||!pageTag)return;wrap.style.zoom=1;var pW=733,pH=1020,lW=1062,lH=733;var w0=wrap.scrollWidth,h0=wrap.scrollHeight;var scaleP=Math.min(1,pW/w0,pH/h0);var scaleL=Math.min(1,lW/w0,lH/h0);if(scaleP>=0.55||scaleP>=scaleL){pageTag.textContent="@page{size:A4 portrait;margin:8mm}";wrap.style.zoom=Math.max(scaleP,0.45);}else{pageTag.textContent="@page{size:A4 landscape;margin:8mm}";wrap.style.zoom=Math.max(scaleL,0.45);}}window.fitReportToPage=fit;window.addEventListener("load",function(){setTimeout(fit,qrUrl?400:50);});<\/script>'+
         '</body></html>');
     w.document.close();setTimeout(function(){ if(w.fitReportToPage) w.fitReportToPage(); w.print(); },qrUrl?900:500);
 }
@@ -29805,7 +29855,7 @@ function printAllRentalReportsPdf(from, to, opts, w) {
     var issuerName = (typeof currentUser !== 'undefined' && currentUser && (currentUser.name || currentUser.username)) || 'مستخدم';
     var nowD = new Date();
     var issuedOn = nowD.toLocaleDateString('ar-EG') + ' ' + nowD.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-    var footHtml = '<div class="foot">تم إصدار التقرير آليًا من برنامج EMS - SAP بتاريخ ' + issuedOn + ' بواسطة ' + escapeHtml(issuerName) + '</div>';
+    var footHtml = '<div class="foot ems-footer">' + reportFooterText() + '</div>';
     var phoneOf = function(d) { return (d && d.phone) ? ' 📞 <span dir="ltr">' + escapeHtml(d.phone) + '</span>' : ''; };
 
     // صفحة الملخص
@@ -29879,8 +29929,8 @@ function printAllRentalReportsPdf(from, to, opts, w) {
         '<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>' +
         '<style>@page{size:A4 portrait;margin:8mm}' +
         '*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:Arial;direction:rtl;font-size:11px}' +
-        '.pg{position:relative;box-sizing:border-box;width:194mm;margin:0 auto;min-height:276mm;padding:6px 6px 34px;page-break-after:always}.pg:last-child{page-break-after:auto}' +
-        '.foot{position:absolute;bottom:2mm;left:6px;right:6px;text-align:center;font-size:9.5px;color:#475569;border-top:1px solid #cbd5e1;padding-top:4px}' +
+        '.pg{position:relative;box-sizing:border-box;width:194mm;margin:0 auto;min-height:255mm;display:flex;flex-direction:column;padding:6px;page-break-after:always;break-inside:avoid}.pg:last-child{page-break-after:auto}' +
+        '.foot{margin-top:auto;text-align:center;font-size:9.5px;color:#475569;border-top:1px solid #cbd5e1;padding-top:4px}' +
         '.info{background:#f1f5f9;padding:7px 10px;border-radius:8px;margin-bottom:7px;font-size:11px;display:flex;justify-content:space-between;align-items:center;gap:10px}' +
         '.info-text{flex:1}.info-qr{text-align:center;flex-shrink:0}.info-qr img,.info-qr canvas{width:46px !important;height:46px !important}.info-qr .lbl{font-size:8.5px;color:#64748b;margin-top:2px}' +
         '.summary{display:flex;gap:6px;margin-bottom:7px}.sum-box{flex:1;background:#7c3aed;color:white;padding:5px 4px;border-radius:8px;text-align:center}.sum-box .num{font-size:15px;font-weight:bold}.sum-box .lbl{font-size:9px}' +
@@ -29891,7 +29941,7 @@ function printAllRentalReportsPdf(from, to, opts, w) {
         '</style></head><body>' + pages +
         '<script>window.addEventListener("load",function(){var q=' + JSON.stringify(qrList) + ';' +
         'try{if(window.QRCode){q.forEach(function(o){var el=document.getElementById(o.id);if(el)new QRCode(el,{text:o.url,width:64,height:64,correctLevel:QRCode.CorrectLevel.M});});}}catch(e){}' +
-        'var pr=document.createElement("div");pr.style.cssText="height:276mm;position:absolute;visibility:hidden";document.body.appendChild(pr);var av=pr.offsetHeight-46;document.body.removeChild(pr);' +
+        'var pr=document.createElement("div");pr.style.cssText="height:255mm;position:absolute;visibility:hidden";document.body.appendChild(pr);var av=pr.offsetHeight-52;document.body.removeChild(pr);' +
         'Array.prototype.forEach.call(document.querySelectorAll(".fit"),function(f){f.style.zoom=1;var h=f.offsetHeight;if(h>av){f.style.zoom=Math.max(0.6,av/h).toFixed(3);}});' +
         'setTimeout(function(){window.print();},' + (700 + items.length * 40) + ');});<\/script></body></html>');
     w.document.close();
@@ -30015,13 +30065,13 @@ function printRentalDailyFullReport() {
         '<div class="sum-box" style="background:#fee2e2"><div class="num" style="color:#991b1b">' + absentCount + '</div><div class="lbl">' + RL('Absent', 'غياب') + '</div></div>' +
         '<div class="sum-box"><div class="num">' + sb.toFixed(1) + '</div><div class="lbl">' + RL('Total Work Hours', 'إجمالي ساعات العمل') + '</div></div>' +
         '<div class="sum-box" style="background:#fef3c7"><div class="num" style="color:#92400e">' + se.toFixed(1) + '</div><div class="lbl">' + RL('Total Overtime', 'إجمالي الإضافي') + '</div></div>' +
-        '</div>' +
+        emsReportFooterHtml() + '</div>' +
         '<table><thead><tr><th>' + RL('#', 'م') + '</th><th>' + RL('Equipment', 'اسم المعدة') + '</th><th>' + RL('Driver', 'السائق') + '</th><th>' + RL('In / Out', 'حضور / انصراف') + '</th><th>' + RL('Work Hours', 'ساعات العمل') + '</th><th>' + RL('Overtime (incl. break work)', 'الإضافي (شامل عمل الراحة)') + '</th><th>' + RL('Notes', 'ملاحظات') + '</th><th>' + RL('Recorded by', 'سجّلها') + '</th></tr></thead>' +
         '<tbody>' + rows + '</tbody>' +
         '</table>' +
         '</div>' +
         '<button class="no-print" onclick="window.print()" style="padding:10px 22px;border:none;border-radius:8px;background:#0d1b2a;color:white;font-size:13px;font-weight:700;cursor:pointer;margin:0 10px 10px">🖨️ ' + RL('Print', 'طباعة') + '</button>' +
-        '<script>(function(){function fit(){var wrap=document.getElementById("print-wrap");var pageTag=document.getElementById("pageOrient");if(!wrap||!pageTag)return;wrap.style.zoom=1;var pW=733,pH=1062,lW=1062,lH=733;var w0=wrap.scrollWidth,h0=wrap.scrollHeight;var scaleP=Math.min(1,pW/w0,pH/h0);var scaleL=Math.min(1,lW/w0,lH/h0);if(scaleP>=0.55||scaleP>=scaleL){pageTag.textContent="@page{size:A4 portrait;margin:8mm}";wrap.style.zoom=Math.max(scaleP,0.45);}else{pageTag.textContent="@page{size:A4 landscape;margin:8mm}";wrap.style.zoom=Math.max(scaleL,0.45);}}window.fitReportToPage=fit;fit();window.addEventListener("resize",fit);<\/script>' +
+        '<script>(function(){function fit(){var wrap=document.getElementById("print-wrap");var pageTag=document.getElementById("pageOrient");if(!wrap||!pageTag)return;wrap.style.zoom=1;var pW=733,pH=1020,lW=1062,lH=733;var w0=wrap.scrollWidth,h0=wrap.scrollHeight;var scaleP=Math.min(1,pW/w0,pH/h0);var scaleL=Math.min(1,lW/w0,lH/h0);if(scaleP>=0.55||scaleP>=scaleL){pageTag.textContent="@page{size:A4 portrait;margin:8mm}";wrap.style.zoom=Math.max(scaleP,0.45);}else{pageTag.textContent="@page{size:A4 landscape;margin:8mm}";wrap.style.zoom=Math.max(scaleL,0.45);}}window.fitReportToPage=fit;fit();window.addEventListener("resize",fit);<\/script>' +
         '</body></html>');
     w.document.close();
     setTimeout(function() { if (w.fitReportToPage) w.fitReportToPage(); w.print(); }, 500);
