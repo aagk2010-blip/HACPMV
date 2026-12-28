@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- ✅ EMS UPDATED BUILD: v2026.12.28-PRO (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence/Measure) -->
 <html lang="ar" dir="rtl">
 <head>
 <!-- ═══════════════════════════════════════════════════════════════════════════════════
@@ -193,7 +194,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b192c'/%3E%3Ctext y='44' x='32' text-anchor='middle' font-size='36'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230d1b2a'/%3E%3Ctext y='130' x='96' text-anchor='middle' font-size='110' font-family='Arial'%3E⚙️%3C/text%3E%3C/svg%3E">
-<title>Equipment Maintenance Service</title>
+<title>Equipment Maintenance Service — PRO</title>
 <script id="deployment-config">
 /* ═══════════════════════════════════════════════════════════════════════
    ⚙️ إعدادات النسخة (DEPLOYMENT CONFIG) — هذا هو الجزء الوحيد الذي يُعدَّل لكل عميل
@@ -2947,6 +2948,577 @@ html[data-theme="dark"] .stat-label {
     font-size: 20px !important;
   }
 }
+
+/* ═══════════ Google Maps Module Styles (Light & Dark Mode) ═══════════ */
+.ems-map-mode-bar {
+  display: flex;
+  gap: 8px;
+  padding: 12px 14px 4px;
+  flex-wrap: wrap;
+}
+.ems-map-mode-btn {
+  flex: 1 1 200px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--ems-border-strong);
+  background: var(--ems-surface);
+  color: var(--ems-text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  box-shadow: var(--ems-shadow-card);
+}
+.ems-map-mode-btn:hover {
+  border-color: var(--ems-amber);
+  color: var(--ems-text);
+}
+.ems-map-mode-btn.active {
+  background: linear-gradient(135deg, #0b192c, #173654);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 6px 18px rgba(11, 25, 44, 0.28);
+}
+html[data-theme="dark"] .ems-map-mode-btn.active {
+  background: linear-gradient(135deg, #e8a020, #c88a18);
+  color: #0b192c;
+}
+
+#ems-gmaps-panel {
+  padding: 10px 14px 20px;
+}
+.ems-gm-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--ems-surface);
+  border: 1px solid var(--ems-border);
+  border-radius: 14px;
+  padding: 10px;
+  margin-bottom: 8px;
+  box-shadow: var(--ems-shadow-card);
+}
+.ems-gm-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--ems-surface-2);
+  border: 1px solid var(--ems-border);
+  border-radius: 10px;
+  padding: 5px 10px;
+}
+.ems-gm-search-wrap input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ems-text);
+  font-family: inherit;
+  font-size: 13px;
+}
+.ems-gm-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ems-gm-type-btn {
+  border: 1px solid var(--ems-border);
+  background: var(--ems-surface-2);
+  color: var(--ems-text);
+  border-radius: 9px;
+  padding: 6px 11px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.ems-gm-type-btn:hover { border-color: var(--ems-amber); }
+.ems-gm-type-btn.active {
+  background: var(--ems-teal);
+  color: #fff;
+  border-color: transparent;
+}
+.ems-gm-type-btn.ems-gm-key-btn {
+  margin-inline-start: auto;
+  background: var(--ems-amber-soft);
+  border-color: rgba(232, 160, 32, 0.35);
+  color: #b45309;
+}
+html[data-theme="dark"] .ems-gm-type-btn.ems-gm-key-btn { color: #fcd34d; }
+
+.ems-gm-status-note {
+  font-size: 11.5px;
+  color: var(--ems-text-muted);
+  margin: 0 2px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ems-gm-layout {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+@media (max-width: 900px) {
+  .ems-gm-layout { grid-template-columns: 1fr; }
+}
+.ems-gm-sidebar {
+  background: var(--ems-surface);
+  border: 1px solid var(--ems-border);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: var(--ems-shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 580px;
+}
+.ems-gm-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ems-text);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--ems-border);
+}
+.ems-gm-eq-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 330px;
+}
+.ems-gm-eq-item {
+  border: 1px solid var(--ems-border);
+  background: var(--ems-surface-2);
+  border-radius: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  text-align: start;
+}
+.ems-gm-eq-item:hover { border-color: var(--ems-amber); }
+.ems-gm-eq-item.active {
+  background: var(--ems-amber-soft);
+  border-color: var(--ems-amber);
+}
+.ems-gm-eq-item .t { font-size: 12.5px; font-weight: 800; color: var(--ems-text); }
+.ems-gm-eq-item .s { font-size: 11px; color: var(--ems-text-muted); margin-top: 2px; }
+.ems-gm-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ems-border);
+}
+.ems-gm-actions .ems-pill-btn { justify-content: center; padding: 8px 10px; }
+
+.ems-gm-viewport {
+  background: var(--ems-surface);
+  border: 1px solid var(--ems-border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--ems-shadow-card);
+  min-height: 520px;
+  height: calc(100vh - 280px);
+  position: relative;
+}
+.ems-gm-viewport iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* Dark mode polish for existing Leaflet map toolbar */
+html[data-theme="dark"] #map-content-card div[style*="background:white"] {
+  background: var(--ems-surface) !important;
+  color: var(--ems-text) !important;
+  border: 1px solid var(--ems-border) !important;
+}
+html[data-theme="dark"] #route-driver-select,
+html[data-theme="dark"] #route-date-input {
+  background: var(--ems-surface) !important;
+  color: var(--ems-text) !important;
+  border-color: var(--ems-border) !important;
+}
+html[data-theme="dark"] #equipment-map .leaflet-empty-state {
+  background: var(--ems-surface) !important;
+  color: var(--ems-text) !important;
+  border: 1px solid var(--ems-border) !important;
+}
+</style>
+
+
+<style id="ems-fleet-map-pro-css">
+/* ═══════════ PART 10D — Fleet Map Control Center Styles ═══════════ */
+.ems-map-kpis {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px 14px 4px;
+}
+@media (max-width: 960px) {
+  .ems-map-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .ems-map-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.ems-mkpi {
+  background: var(--ems-surface);
+  border: 1px solid var(--ems-border);
+  border-radius: 12px;
+  padding: 8px 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  box-shadow: var(--ems-shadow-card);
+  transition: all 0.16s ease;
+  font-family: inherit;
+  color: var(--ems-text);
+}
+.ems-mkpi:hover { transform: translateY(-1px); border-color: var(--ems-border-strong); }
+.ems-mkpi.active {
+  border-color: var(--ems-amber);
+  background: var(--ems-amber-soft);
+  box-shadow: 0 0 0 2px rgba(232, 160, 32, 0.22);
+}
+.ems-mkpi .mv {
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.ems-mkpi .ml { font-size: 10.5px; font-weight: 700; color: var(--ems-text-muted); white-space: nowrap; }
+.ems-mkpi.k-live .mv { color: #059669; }
+.ems-mkpi.k-warn .mv { color: #d97706; }
+.ems-mkpi.k-closed .mv { color: #dc2626; }
+.ems-mkpi.k-off .mv { color: #64748b; }
+.ems-mkpi.k-nogps .mv { color: #9333ea; }
+html[data-theme="dark"] .ems-mkpi.k-live .mv { color: #34d399; }
+html[data-theme="dark"] .ems-mkpi.k-warn .mv { color: #fbbf24; }
+html[data-theme="dark"] .ems-mkpi.k-closed .mv { color: #f87171; }
+html[data-theme="dark"] .ems-mkpi.k-nogps .mv { color: #c084fc; }
+
+.ems-map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 14px;
+  padding: 9px 10px;
+  background: var(--ems-surface);
+  border: 1px solid var(--ems-border);
+  border-radius: 14px;
+  box-shadow: var(--ems-shadow-card);
+}
+.ems-map-layer-pills, .ems-map-util-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ems-ml-btn {
+  border: 1px solid var(--ems-border);
+  background: var(--ems-surface-2);
+  color: var(--ems-text);
+  border-radius: 9px;
+  padding: 5px 10px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+.ems-ml-btn:hover { border-color: var(--ems-amber); }
+.ems-ml-btn.active {
+  background: var(--ems-teal);
+  color: #fff;
+  border-color: transparent;
+}
+.ems-ai-pill {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.14), rgba(14, 116, 144, 0.14)) !important;
+  border-color: rgba(139, 92, 246, 0.38) !important;
+}
+html[data-theme="dark"] .ems-ai-pill { color: #ddd6fe !important; }
+.ems-danger-pill {
+  background: rgba(220, 38, 38, 0.10) !important;
+  color: #dc2626 !important;
+  border-color: rgba(220, 38, 38, 0.32) !important;
+}
+html[data-theme="dark"] .ems-danger-pill { color: #fca5a5 !important; }
+
+.ems-map-tool-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 14px 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  background: rgba(14, 116, 144, 0.10);
+  border: 1px solid rgba(14, 116, 144, 0.32);
+  color: var(--ems-text);
+}
+.ems-map-tool-banner.fence {
+  background: rgba(232, 160, 32, 0.12);
+  border-color: rgba(232, 160, 32, 0.38);
+}
+
+.ems-map-route-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: 0 14px 10px;
+  padding: 8px 10px;
+  background: var(--ems-surface);
+  border: 1px solid var(--ems-border);
+  border-radius: 12px;
+  box-shadow: var(--ems-shadow-card);
+}
+
+.ems-map-split {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 12px;
+  padding: 0 14px 16px;
+  align-items: stretch;
+}
+@media (max-width: 960px) {
+  .ems-map-split {
+    grid-template-columns: 1fr;
+  }
+  .ems-map-sidebar { order: 2; max-height: 360px !important; }
+  .ems-map-canvas-wrap { order: 1; height: 420px !important; }
+}
+.ems-map-sidebar {
+  background: var(--ems-surface);
+  border: 1px solid var(--ems-border);
+  border-radius: 16px;
+  padding: 11px;
+  box-shadow: var(--ems-shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: calc(100vh - 250px);
+  min-height: 460px;
+}
+.ems-map-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ems-text);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ems-border);
+}
+.ems-map-live-dot-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #059669;
+  background: rgba(16, 185, 129, 0.12);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+html[data-theme="dark"] .ems-map-live-dot-lbl { color: #34d399; }
+.ems-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  display: inline-block;
+  animation: emsMapPulse 1.6s ease-in-out infinite;
+}
+@keyframes emsMapPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.45); opacity: 0.55; }
+}
+.ems-map-side-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ems-map-side-filters input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--ems-border);
+  background: var(--ems-surface-2);
+  color: var(--ems-text);
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+}
+.ems-map-side-filters input[type="text"]:focus {
+  border-color: var(--ems-amber);
+}
+.ems-map-side-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ems-map-unit {
+  background: var(--ems-surface-2);
+  border: 1px solid var(--ems-border);
+  border-radius: 11px;
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.ems-map-unit:hover {
+  border-color: var(--ems-amber);
+  background: var(--ems-amber-soft);
+}
+.ems-map-unit.selected {
+  border-color: var(--ems-amber);
+  box-shadow: 0 0 0 2px rgba(232, 160, 32, 0.22);
+}
+.ems-map-unit-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.ems-map-unit-name {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ems-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ems-map-unit-time {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ems-text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ems-map-unit-meta {
+  font-size: 10.5px;
+  color: var(--ems-text-muted);
+  margin-top: 3px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ems-map-unit-acts {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+.ems-map-unit-acts button, .ems-map-unit-acts a {
+  flex: 1;
+  text-align: center;
+  border: 1px solid var(--ems-border);
+  background: var(--ems-surface);
+  color: var(--ems-text);
+  border-radius: 7px;
+  padding: 3px 5px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  font-family: inherit;
+}
+.ems-map-unit-acts button:hover, .ems-map-unit-acts a:hover {
+  border-color: var(--ems-amber);
+}
+.ems-map-unit-fence-out {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(220, 38, 38, 0.14);
+  color: #dc2626;
+  margin-top: 3px;
+}
+html[data-theme="dark"] .ems-map-unit-fence-out { color: #fca5a5; }
+
+.ems-map-side-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ems-text-muted);
+  padding-top: 6px;
+  border-top: 1px solid var(--ems-border);
+}
+.ems-link-btn {
+  border: none;
+  background: none;
+  color: var(--ems-teal);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: underline;
+}
+html[data-theme="dark"] .ems-link-btn { color: #38bdf8; }
+
+.ems-map-canvas-wrap {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--ems-border);
+  box-shadow: var(--ems-shadow-card);
+  height: calc(100vh - 250px);
+  min-height: 460px;
+  width: 100%;
+  background: var(--ems-surface-2);
+}
+#equipment-map {
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.ems-map-canvas-wrap:fullscreen,
+.ems-map-canvas-wrap:-webkit-full-screen {
+  border-radius: 0;
+  border: none;
+  height: 100vh !important;
+}
+.ems-hide-map-labels .map-person-label {
+  display: none !important;
+}
+.ems-measure-badge {
+  background: #0b192c !important;
+  color: #fef3c7 !important;
+  border: 1px solid #e8a020 !important;
+  border-radius: 8px !important;
+  padding: 2px 7px !important;
+  font-family: var(--mono) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
 </style>
 
 </head>
@@ -3538,26 +4110,144 @@ html[data-theme="dark"] .stat-label {
     </div>
   </div>
   <div id="view-map" style="display:none">
+    <div id="ems-map-mode-bar" class="ems-map-mode-bar">
+      <button type="button" id="ems-map-tab-fleet" class="ems-map-mode-btn active" onclick="window.switchEmsMapMode('fleet')">🛰️ خريطة الأسطول (كل المعدات)</button>
+      <button type="button" id="ems-map-tab-gmaps" class="ems-map-mode-btn" onclick="window.switchEmsMapMode('gmaps')">📍 نموذج خرائط جوجل (Google Maps)</button>
+    </div>
     <div id="map-content-card" style="display:block">
-      <div style="padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <div style="font-size:11.5px;background:white;border-radius:20px;padding:6px 12px;box-shadow:0 1px 3px rgba(0,0,0,.06)">🟢 نشط الآن (أقل من 15 د)</div>
-        <div style="font-size:11.5px;background:white;border-radius:20px;padding:6px 12px;box-shadow:0 1px 3px rgba(0,0,0,.06)">🟡 آخر تحديث قديم</div>
-        <div style="font-size:11.5px;background:white;border-radius:20px;padding:6px 12px;box-shadow:0 1px 3px rgba(0,0,0,.06)">⚪ لا يشارك موقعه</div>
+      <!-- Live GPS KPI Strip (Interactive Filters) -->
+      <div id="ems-map-kpis" class="ems-map-kpis">
+        <button type="button" class="ems-mkpi active" data-mkpi="all" onclick="window.emsMapSetStatusFilter('all')">
+          <span class="mv" id="ems-mkpi-total">0</span><span class="ml">📍 كل المواقع</span>
+        </button>
+        <button type="button" class="ems-mkpi k-live" data-mkpi="live" onclick="window.emsMapSetStatusFilter('live')">
+          <span class="mv" id="ems-mkpi-live">0</span><span class="ml">🟢 نشط (≤3 د)</span>
+        </button>
+        <button type="button" class="ems-mkpi k-warn" data-mkpi="stale" onclick="window.emsMapSetStatusFilter('stale')">
+          <span class="mv" id="ems-mkpi-stale">0</span><span class="ml">🟡 تأخر (3-15 د)</span>
+        </button>
+        <button type="button" class="ems-mkpi k-closed" data-mkpi="closed" onclick="window.emsMapSetStatusFilter('closed')">
+          <span class="mv" id="ems-mkpi-closed">0</span><span class="ml">🔴 أغلق الصفحة</span>
+        </button>
+        <button type="button" class="ems-mkpi k-off" data-mkpi="offline" onclick="window.emsMapSetStatusFilter('offline')">
+          <span class="mv" id="ems-mkpi-offline">0</span><span class="ml">⚪ منقطع (&gt;15 د)</span>
+        </button>
+        <button type="button" class="ems-mkpi k-nogps" onclick="window.emsMapShowNoGpsModal()">
+          <span class="mv" id="ems-mkpi-nogps">0</span><span class="ml">🚫 بدون إشارة</span>
+        </button>
       </div>
-      <div style="padding:0 14px 10px">
-        <button id="map-ai-snapshot-btn" onclick="analyzeMapSnapshotWithAi()" style="width:100%;padding:10px;background:linear-gradient(135deg,#0284c7,#075985);color:white;border:none;border-radius:12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer">🤖 تحليل ذكي فوري لحالة الأسطول الآن</button>
-        <div id="map-ai-snapshot-result"></div>
+
+      <!-- Unified Map Control Toolbar -->
+      <div class="ems-map-toolbar">
+        <div class="ems-map-layer-pills">
+          <button type="button" class="ems-ml-btn active" data-layer="gHybrid" onclick="window.emsMapQuickLayer('gHybrid')">🛰️ قمر جوجل</button>
+          <button type="button" class="ems-ml-btn" data-layer="gRoad" onclick="window.emsMapQuickLayer('gRoad')">🗺️ شوارع جوجل</button>
+          <button type="button" class="ems-ml-btn" data-layer="gTerrain" onclick="window.emsMapQuickLayer('gTerrain')">⛰️ تضاريس</button>
+          <button type="button" class="ems-ml-btn" id="ems-ml-traffic-btn" onclick="window.emsMapToggleTraffic()">🚦 الزحام</button>
+          <button type="button" class="ems-ml-btn" id="ems-ml-labels-btn" onclick="window.emsMapToggleLabels()">🏷️ الأسماء</button>
+          <button type="button" class="ems-ml-btn" id="ems-ml-measure-btn" onclick="window.emsMapToggleMeasure()">📏 قياس</button>
+          <button type="button" class="ems-ml-btn" id="ems-ml-fence-btn" onclick="window.emsMapOpenGeofenceModal()">⭕ سياج جغرافي</button>
+        </div>
+        <div class="ems-map-util-btns">
+          <button type="button" class="ems-pill-btn" onclick="window.emsMapFitAll()" title="إظهار كل المعدات">🎯 الكل</button>
+          <button type="button" class="ems-pill-btn" onclick="window.emsMapLocateMe()" title="موقعي الحالي">🧭 موقعي</button>
+          <button type="button" class="ems-pill-btn" onclick="window.emsMapFullscreen()" title="ملء الشاشة">⛶ ملء الشاشة</button>
+          <button type="button" class="ems-pill-btn" onclick="window.emsMapExportLocations()" title="تصدير Excel/CSV">📥 تصدير</button>
+          <button type="button" class="ems-pill-btn" onclick="window.emsMapShareWhatsApp()" title="مشاركة ملخص المواقع واتساب">📱 واتساب</button>
+          <button type="button" id="map-ai-snapshot-btn" class="ems-pill-btn ems-ai-pill" onclick="analyzeMapSnapshotWithAi()">🤖 تحليل ذكي</button>
+        </div>
       </div>
-      <div style="padding:0 14px 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <select id="route-driver-select" style="flex:1;min-width:140px;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;font-size:12.5px;font-family:inherit;background:white"><option value="">🛣️ اختر سائق / موظف لعرض مساره</option></select>
-        <input type="date" id="route-date-input" style="border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;font-size:12.5px;font-family:inherit;background:white">
-        <button onclick="showDriverRoute()" style="background:linear-gradient(135deg,#0284c7,#075985);color:white;border:none;border-radius:10px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit">🛣️ عرض المسار</button>
-        <button onclick="clearDriverRoute()" style="background:#f1f5f9;color:#64748b;border:none;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit">✖️ مسح</button>
-        <button id="map-delete-gps-btn" onclick="openGpsDeleteModal()" style="display:none;background:#fee2e2;color:#991b1b;border:none;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit">🗑️ حذف سجلات GPS</button>
+
+      <!-- Active tool banners (AI insight, Measure readout, Geofence alerts) -->
+      <div id="ems-map-measure-bar" class="ems-map-tool-banner" style="display:none">
+        <span>📏 <b>وضع القياس:</b> انقر على الخريطة لإضافة نقاط القياس — المسافة الكلية: <b id="ems-map-measure-val" dir="ltr">0 m</b></span>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="ems-pill-btn" onclick="window.emsMapUndoMeasure()">↩ تراجع</button>
+          <button type="button" class="ems-pill-btn" onclick="window.emsMapClearMeasure()">🗑️ مسح</button>
+          <button type="button" class="ems-pill-btn primary" onclick="window.emsMapToggleMeasure()">إغلاق</button>
+        </div>
       </div>
-      <div id="route-info" style="display:none;margin:0 14px 8px;font-size:11.5px;color:#64748b"></div>
+      <div id="ems-map-fence-bar" class="ems-map-tool-banner fence" style="display:none"></div>
+      <div id="map-ai-snapshot-result" style="padding:0 14px"></div>
+
+      <!-- Route Playback Controls -->
+      <div class="ems-map-route-bar">
+        <select id="route-driver-select" class="ems-ctrl-select" style="flex:1;min-width:150px"></select>
+        <input type="date" id="route-date-input" class="ems-ctrl-select">
+        <button type="button" class="ems-pill-btn primary" onclick="showDriverRoute()">🛣️ عرض المسار</button>
+        <button type="button" class="ems-pill-btn" onclick="clearDriverRoute()">✖ مسح</button>
+        <button type="button" id="map-delete-gps-btn" class="ems-pill-btn ems-danger-pill" onclick="openGpsDeleteModal()" style="display:none">🗑️ حذف GPS</button>
+      </div>
+      <div id="route-info" style="display:none;margin:0 14px 8px;font-size:11.5px;color:var(--ems-text-muted)"></div>
       <div id="route-ai-insight" style="display:none;margin:0 14px 10px"></div>
-      <div id="equipment-map" style="height:calc(100vh - 220px);min-height:380px;width:100%;box-sizing:border-box;margin:0 14px 14px;border-radius:16px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08);position:relative;z-index:1"></div>
+
+      <!-- Main Split Layout: Live Sidebar + Full Map -->
+      <div class="ems-map-split">
+        <aside class="ems-map-sidebar">
+          <div class="ems-map-side-head">
+            <span>🏗️ الأسطول المباشر</span>
+            <span class="ems-map-live-dot-lbl"><i class="ems-pulse-dot"></i> تحديث حي</span>
+          </div>
+          <div class="ems-map-side-filters">
+            <input type="text" id="ems-map-search" placeholder="🔍 بحث باسم/كود/سائق/موقع..." oninput="window.emsMapRenderSidebar()">
+            <div style="display:flex;gap:6px">
+              <select id="ems-map-site-filter" class="ems-ctrl-select" style="flex:1;min-width:0" onchange="window.emsMapApplyFilters()">
+                <option value="">📍 كل المواقع</option>
+              </select>
+              <select id="ems-map-own-filter" class="ems-ctrl-select" style="width:94px" onchange="window.emsMapApplyFilters()">
+                <option value="">الكل</option>
+                <option value="ملك">ملك</option>
+                <option value="إيجار">إيجار</option>
+              </select>
+            </div>
+          </div>
+          <div id="ems-map-side-list" class="ems-map-side-list"></div>
+          <div class="ems-map-side-foot">
+            <span id="ems-map-side-count">عرض 0 معدة</span>
+            <button type="button" class="ems-link-btn" onclick="window.emsMapResetFilters()">إعادة ضبط</button>
+          </div>
+        </aside>
+        <div class="ems-map-canvas-wrap" id="ems-map-canvas-wrap">
+          <div id="equipment-map"></div>
+        </div>
+      </div>
+    </div>
+    <div id="ems-gmaps-panel" style="display:none">
+      <div class="ems-gm-toolbar">
+        <div class="ems-gm-search-wrap">
+          <span>🔎</span>
+          <input type="text" id="ems-gm-search-input" placeholder="ابحث عن موقع أو مدينة أو إحداثيات (مثال: 30.0444, 31.2357)..." onkeydown="if(event.key==='Enter')window.emsGmSearch()">
+          <button type="button" class="ems-pill-btn primary" onclick="window.emsGmSearch()">بحث</button>
+        </div>
+        <div class="ems-gm-types">
+          <button type="button" class="ems-gm-type-btn active" data-gtype="roadmap" onclick="window.emsGmSetType('roadmap')">🗺️ شوارع</button>
+          <button type="button" class="ems-gm-type-btn" data-gtype="satellite" onclick="window.emsGmSetType('satellite')">🛰️ قمر صناعي</button>
+          <button type="button" class="ems-gm-type-btn" data-gtype="hybrid" onclick="window.emsGmSetType('hybrid')">🧭 هجين</button>
+          <button type="button" class="ems-gm-type-btn" data-gtype="terrain" onclick="window.emsGmSetType('terrain')">⛰️ تضاريس</button>
+          <button type="button" id="ems-gm-traffic-btn" class="ems-gm-type-btn" onclick="window.emsGmToggleTraffic()">🚦 الزحام</button>
+          <button type="button" class="ems-gm-type-btn ems-gm-key-btn" onclick="window.emsGmOpenKeyModal()">🔑 مفتاح API</button>
+        </div>
+      </div>
+      <div id="ems-gm-sdk-badge" class="ems-gm-status-note"></div>
+      <div class="ems-gm-layout">
+        <aside class="ems-gm-sidebar">
+          <div class="ems-gm-side-head">
+            <span>🏗️ المعدات على الخريطة</span>
+            <span id="ems-gm-eq-count" class="ems-eq-count-badge">0</span>
+          </div>
+          <div id="ems-gm-eq-list" class="ems-gm-eq-list"></div>
+          <div class="ems-gm-actions">
+            <button type="button" class="ems-pill-btn primary" onclick="window.emsGmOpenExternal('dir')">🧭 الاتجاهات عبر Google Maps</button>
+            <button type="button" class="ems-pill-btn" onclick="window.emsGmOpenExternal('view')">↗️ فتح في خرائط جوجل</button>
+            <button type="button" class="ems-pill-btn" onclick="window.emsGmOpenExternal('street')">🧍 عرض الشارع Street View</button>
+            <button type="button" class="ems-pill-btn" onclick="window.emsGmCopyCoords()">📋 نسخ الإحداثيات</button>
+          </div>
+        </aside>
+        <div class="ems-gm-viewport">
+          <div id="ems-gm-sdk-canvas" style="display:none;width:100%;height:100%"></div>
+          <iframe id="ems-gm-iframe" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="Google Maps"></iframe>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -16830,12 +17520,15 @@ function renderRouteAiInsight(driverName, totalKm, durationText, stops) {
 function refreshMapView() {
     var contentCard = document.getElementById('map-content-card');
     if (!contentCard) return;
-    contentCard.style.display = 'block';
+    var activeMode = (window.__emsMapState && window.__emsMapState.mode) || 'fleet';
+    contentCard.style.display = activeMode === 'fleet' ? 'block' : 'none';
     renderEquipmentMap();
     populateRouteDriverSelect();
     startMapColorTimer();
     var delBtn = document.getElementById('map-delete-gps-btn');
-    if (delBtn) delBtn.style.display = hasPermission('all') ? 'inline-block' : 'none';
+    if (delBtn) delBtn.style.display = hasPermission('all') ? 'inline-flex' : 'none';
+    if (typeof window.emsMapSyncUi === 'function') window.emsMapSyncUi();
+    if (activeMode === 'gmaps' && typeof window.emsGmRender === 'function') window.emsGmRender();
 }
 
 // ==================== حذف سجلات مواقع GPS يدويًا من صفحة الخريطة ====================
@@ -16970,6 +17663,7 @@ function updateMapMarkerColors() {
         var color = gpsStatusColor(m._locUpdatedAt, m._locClosedAt);
         m.setStyle({ fillColor: color });
     });
+    if (typeof window.emsMapSyncUi === 'function') window.emsMapSyncUi();
 }
 
 function renderEquipmentMap() {
@@ -17066,15 +17760,51 @@ function renderEquipmentMap() {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         });
 
-        satelliteGroup.addTo(equipmentMapInstance); // الافتراضي: قمر صناعي Esri (مع الطرق والأسماء)
+        // ==================== طبقات خرائط جوجل (Google Maps) مباشرةً بالأسماء العربية ====================
+        var gmapsHybridLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=ar', {
+            maxZoom: 21, maxNativeZoom: 20, subdomains: ['mt0','mt1','mt2','mt3'],
+            attribution: '&copy; Google Maps'
+        });
+        var gmapsRoadmapLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=ar', {
+            maxZoom: 21, maxNativeZoom: 20, subdomains: ['mt0','mt1','mt2','mt3'],
+            attribution: '&copy; Google Maps'
+        });
+        var gmapsTerrainLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=p&x={x}&y={y}&z={z}&hl=ar', {
+            maxZoom: 20, maxNativeZoom: 20, subdomains: ['mt0','mt1','mt2','mt3'],
+            attribution: '&copy; Google Maps'
+        });
+        var gmapsTrafficOverlay = L.tileLayer('https://{s}.google.com/vt/lyrs=h,traffic&x={x}&y={y}&z={z}&hl=ar', {
+            maxZoom: 21, maxNativeZoom: 20, subdomains: ['mt0','mt1','mt2','mt3'], opacity: 0.9,
+            attribution: 'Traffic &copy; Google'
+        });
+
+        window.__emsLeafletLayers = {
+            gHybrid: gmapsHybridLayer,
+            gRoad: gmapsRoadmapLayer,
+            gTerrain: gmapsTerrainLayer,
+            traffic: gmapsTrafficOverlay,
+            buildings: buildingsOutlineLayer,
+            tomtom: tomtomGroup,
+            maptiler: mtHybridLayer,
+            esri: satelliteGroup,
+            osm: streetsLayer,
+            topo: terrainLayer
+        };
+        gmapsHybridLayer.addTo(equipmentMapInstance); // الافتراضي: خرائط جوجل هجين (قمر صناعي + طرق وأسماء عربية)
+
+        var __emsMapOverlays = { '🚦 الزحام المروري (Google Traffic)': gmapsTrafficOverlay };
+        if (buildingsOutlineLayer) __emsMapOverlays['🏢 حدود المباني'] = buildingsOutlineLayer;
 
         L.control.layers({
+            '🛰️ خرائط جوجل — قمر صناعي + طرق': gmapsHybridLayer,
+            '🗺️ خرائط جوجل — شوارع (Roadmap)': gmapsRoadmapLayer,
+            '⛰️ خرائط جوجل — تضاريس (Terrain)': gmapsTerrainLayer,
             '🛰️ قمر صناعي عالي الدقة (TomTom)': tomtomGroup,
             '🛰️ قمر صناعي بديل (MapTiler)': mtHybridLayer,
             '🛰️ قمر صناعي احتياطي (Esri)': satelliteGroup,
             '⛰️ طبوغرافي ملوّن': terrainLayer,
-            '🗺️ خريطة الشوارع': streetsLayer
-        }, buildingsOutlineLayer ? { '🏢 حدود المباني': buildingsOutlineLayer } : null, { position: 'topleft', collapsed: true }).addTo(equipmentMapInstance);
+            '🗺️ خريطة الشوارع (OSM)': streetsLayer
+        }, __emsMapOverlays, { position: 'topleft', collapsed: true }).addTo(equipmentMapInstance);
 
         // حدود المباني متاحة احتياطيًا من زر الطبقات (🏢 حدود المباني) لكنها غير مفعّلة افتراضيًا
 
@@ -17139,6 +17869,9 @@ function renderEquipmentMap() {
         }).addTo(equipmentMapInstance);
         marker._locUpdatedAt = p.loc.updatedAt;
         marker._locClosedAt = p.loc.closedAt;
+        marker._eqId = p.eq.id;
+        marker._eqMeta = p;
+        marker._latlngTuple = [p.loc.lat, p.loc.lng];
         // اسم السائق/الموظف ظاهر دائمًا فوق النقطة (بدون الحاجة لفتح النافذة)
         var _lblName = p.drv && p.drv.name ? p.drv.name : (p.eq.name || '');
         marker.bindTooltip(
@@ -17167,14 +17900,19 @@ function renderEquipmentMap() {
                 (isClosed ? '<div style="font-size:11.5px;color:#dc2626;font-weight:800;margin-top:3px">🔴 قفل السائق الصفحة</div>' : '') +
                 meterPhotoHtml +
                 (p.drv ? '<button onclick="showEquipmentRouteToday(\'' + p.drv.id + '\')" style="width:100%;margin-top:8px;padding:7px;border:none;border-radius:8px;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:white;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit">🛣️ عرض خط سير المعدة اليوم</button>' : '') +
+                '<div style="display:flex;gap:5px;margin-top:6px">' +
+                    '<button onclick="openEquipmentDetail(\'' + p.eq.id + '\')" style="flex:1;padding:6px;border:1px solid #cbd5e1;border-radius:7px;background:#f8fafc;color:#0f172a;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">ℹ️ التفاصيل</button>' +
+                    '<button onclick="window.emsMapCopyText(\'' + Number(p.loc.lat).toFixed(6) + ', ' + Number(p.loc.lng).toFixed(6) + '\')" style="flex:1;padding:6px;border:1px solid #cbd5e1;border-radius:7px;background:#f8fafc;color:#0f172a;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">📋 الإحداثيات</button>' +
+                '</div>' +
                 '<a href="https://www.google.com/maps/dir/?api=1&destination=' + p.loc.lat + ',' + p.loc.lng + '&travelmode=driving" target="_blank" rel="noopener" style="display:block;text-align:center;width:100%;margin-top:6px;padding:7px;border-radius:8px;background:linear-gradient(135deg,#0891b2,#0e7490);color:white;font-size:11.5px;font-weight:700;text-decoration:none;font-family:inherit;box-sizing:border-box">🧭 فتح المسار في خرائط جوجل</a>' +
                 '</div>'
         );
         equipmentMapInstance._markers.push(marker);
         bounds.push([p.loc.lat, p.loc.lng]);
     });
-    if (points.length > 1) equipmentMapInstance.fitBounds(bounds, { padding: [30, 30] });
+    if (points.length > 1) equipmentMapInstance.fitBounds(bounds, { padding: [36, 36] });
     else equipmentMapInstance.setView(bounds[0], 14);
+    if (typeof window.emsMapSyncUi === 'function') window.emsMapSyncUi();
 }
 
 // ==================== عرض مسار سائق/معدة ليوم معيّن (من driverLocationHistory) — بالتفصيل: مسافة، مدة، نقاط توقف، اتجاه الحركة ====================
@@ -34591,6 +35329,7 @@ document.addEventListener('DOMContentLoaded', function() {
       { group: rl('Navigation', 'الانتقال للأقسام'), icon: '🚧', title: rl('Rental', 'الإيجار والمستخلصات'), sub: 'Daily sheets & contracts', tag: rl('Page', 'صفحة'), run: function() { safeCall('switchView', 'rental'); } },
       { group: rl('Navigation', 'الانتقال للأقسام'), icon: '💰', title: rl('Accounts', 'الحسابات'), sub: 'Payments & invoices', tag: rl('Page', 'صفحة'), run: function() { safeCall('switchView', 'accounts'); } },
       { group: rl('Navigation', 'الانتقال للأقسام'), icon: '🗺️', title: rl('GPS Map', 'خريطة تتبع المعدات'), sub: 'Live map & trails', tag: rl('Page', 'صفحة'), run: function() { safeCall('switchView', 'map'); } },
+      { group: rl('Quick Actions', 'إجراءات سريعة'), icon: '📍', title: rl('Google Maps View', 'نموذج خرائط جوجل التفاعلي'), sub: rl('Satellite, Traffic, Directions & Street View', 'قمر صناعي، زحام مروري، اتجاهات، ومعاينة الشارع'), tag: 'Maps', run: function() { safeCall('switchView', 'map'); setTimeout(function(){ if(window.switchEmsMapMode) window.switchEmsMapMode('gmaps'); }, 80); } },
       { group: rl('Navigation', 'الانتقال للأقسام'), icon: '👥', title: rl('Human Resources', 'الموارد البشرية والسائقين'), sub: 'Employees & Drivers', tag: rl('Page', 'صفحة'), run: function() { safeCall('switchView', 'employees'); } },
       { group: rl('Navigation', 'الانتقال للأقسام'), icon: '🏢', title: rl('Sites Dashboard', 'لوحة المواقع'), sub: 'All sites KPIs', tag: rl('Page', 'صفحة'), run: function() { safeCall('switchView', 'sites'); } },
       { group: rl('Navigation', 'الانتقال للأقسام'), icon: '📈', title: rl('Analytics', 'التحليلات'), sub: 'Charts & usage', tag: rl('Page', 'صفحة'), run: function() { safeCall('switchView', 'analytics'); } },
@@ -35062,6 +35801,885 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+</script>
+
+
+
+<script id="ems-google-maps-module">
+/* ═══════════════════════════════════════════════════════════════════════
+   PART 10C — نموذج خرائط جوجل التفاعلي (Google Maps Integration)
+   يعمل فورًا بدون مفتاح API (وضع Embed + طبقات جوجل في Leaflet)،
+   ويترقى تلقائيًا إلى Google Maps JavaScript SDK الكامل عند إدخال مفتاح API.
+   ═══════════════════════════════════════════════════════════════════════ */
+(function() {
+  'use strict';
+  var state = {
+    mode: 'fleet',
+    mapType: 'roadmap',   // roadmap | satellite | hybrid | terrain
+    traffic: false,
+    lat: 30.0444,         // Cairo default
+    lng: 31.2357,
+    query: '',
+    label: 'القاهرة، مصر',
+    selectedEqId: null,
+    sdkMap: null,
+    sdkTraffic: null,
+    sdkMarkers: [],
+    sdkInfo: null,
+    sdkLoadedKey: null
+  };
+
+  function getApiKey() {
+    try { return (localStorage.getItem('ems_gmaps_api_key') || '').trim(); } catch (e) { return ''; }
+  }
+  function setApiKey(k) {
+    try {
+      if (k) localStorage.setItem('ems_gmaps_api_key', k.trim());
+      else localStorage.removeItem('ems_gmaps_api_key');
+    } catch (e) {}
+  }
+  function esc(v) {
+    return typeof window.escapeHtml === 'function' ? window.escapeHtml(v == null ? '' : String(v)) : String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
+  }
+  function toast(m, t) {
+    if (typeof window.showToast === 'function') window.showToast(m, t);
+  }
+  function collectPoints() {
+    var pts = [];
+    try {
+      var eqs = typeof equipmentData !== 'undefined' && Array.isArray(equipmentData) ? equipmentData : [];
+      var locs = typeof driverLocations !== 'undefined' && Array.isArray(driverLocations) ? driverLocations : [];
+      eqs.forEach(function(eq) {
+        if (!eq.assignedDriver) return;
+        var loc = locs.find(function(l) { return l.driverId === eq.assignedDriver; });
+        if (!loc || !loc.lat || !loc.lng) return;
+        var fp = typeof findAssignedPerson === 'function' ? findAssignedPerson(eq.assignedDriver) : null;
+        pts.push({ eq: eq, drv: fp ? fp.person : null, loc: loc });
+      });
+    } catch (e) {}
+    return pts;
+  }
+
+  window.switchEmsMapMode = function(mode) {
+    state.mode = mode === 'gmaps' ? 'gmaps' : 'fleet';
+    window.__emsMapState = window.__emsMapState || {};
+    window.__emsMapState.mode = state.mode;
+    var fBtn = document.getElementById('ems-map-tab-fleet');
+    var gBtn = document.getElementById('ems-map-tab-gmaps');
+    var fCard = document.getElementById('map-content-card');
+    var gPanel = document.getElementById('ems-gmaps-panel');
+    if (fBtn) fBtn.classList.toggle('active', state.mode === 'fleet');
+    if (gBtn) gBtn.classList.toggle('active', state.mode === 'gmaps');
+    if (fCard) fCard.style.display = state.mode === 'fleet' ? 'block' : 'none';
+    if (gPanel) gPanel.style.display = state.mode === 'gmaps' ? 'block' : 'none';
+    if (state.mode === 'fleet') {
+      if (typeof equipmentMapInstance !== 'undefined' && equipmentMapInstance) {
+        setTimeout(function() { equipmentMapInstance.invalidateSize(); }, 100);
+      }
+    } else {
+      window.emsGmRender();
+    }
+  };
+
+  window.emsGmRender = function() {
+    var pts = collectPoints();
+    var countEl = document.getElementById('ems-gm-eq-count');
+    var listEl = document.getElementById('ems-gm-eq-list');
+    var noteEl = document.getElementById('ems-gm-sdk-badge');
+    if (countEl) countEl.textContent = pts.length;
+
+    if (!state.selectedEqId && pts.length && !state.query) {
+      state.selectedEqId = pts[0].eq.id;
+      state.lat = Number(pts[0].loc.lat);
+      state.lng = Number(pts[0].loc.lng);
+      state.label = (pts[0].eq.code ? pts[0].eq.code + ' — ' : '') + (pts[0].eq.name || '');
+    }
+
+    if (listEl) {
+      if (!pts.length) {
+        listEl.innerHTML = '<div style="padding:16px;text-align:center;color:var(--ems-text-muted);font-size:12px">📭 لا توجد مواقع GPS مرسلة حاليًا.<br>يمكنك البحث عن أي موقع أو مدينة في شريط البحث بالأعلى.</div>';
+      } else {
+        listEl.innerHTML = pts.map(function(p) {
+          var active = state.selectedEqId === p.eq.id;
+          var color = typeof gpsStatusColor === 'function' ? gpsStatusColor(p.loc.updatedAt, p.loc.closedAt) : '#10b981';
+          var drvName = p.drv && p.drv.name ? p.drv.name : '—';
+          return '<button type="button" class="ems-gm-eq-item' + (active ? ' active' : '') + '" onclick="window.emsGmFocusEq(\'' + esc(p.eq.id) + '\')">' +
+            '<div class="t"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + color + ';margin-inline-end:6px"></span>' + esc((p.eq.code ? p.eq.code + ' - ' : '') + (p.eq.name || '')) + '</div>' +
+            '<div class="s">👷 ' + esc(drvName) + (p.eq.projectSite ? ' • 📍 ' + esc(p.eq.projectSite) : '') + '</div>' +
+          '</button>';
+        }).join('');
+      }
+    }
+
+    var key = getApiKey();
+    if (key) {
+      if (noteEl) noteEl.innerHTML = '<span>✅ وضع <b>Google Maps JavaScript SDK الرسمي</b> مفعّل — يعرض جميع المعدات مع الزحام المروري الحي.</span><span>' + esc(state.label) + '</span>';
+      loadAndRenderSdk(key, pts);
+    } else {
+      if (noteEl) noteEl.innerHTML = '<span>ℹ️ يعمل حاليًا بوضع <b>خرائط جوجل المدمج (مجاني بدون مفتاح)</b> — لعرض جميع دبابيس المعدات معًا اضغط <b>🔑 مفتاح API</b>.</span><span dir="ltr" style="font-family:var(--mono);font-size:11px">' + state.lat.toFixed(5) + ', ' + state.lng.toFixed(5) + '</span>';
+      renderIframe();
+    }
+  };
+
+  function renderIframe() {
+    var sdkCanvas = document.getElementById('ems-gm-sdk-canvas');
+    var frame = document.getElementById('ems-gm-iframe');
+    if (sdkCanvas) sdkCanvas.style.display = 'none';
+    if (!frame) return;
+    frame.style.display = 'block';
+    var q = state.query ? state.query : (state.lat + ',' + state.lng);
+    var tCode = state.mapType === 'satellite' ? 'k' : state.mapType === 'hybrid' ? 'h' : state.mapType === 'terrain' ? 'p' : 'm';
+    var layer = state.traffic ? '&layer=t' : '';
+    var src = 'https://maps.google.com/maps?q=' + encodeURIComponent(q) + '&t=' + tCode + '&z=15&hl=ar&output=embed' + layer;
+    if (frame.getAttribute('data-last-src') !== src) {
+      frame.setAttribute('data-last-src', src);
+      frame.src = src;
+    }
+  }
+
+  function loadAndRenderSdk(key, pts) {
+    var sdkCanvas = document.getElementById('ems-gm-sdk-canvas');
+    var frame = document.getElementById('ems-gm-iframe');
+    if (frame) frame.style.display = 'none';
+    if (sdkCanvas) sdkCanvas.style.display = 'block';
+
+    function draw() {
+      if (!window.google || !google.maps || !sdkCanvas) return;
+      if (!state.sdkMap) {
+        state.sdkMap = new google.maps.Map(sdkCanvas, {
+          center: { lat: state.lat, lng: state.lng },
+          zoom: pts.length ? 12 : 7,
+          mapTypeId: state.mapType,
+          streetViewControl: true,
+          fullscreenControl: true,
+          mapTypeControl: true
+        });
+        state.sdkTraffic = new google.maps.TrafficLayer();
+        state.sdkInfo = new google.maps.InfoWindow();
+      }
+      state.sdkMap.setMapTypeId(state.mapType);
+      state.sdkTraffic.setMap(state.traffic ? state.sdkMap : null);
+
+      state.sdkMarkers.forEach(function(m) { m.setMap(null); });
+      state.sdkMarkers = [];
+
+      var bounds = new google.maps.LatLngBounds();
+      pts.forEach(function(p) {
+        var pos = { lat: Number(p.loc.lat), lng: Number(p.loc.lng) };
+        var marker = new google.maps.Marker({
+          position: pos,
+          map: state.sdkMap,
+          title: (p.eq.code || '') + ' ' + (p.eq.name || ''),
+          label: { text: p.eq.code || 'EQ', color: '#fff', fontSize: '10px', fontWeight: 'bold' }
+        });
+        marker.addListener('click', function() {
+          state.selectedEqId = p.eq.id;
+          state.lat = pos.lat; state.lng = pos.lng;
+          state.label = (p.eq.code ? p.eq.code + ' — ' : '') + (p.eq.name || '');
+          var drvName = p.drv && p.drv.name ? p.drv.name : '—';
+          state.sdkInfo.setContent(
+            '<div dir="rtl" style="font-family:Cairo,sans-serif;min-width:190px">' +
+              '<div style="font-weight:800;font-size:13px">🏗️ ' + esc(p.eq.name || '') + '</div>' +
+              '<div style="font-size:11px;color:#64748b">' + esc(p.eq.code || '') + '</div>' +
+              '<div style="font-size:12px;margin-top:4px">👷 ' + esc(drvName) + '</div>' +
+              (p.eq.projectSite ? '<div style="font-size:11.5px">📍 ' + esc(p.eq.projectSite) + '</div>' : '') +
+              '<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + pos.lat + ',' + pos.lng + '" style="display:inline-block;margin-top:6px;background:#0e7490;color:#fff;padding:5px 10px;border-radius:6px;text-decoration:none;font-size:11.5px;font-weight:700">🧭 الاتجاهات</a>' +
+            '</div>'
+          );
+          state.sdkInfo.open(state.sdkMap, marker);
+        });
+        state.sdkMarkers.push(marker);
+        bounds.extend(pos);
+      });
+      if (state.selectedEqId) {
+        state.sdkMap.panTo({ lat: state.lat, lng: state.lng });
+        state.sdkMap.setZoom(15);
+      } else if (pts.length > 1) {
+        state.sdkMap.fitBounds(bounds);
+      }
+    }
+
+    if (window.google && google.maps && state.sdkLoadedKey === key) {
+      draw();
+      return;
+    }
+    state.sdkLoadedKey = key;
+    window.__emsGmSdkReady = draw;
+    var s = document.createElement('script');
+    s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key) + '&language=ar&region=EG&callback=__emsGmSdkReady';
+    s.async = true;
+    s.onerror = function() {
+      toast('تعذّر تحميل Google Maps SDK — تأكد من صحة مفتاح API واتصال الإنترنت', 'error');
+      renderIframe();
+    };
+    document.head.appendChild(s);
+  }
+
+  window.emsGmFocusEq = function(eqId) {
+    var pts = collectPoints();
+    var p = pts.find(function(x) { return x.eq.id === eqId; });
+    if (!p) return;
+    state.selectedEqId = eqId;
+    state.query = '';
+    state.lat = Number(p.loc.lat);
+    state.lng = Number(p.loc.lng);
+    state.label = (p.eq.code ? p.eq.code + ' — ' : '') + (p.eq.name || '');
+    window.emsGmRender();
+  };
+
+  window.emsGmSearch = function() {
+    var inp = document.getElementById('ems-gm-search-input');
+    var val = (inp ? inp.value : '').trim();
+    if (!val) { toast('اكتب اسم مكان أو إحداثيات للبحث', 'warning'); return; }
+    state.selectedEqId = null;
+    var m = val.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+    if (m) {
+      state.lat = parseFloat(m[1]);
+      state.lng = parseFloat(m[2]);
+      state.query = '';
+      state.label = state.lat.toFixed(5) + ', ' + state.lng.toFixed(5);
+    } else {
+      state.query = val;
+      state.label = val;
+    }
+    window.emsGmRender();
+  };
+
+  window.emsGmSetType = function(type) {
+    state.mapType = type;
+    document.querySelectorAll('.ems-gm-type-btn[data-gtype]').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-gtype') === type);
+    });
+    window.emsGmRender();
+  };
+
+  window.emsGmToggleTraffic = function() {
+    state.traffic = !state.traffic;
+    var btn = document.getElementById('ems-gm-traffic-btn');
+    if (btn) btn.classList.toggle('active', state.traffic);
+    window.emsGmRender();
+    toast(state.traffic ? 'تم تفعيل طبقة الزحام المروري' : 'تم إيقاف طبقة الزحام المروري', 'info');
+  };
+
+  window.emsGmOpenExternal = function(kind) {
+    var dest = state.query ? encodeURIComponent(state.query) : (state.lat + ',' + state.lng);
+    var url;
+    if (kind === 'dir') url = 'https://www.google.com/maps/dir/?api=1&destination=' + dest + '&travelmode=driving';
+    else if (kind === 'street') url = 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + state.lat + ',' + state.lng;
+    else url = 'https://www.google.com/maps/search/?api=1&query=' + dest;
+    window.open(url, '_blank', 'noopener');
+  };
+
+  window.emsGmCopyCoords = function() {
+    var txt = state.lat.toFixed(6) + ', ' + state.lng.toFixed(6);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function() { toast('تم نسخ الإحداثيات: ' + txt, 'success'); });
+    } else {
+      toast(txt, 'info');
+    }
+  };
+
+  window.emsGmOpenKeyModal = function() {
+    var current = getApiKey();
+    var ov = document.getElementById('ems-gm-key-overlay');
+    if (ov) ov.remove();
+    ov = document.createElement('div');
+    ov.id = 'ems-gm-key-overlay';
+    ov.className = 'ems-overlay open';
+    ov.innerHTML =
+      '<div class="ems-dialog" style="max-width:480px">' +
+        '<div class="ems-modal-hdr"><div><h3>🔑 مفتاح Google Maps JavaScript API</h3><p>اختياري — يُحفظ محليًا على هذا الجهاز لتفعيل خريطة Google الرسمية الكاملة</p></div><button type="button" class="ems-modal-x" onclick="document.getElementById(\'ems-gm-key-overlay\').remove()">✕</button></div>' +
+        '<div class="ems-modal-scroll">' +
+          '<label style="display:block;font-size:12px;font-weight:700;margin-bottom:6px">أدخل مفتاح API (AIza...)</label>' +
+          '<input id="ems-gm-key-input" type="text" dir="ltr" value="' + esc(current) + '" placeholder="AIzaSy..." style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--ems-border-strong);border-radius:10px;background:var(--ems-surface-2);color:var(--ems-text);font-family:var(--mono);font-size:12.5px">' +
+          '<p style="font-size:11.5px;color:var(--ems-text-muted);margin:10px 0 0;line-height:1.7">• بدون مفتاح: يعمل نموذج خرائط جوجل المدمج مباشرةً (قمر صناعي، شوارع، بحث، اتجاهات، Street View).<br>• مع المفتاح: تحصل على خريطة Google Maps الرسمية بكل دبابيس المعدات معًا وطبقة الزحام الحية.</p>' +
+        '</div>' +
+        '<div class="ems-modal-foot">' +
+          '<button type="button" class="ems-pill-btn primary" onclick="window.emsGmSaveKey()">💾 حفظ وتفعيل</button>' +
+          (current ? '<button type="button" class="ems-pill-btn" onclick="window.emsGmClearKey()">🗑️ إزالة المفتاح</button>' : '') +
+          '<button type="button" class="ems-pill-btn" style="margin-inline-start:auto" onclick="document.getElementById(\'ems-gm-key-overlay\').remove()">إلغاء</button>' +
+        '</div>' +
+      '</div>';
+    ov.addEventListener('click', function(e) { if (e.target === ov) ov.remove(); });
+    document.body.appendChild(ov);
+  };
+
+  window.emsGmSaveKey = function() {
+    var k = (document.getElementById('ems-gm-key-input').value || '').trim();
+    setApiKey(k);
+    var ov = document.getElementById('ems-gm-key-overlay'); if (ov) ov.remove();
+    toast(k ? 'تم حفظ مفتاح Google Maps وتفعيل الوضع الرسمي' : 'تم التحويل إلى الوضع المدمج المجاني', 'success');
+    window.emsGmRender();
+  };
+  window.emsGmClearKey = function() {
+    setApiKey('');
+    var ov = document.getElementById('ems-gm-key-overlay'); if (ov) ov.remove();
+    toast('تمت إزالة المفتاح والعودة إلى الوضع المدمج', 'info');
+    window.emsGmRender();
+  };
+})();
+</script>
+
+
+<script id="ems-fleet-map-pro-js">
+/* ═══════════════════════════════════════════════════════════════════════
+   PART 10D — Fleet Map Control Center (KPIs, Sidebar, Filters,
+   Distance Measure, Site Geofence, My Location, Fullscreen, Export, WhatsApp)
+   ═══════════════════════════════════════════════════════════════════════ */
+(function() {
+  'use strict';
+
+  var st = {
+    statusFilter: 'all',    // all | live | stale | closed | offline
+    siteFilter: '',
+    ownFilter: '',
+    selectedEqId: null,
+    activeLayer: 'gHybrid',
+    trafficOn: false,
+    labelsVisible: true,
+    measureOn: false,
+    measurePts: [],
+    measureLayer: null,
+    myLocLayer: null,
+    fenceLayer: null,
+    fencePickMode: false,
+    fence: loadFence()
+  };
+
+  function loadFence() {
+    try {
+      var raw = localStorage.getItem('ems_map_geofence');
+      var parsed = raw ? JSON.parse(raw) : null;
+      return (parsed && parsed.lat && parsed.lng && parsed.radius) ? parsed : null;
+    } catch (e) { return null; }
+  }
+  function saveFence(f) {
+    st.fence = f;
+    try {
+      if (f) localStorage.setItem('ems_map_geofence', JSON.stringify(f));
+      else localStorage.removeItem('ems_map_geofence');
+    } catch (e) {}
+  }
+  function esc(v) {
+    return typeof window.escapeHtml === 'function' ? window.escapeHtml(v == null ? '' : String(v)) : String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
+  }
+  function toast(msg, type) {
+    if (typeof window.showToast === 'function') window.showToast(msg, type);
+  }
+  function getMap() {
+    return (typeof equipmentMapInstance !== 'undefined' && equipmentMapInstance) ? equipmentMapInstance : null;
+  }
+  function classifyStatus(loc) {
+    if (loc.closedAt && loc.updatedAt && new Date(loc.closedAt) > new Date(loc.updatedAt)) return 'closed';
+    var mins = (Date.now() - new Date(loc.updatedAt).getTime()) / 60000;
+    if (mins <= 3) return 'live';
+    if (mins <= 15) return 'stale';
+    return 'offline';
+  }
+  function fmtAgo(updatedAt) {
+    if (!updatedAt) return '—';
+    var mins = (Date.now() - new Date(updatedAt).getTime()) / 60000;
+    if (mins < 1) return 'الآن';
+    if (mins < 60) return Math.round(mins) + ' د';
+    if (mins < 1440) return Math.round(mins / 60) + ' س';
+    return Math.round(mins / 1440) + ' ي';
+  }
+  function haversineM(lat1, lng1, lat2, lng2) {
+    var R = 6371000, dLat = (lat2 - lat1) * Math.PI / 180, dLng = (lng2 - lng1) * Math.PI / 180;
+    var a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)*Math.sin(dLng/2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+  function fmtDist(m) {
+    return m >= 1000 ? (m / 1000).toFixed(2) + ' كم' : Math.round(m) + ' م';
+  }
+  function collectAllPts() {
+    var pts = [], noGps = [];
+    try {
+      var eqs = typeof equipmentData !== 'undefined' && Array.isArray(equipmentData) ? equipmentData : [];
+      var locs = typeof driverLocations !== 'undefined' && Array.isArray(driverLocations) ? driverLocations : [];
+      eqs.forEach(function(eq) {
+        var loc = eq.assignedDriver ? locs.find(function(l) { return l.driverId === eq.assignedDriver; }) : null;
+        if (loc && loc.lat && loc.lng) {
+          var fp = typeof findAssignedPerson === 'function' ? findAssignedPerson(eq.assignedDriver) : null;
+          var cls = classifyStatus(loc);
+          var outFence = false;
+          if (st.fence) {
+            outFence = haversineM(st.fence.lat, st.fence.lng, Number(loc.lat), Number(loc.lng)) > Number(st.fence.radius);
+          }
+          pts.push({ eq: eq, drv: fp ? fp.person : null, loc: loc, cls: cls, outFence: outFence });
+        } else if (eq.assignedDriver || eq.status === 'يعمل') {
+          noGps.push(eq);
+        }
+      });
+    } catch (e) {}
+    return { pts: pts, noGps: noGps };
+  }
+
+  function bindMapClickHook() {
+    var map = getMap();
+    if (!map || map._emsProClickBound) return;
+    map._emsProClickBound = true;
+    map.on('click', function(ev) {
+      if (st.fencePickMode) {
+        st.fencePickMode = false;
+        map.getContainer().style.cursor = '';
+        var latInput = document.getElementById('ems-gf-lat');
+        var lngInput = document.getElementById('ems-gf-lng');
+        if (latInput && lngInput) {
+          latInput.value = ev.latlng.lat.toFixed(6);
+          lngInput.value = ev.latlng.lng.toFixed(6);
+          toast('تم تحديد مركز السياج — اضبط نصف القطر ثم اضغط حفظ', 'success');
+          var ov = document.getElementById('ems-gf-overlay');
+          if (ov) ov.classList.add('open');
+        }
+        return;
+      }
+      if (st.measureOn) {
+        st.measurePts.push([ev.latlng.lat, ev.latlng.lng]);
+        renderMeasureLayer();
+      }
+    });
+  }
+
+  /* ═══════════ 1. Sync KPIs, Site Filter, Sidebar & Marker Visibility ═══════════ */
+  window.emsMapSyncUi = function() {
+    bindMapClickHook();
+    var data = collectAllPts();
+    var c = { total: data.pts.length, live: 0, stale: 0, closed: 0, offline: 0, nogps: data.noGps.length };
+    var sitesSet = {};
+    data.pts.forEach(function(p) {
+      c[p.cls] = (c[p.cls] || 0) + 1;
+      if (p.eq.projectSite) sitesSet[p.eq.projectSite] = true;
+      if (p.eq.location) sitesSet[p.eq.location] = true;
+    });
+    ['total','live','stale','closed','offline','nogps'].forEach(function(k) {
+      var el = document.getElementById('ems-mkpi-' + k);
+      if (el) el.textContent = c[k];
+    });
+    var siteSel = document.getElementById('ems-map-site-filter');
+    if (siteSel) {
+      var cur = st.siteFilter || siteSel.value;
+      var sites = Object.keys(sitesSet).sort();
+      siteSel.innerHTML = '<option value="">📍 كل المواقع</option>' + sites.map(function(s) {
+        return '<option value="' + esc(s) + '"' + (s === cur ? ' selected' : '') + '>' + esc(s) + '</option>';
+      }).join('');
+    }
+    window.emsMapRenderSidebar();
+    applyMarkerVisibility();
+    renderFenceLayer();
+  };
+
+  function filterPoints(pts) {
+    var q = ((document.getElementById('ems-map-search') || {}).value || '').trim().toLowerCase();
+    return pts.filter(function(p) {
+      if (st.statusFilter !== 'all' && p.cls !== st.statusFilter) return false;
+      if (st.siteFilter && p.eq.projectSite !== st.siteFilter && p.eq.location !== st.siteFilter) return false;
+      if (st.ownFilter && (p.eq.ownership || 'ملك') !== st.ownFilter) return false;
+      if (q) {
+        var hay = [p.eq.code, p.eq.name, p.eq.projectSite, p.eq.location, p.drv ? p.drv.name : ''].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function applyMarkerVisibility() {
+    var map = getMap();
+    if (!map || !map._markers) return;
+    var data = collectAllPts();
+    var allowedIds = {};
+    filterPoints(data.pts).forEach(function(p) { allowedIds[p.eq.id] = true; });
+    map._markers.forEach(function(m) {
+      var show = !m._eqId || !!allowedIds[m._eqId];
+      if (show) {
+        if (!map.hasLayer(m)) m.addTo(map);
+      } else {
+        if (map.hasLayer(m)) map.removeLayer(m);
+      }
+    });
+  }
+
+  window.emsMapRenderSidebar = function() {
+    var listEl = document.getElementById('ems-map-side-list');
+    var countEl = document.getElementById('ems-map-side-count');
+    if (!listEl) return;
+    var data = collectAllPts();
+    var filtered = filterPoints(data.pts);
+    if (countEl) countEl.textContent = 'عرض ' + filtered.length + ' من ' + data.pts.length + ' معدة';
+    applyMarkerVisibility();
+
+    if (!filtered.length) {
+      listEl.innerHTML = '<div style="text-align:center;padding:24px 10px;color:var(--ems-text-muted);font-size:12px">📭 لا توجد معدات مطابقة للفلتر الحالي</div>';
+      return;
+    }
+    var statusColor = { live: '#10b981', stale: '#f59e0b', closed: '#dc2626', offline: '#9ca3af' };
+    listEl.innerHTML = filtered.map(function(p) {
+      var clr = statusColor[p.cls] || '#9ca3af';
+      var drvName = p.drv && p.drv.name ? p.drv.name : 'بدون سائق';
+      var title = (p.eq.code ? p.eq.code + ' — ' : '') + (p.eq.name || '');
+      var active = st.selectedEqId === p.eq.id ? ' selected' : '';
+      return '<div class="ems-map-unit' + active + '" data-eqid="' + esc(p.eq.id) + '">' +
+        '<div class="ems-map-unit-top">' +
+          '<span class="ems-map-unit-name"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + clr + ';margin-inline-end:5px"></i>' + esc(title) + '</span>' +
+          '<span class="ems-map-unit-time">' + esc(fmtAgo(p.loc.updatedAt)) + '</span>' +
+        '</div>' +
+        '<div class="ems-map-unit-meta">' +
+          '<span>👷 ' + esc(drvName) + '</span>' +
+          (p.eq.projectSite ? '<span>📍 ' + esc(p.eq.projectSite) + '</span>' : '') +
+          (p.loc.meter != null ? '<span>⏱️ ' + esc(p.loc.meter) + 'س</span>' : '') +
+        '</div>' +
+        (p.outFence ? '<span class="ems-map-unit-fence-out">⚠️ خارج السياج الجغرافي</span>' : '') +
+        '<div class="ems-map-unit-acts">' +
+          '<button type="button" data-act="focus">📍 تركيز</button>' +
+          (p.drv ? '<button type="button" data-act="route" data-drvid="' + esc(p.drv.id) + '">🛣️ مسار</button>' : '') +
+          '<a href="https://www.google.com/maps/dir/?api=1&destination=' + Number(p.loc.lat) + ',' + Number(p.loc.lng) + '" target="_blank" rel="noopener">🧭 اتجاهات</a>' +
+          '<button type="button" data-act="detail">ℹ️</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    listEl.querySelectorAll('.ems-map-unit').forEach(function(card) {
+      var eqId = card.getAttribute('data-eqid');
+      card.onclick = function(e) {
+        var btn = e.target.closest('button');
+        if (e.target.closest('a')) return;
+        if (btn && btn.getAttribute('data-act') === 'route') {
+          var drvId = btn.getAttribute('data-drvid');
+          if (drvId && typeof showEquipmentRouteToday === 'function') showEquipmentRouteToday(drvId);
+          return;
+        }
+        if (btn && btn.getAttribute('data-act') === 'detail') {
+          if (typeof openEquipmentDetail === 'function') openEquipmentDetail(eqId);
+          return;
+        }
+        window.emsMapFocusEq(eqId);
+      };
+    });
+  };
+
+  window.emsMapFocusEq = function(eqId) {
+    var map = getMap();
+    if (!map) return;
+    st.selectedEqId = eqId;
+    var marker = (map._markers || []).find(function(m) { return m._eqId === eqId; });
+    if (marker) {
+      if (!map.hasLayer(marker)) marker.addTo(map);
+      map.flyTo(marker.getLatLng(), Math.max(map.getZoom(), 16), { duration: 0.7 });
+      setTimeout(function() { marker.openPopup(); }, 500);
+    }
+    window.emsMapRenderSidebar();
+  };
+
+  window.emsMapSetStatusFilter = function(status) {
+    st.statusFilter = status || 'all';
+    document.querySelectorAll('#ems-map-kpis .ems-mkpi[data-mkpi]').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-mkpi') === st.statusFilter);
+    });
+    window.emsMapRenderSidebar();
+    window.emsMapFitAll();
+  };
+
+  window.emsMapApplyFilters = function() {
+    st.siteFilter = (document.getElementById('ems-map-site-filter') || {}).value || '';
+    st.ownFilter = (document.getElementById('ems-map-own-filter') || {}).value || '';
+    window.emsMapRenderSidebar();
+    window.emsMapFitAll();
+  };
+
+  window.emsMapResetFilters = function() {
+    st.statusFilter = 'all'; st.siteFilter = ''; st.ownFilter = '';
+    var s = document.getElementById('ems-map-search'); if (s) s.value = '';
+    var sf = document.getElementById('ems-map-site-filter'); if (sf) sf.value = '';
+    var of = document.getElementById('ems-map-own-filter'); if (of) of.value = '';
+    document.querySelectorAll('#ems-map-kpis .ems-mkpi[data-mkpi]').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-mkpi') === 'all');
+    });
+    window.emsMapRenderSidebar();
+    window.emsMapFitAll();
+  };
+
+  /* ═══════════ 2. Quick Layer Switcher, Labels, Fit, Locate, Fullscreen ═══════════ */
+  window.emsMapQuickLayer = function(key) {
+    var map = getMap();
+    var Lset = window.__emsLeafletLayers;
+    if (!map || !Lset || !Lset[key]) return;
+    ['gHybrid','gRoad','gTerrain','tomtom','maptiler','esri','osm','topo'].forEach(function(k) {
+      if (Lset[k] && map.hasLayer(Lset[k])) map.removeLayer(Lset[k]);
+    });
+    Lset[key].addTo(map);
+    if (st.trafficOn && Lset.traffic) Lset.traffic.addTo(map);
+    st.activeLayer = key;
+    document.querySelectorAll('.ems-ml-btn[data-layer]').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-layer') === key);
+    });
+  };
+
+  window.emsMapToggleTraffic = function() {
+    var map = getMap();
+    var Lset = window.__emsLeafletLayers;
+    if (!map || !Lset || !Lset.traffic) return;
+    st.trafficOn = !st.trafficOn;
+    if (st.trafficOn) Lset.traffic.addTo(map);
+    else map.removeLayer(Lset.traffic);
+    var btn = document.getElementById('ems-ml-traffic-btn');
+    if (btn) btn.classList.toggle('active', st.trafficOn);
+    toast(st.trafficOn ? 'تم تفعيل طبقة الزحام المروري' : 'تم إيقاف طبقة الزحام المروري', 'info');
+  };
+
+  window.emsMapToggleLabels = function() {
+    st.labelsVisible = !st.labelsVisible;
+    var mapEl = document.getElementById('equipment-map');
+    if (mapEl) mapEl.classList.toggle('ems-hide-map-labels', !st.labelsVisible);
+    var btn = document.getElementById('ems-ml-labels-btn');
+    if (btn) btn.classList.toggle('active', !st.labelsVisible);
+    toast(st.labelsVisible ? 'تم إظهار أسماء السائقين والمعدات' : 'تم إخفاء الأسماء لتخفيف الزحام', 'info');
+  };
+
+  window.emsMapFitAll = function() {
+    var map = getMap();
+    if (!map || !map._markers) return;
+    var pts = [];
+    map._markers.forEach(function(m) {
+      if (map.hasLayer(m)) pts.push(m.getLatLng());
+    });
+    if (!pts.length) return;
+    if (pts.length === 1) map.flyTo(pts[0], 15, { duration: 0.6 });
+    else map.flyToBounds(pts, { padding: [40, 40], duration: 0.6 });
+  };
+
+  window.emsMapLocateMe = function() {
+    var map = getMap();
+    if (!map || !navigator.geolocation) { toast('المتصفح لا يدعم تحديد الموقع', 'warning'); return; }
+    toast('جارٍ تحديد موقعك الحالي...', 'info');
+    navigator.geolocation.getCurrentPosition(function(pos) {
+      var lat = pos.coords.latitude, lng = pos.coords.longitude, acc = pos.coords.accuracy || 50;
+      if (st.myLocLayer) map.removeLayer(st.myLocLayer);
+      st.myLocLayer = L.layerGroup([
+        L.circle([lat, lng], { radius: acc, color: '#2563eb', weight: 1, fillOpacity: 0.14 }),
+        L.circleMarker([lat, lng], { radius: 8, color: '#fff', weight: 2.5, fillColor: '#2563eb', fillOpacity: 1 })
+          .bindPopup('<b>📍 موقعك الحالي</b><br>الدقة: ±' + Math.round(acc) + ' م')
+      ]).addTo(map);
+      map.flyTo([lat, lng], 16, { duration: 0.7 });
+      toast('تم تحديد موقعك الحالي', 'success');
+    }, function() {
+      toast('تعذّر الوصول إلى موقعك — تحقق من صلاحيات GPS', 'error');
+    }, { enableHighAccuracy: true, timeout: 10000 });
+  };
+
+  window.emsMapFullscreen = function() {
+    var wrap = document.getElementById('ems-map-canvas-wrap');
+    if (!wrap) return;
+    if (!document.fullscreenElement) {
+      (wrap.requestFullscreen || wrap.webkitRequestFullscreen || function(){}).call(wrap);
+    } else {
+      (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document);
+    }
+    setTimeout(function() { var m = getMap(); if (m) m.invalidateSize(); }, 250);
+  };
+
+  window.emsMapCopyText = function(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function() { toast('تم النسخ: ' + txt, 'success'); });
+    } else {
+      toast(txt, 'info');
+    }
+  };
+
+  /* ═══════════ 3. Distance Measurement Tool ═══════════ */
+  window.emsMapToggleMeasure = function() {
+    var map = getMap();
+    st.measureOn = !st.measureOn;
+    var bar = document.getElementById('ems-map-measure-bar');
+    var btn = document.getElementById('ems-ml-measure-btn');
+    if (bar) bar.style.display = st.measureOn ? 'flex' : 'none';
+    if (btn) btn.classList.toggle('active', st.measureOn);
+    if (map) map.getContainer().style.cursor = st.measureOn ? 'crosshair' : '';
+    if (!st.measureOn) renderMeasureLayer();
+  };
+  window.emsMapUndoMeasure = function() { st.measurePts.pop(); renderMeasureLayer(); };
+  window.emsMapClearMeasure = function() { st.measurePts = []; renderMeasureLayer(); };
+
+  function renderMeasureLayer() {
+    var map = getMap();
+    if (!map) return;
+    if (st.measureLayer) { map.removeLayer(st.measureLayer); st.measureLayer = null; }
+    var valEl = document.getElementById('ems-map-measure-val');
+    if (!st.measurePts.length) { if (valEl) valEl.textContent = '0 m'; return; }
+    var grp = L.layerGroup();
+    var total = 0;
+    for (var i = 0; i < st.measurePts.length; i++) {
+      L.circleMarker(st.measurePts[i], { radius: 5, color: '#fff', weight: 2, fillColor: '#e8a020', fillOpacity: 1 }).addTo(grp);
+      if (i > 0) {
+        total += haversineM(st.measurePts[i-1][0], st.measurePts[i-1][1], st.measurePts[i][0], st.measurePts[i][1]);
+      }
+    }
+    if (st.measurePts.length > 1) {
+      L.polyline(st.measurePts, { color: '#e8a020', weight: 3.5, dashArray: '8,6' }).addTo(grp);
+      var last = st.measurePts[st.measurePts.length - 1];
+      L.marker(last, {
+        interactive: false,
+        icon: L.divIcon({ className: '', html: '<div class="ems-measure-badge">' + fmtDist(total) + '</div>', iconAnchor: [24, -10] })
+      }).addTo(grp);
+    }
+    grp.addTo(map);
+    st.measureLayer = grp;
+    if (valEl) valEl.textContent = fmtDist(total);
+  }
+
+  /* ═══════════ 4. Work-Site Geofence Tool ═══════════ */
+  function renderFenceLayer() {
+    var map = getMap();
+    var bar = document.getElementById('ems-map-fence-bar');
+    var btn = document.getElementById('ems-ml-fence-btn');
+    if (btn) btn.classList.toggle('active', !!st.fence);
+    if (!map) return;
+    if (st.fenceLayer) { map.removeLayer(st.fenceLayer); st.fenceLayer = null; }
+    if (!st.fence) { if (bar) bar.style.display = 'none'; return; }
+    st.fenceLayer = L.circle([st.fence.lat, st.fence.lng], {
+      radius: Number(st.fence.radius),
+      color: '#e8a020', weight: 2.5, dashArray: '10,6',
+      fillColor: '#e8a020', fillOpacity: 0.08
+    }).addTo(map);
+    var data = collectAllPts();
+    var inside = 0, outside = 0;
+    data.pts.forEach(function(p) { if (p.outFence) outside++; else inside++; });
+    if (bar) {
+      bar.style.display = 'flex';
+      bar.innerHTML = '<span>⭕ <b>السياج الجغرافي: ' + esc(st.fence.name || 'موقع العمل') + '</b> (نصف القطر: ' + fmtDist(Number(st.fence.radius)) + ') — داخل النطاق: <b style="color:#059669">' + inside + '</b> | خارج النطاق: <b style="color:#dc2626">' + outside + '</b></span>' +
+        '<div style="display:flex;gap:6px"><button type="button" class="ems-pill-btn" onclick="window.emsMapOpenGeofenceModal()">تعديل</button><button type="button" class="ems-pill-btn" onclick="window.emsMapClearFence()">إزالة</button></div>';
+    }
+  }
+
+  window.emsMapOpenGeofenceModal = function() {
+    var f = st.fence || { name: 'موقع العمل الرئيسي', lat: 30.0444, lng: 31.2357, radius: 500 };
+    var old = document.getElementById('ems-gf-overlay'); if (old) old.remove();
+    var ov = document.createElement('div');
+    ov.id = 'ems-gf-overlay';
+    ov.className = 'ems-overlay open';
+    ov.innerHTML =
+      '<div class="ems-dialog" style="max-width:480px">' +
+        '<div class="ems-modal-hdr"><div><h3>⭕ إعداد السياج الجغرافي للموقع</h3><p>راقب تلقائيًا أي معدة تخرج خارج حدود المشروع</p></div><button type="button" class="ems-modal-x" onclick="document.getElementById(\'ems-gf-overlay\').remove()">✕</button></div>' +
+        '<div class="ems-modal-scroll">' +
+          '<div class="ems-tk-grid">' +
+            '<div class="ems-tk-field" style="grid-column:1/-1"><label>اسم الموقع</label><input id="ems-gf-name" type="text" value="' + esc(f.name) + '"></div>' +
+            '<div class="ems-tk-field"><label>خط العرض (Lat)</label><input id="ems-gf-lat" type="number" step="any" value="' + f.lat + '"></div>' +
+            '<div class="ems-tk-field"><label>خط الطول (Lng)</label><input id="ems-gf-lng" type="number" step="any" value="' + f.lng + '"></div>' +
+            '<div class="ems-tk-field" style="grid-column:1/-1"><label>نصف القطر (متر): <b id="ems-gf-r-lbl">' + f.radius + ' م</b></label><input id="ems-gf-radius" type="range" min="100" max="5000" step="50" value="' + f.radius + '" oninput="document.getElementById(\'ems-gf-r-lbl\').textContent=this.value+\' م\'"></div>' +
+          '</div>' +
+          '<button type="button" class="ems-pill-btn" style="margin-top:12px;width:100%;justify-content:center" onclick="window.emsMapPickFenceCenter()">📌 انقر لتحديد المركز مباشرةً من الخريطة</button>' +
+        '</div>' +
+        '<div class="ems-modal-foot">' +
+          '<button type="button" class="ems-pill-btn primary" onclick="window.emsMapSaveFence()">💾 حفظ السياج</button>' +
+          (st.fence ? '<button type="button" class="ems-pill-btn" onclick="window.emsMapClearFence();document.getElementById(\'ems-gf-overlay\').remove()">🗑️ إزالة</button>' : '') +
+          '<button type="button" class="ems-pill-btn" style="margin-inline-start:auto" onclick="document.getElementById(\'ems-gf-overlay\').remove()">إلغاء</button>' +
+        '</div>' +
+      '</div>';
+    ov.addEventListener('click', function(e) { if (e.target === ov) ov.remove(); });
+    document.body.appendChild(ov);
+  };
+
+  window.emsMapPickFenceCenter = function() {
+    var map = getMap();
+    var ov = document.getElementById('ems-gf-overlay');
+    if (ov) ov.classList.remove('open');
+    st.fencePickMode = true;
+    if (map) map.getContainer().style.cursor = 'crosshair';
+    toast('انقر الآن على موقع المشروع داخل الخريطة لتحديد المركز', 'info');
+  };
+  window.emsMapSaveFence = function() {
+    var name = (document.getElementById('ems-gf-name').value || 'موقع العمل').trim();
+    var lat = parseFloat(document.getElementById('ems-gf-lat').value);
+    var lng = parseFloat(document.getElementById('ems-gf-lng').value);
+    var radius = parseInt(document.getElementById('ems-gf-radius').value, 10) || 500;
+    if (isNaN(lat) || isNaN(lng)) { toast('الإحداثيات غير صحيحة', 'error'); return; }
+    saveFence({ name: name, lat: lat, lng: lng, radius: radius });
+    var ov = document.getElementById('ems-gf-overlay'); if (ov) ov.remove();
+    window.emsMapSyncUi();
+    var map = getMap();
+    if (map && st.fenceLayer) map.flyToBounds(st.fenceLayer.getBounds(), { padding: [30, 30] });
+    toast('تم تفعيل السياج الجغرافي بنجاح', 'success');
+  };
+  window.emsMapClearFence = function() {
+    saveFence(null);
+    window.emsMapSyncUi();
+    toast('تمت إزالة السياج الجغرافي', 'info');
+  };
+
+  /* ═══════════ 5. No-GPS Equipment Modal ═══════════ */
+  window.emsMapShowNoGpsModal = function() {
+    var data = collectAllPts();
+    var old = document.getElementById('ems-nogps-overlay'); if (old) old.remove();
+    var rows = data.noGps.map(function(eq) {
+      return '<div class="ems-brief-row"><span><b>' + esc(eq.code || '') + '</b> ' + esc(eq.name || '') + ' <small style="color:var(--ems-text-muted)">(' + esc(eq.projectSite || eq.location || '-') + ')</small></span>' +
+        '<button type="button" class="ems-pill-btn" onclick="document.getElementById(\'ems-nogps-overlay\').remove();openEquipmentDetail(\'' + esc(eq.id) + '\')">التفاصيل</button></div>';
+    }).join('') || '<div style="text-align:center;padding:18px;color:#059669;font-weight:700">✅ جميع المعدات العاملة ترسل مواقعها بنجاح!</div>';
+    var ov = document.createElement('div');
+    ov.id = 'ems-nogps-overlay';
+    ov.className = 'ems-overlay open';
+    ov.innerHTML =
+      '<div class="ems-dialog" style="max-width:560px">' +
+        '<div class="ems-modal-hdr"><div><h3>🚫 معدات بدون إشارة GPS حاليًا (' + data.noGps.length + ')</h3><p>معدات مسندة لسائقين أو في حالة عمل ولا تصل لها إحداثيات حاليًا</p></div><button type="button" class="ems-modal-x" onclick="document.getElementById(\'ems-nogps-overlay\').remove()">✕</button></div>' +
+        '<div class="ems-modal-scroll"><div class="ems-brief-list">' + rows + '</div></div>' +
+      '</div>';
+    ov.addEventListener('click', function(e) { if (e.target === ov) ov.remove(); });
+    document.body.appendChild(ov);
+  };
+
+  /* ═══════════ 6. Export GPS Locations & Share to WhatsApp ═══════════ */
+  window.emsMapExportLocations = function() {
+    var filtered = filterPoints(collectAllPts().pts);
+    if (!filtered.length) { toast('لا توجد مواقع لتصديرها', 'warning'); return; }
+    var rows = filtered.map(function(p, i) {
+      return {
+        '#': i + 1,
+        'الكود': p.eq.code || '',
+        'المعدة': p.eq.name || '',
+        'الملكية': p.eq.ownership || 'ملك',
+        'السائق': p.drv ? p.drv.name : '',
+        'المشروع': p.eq.projectSite || '',
+        'حالة GPS': p.cls === 'live' ? 'نشط' : p.cls === 'stale' ? 'تأخر بسيط' : p.cls === 'closed' ? 'أغلق الصفحة' : 'منقطع',
+        'داخل السياج': st.fence ? (p.outFence ? 'خارج النطاق' : 'داخل النطاق') : '-',
+        'خط العرض': Number(p.loc.lat),
+        'خط الطول': Number(p.loc.lng),
+        'آخر تحديث': fmtAgo(p.loc.updatedAt),
+        'رابط خرائط جوجل': 'https://www.google.com/maps?q=' + p.loc.lat + ',' + p.loc.lng
+      };
+    });
+    if (window.XLSX && XLSX.utils && XLSX.writeFile) {
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'GPS_Locations');
+      XLSX.writeFile(wb, 'EMS_GPS_Locations_' + new Date().toISOString().slice(0,10) + '.xlsx');
+      toast('تم تصدير ' + rows.length + ' موقع إلى Excel', 'success');
+    } else {
+      var hdr = Object.keys(rows[0]);
+      var csv = '\uFEFF' + [hdr.join(',')].concat(rows.map(function(r){ return hdr.map(function(h){ return '"' + String(r[h]).replace(/"/g,'""') + '"'; }).join(','); })).join('\n');
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'EMS_GPS_Locations_' + new Date().toISOString().slice(0,10) + '.csv';
+      a.click();
+      toast('تم تصدير CSV بنجاح', 'success');
+    }
+  };
+
+  window.emsMapShareWhatsApp = function() {
+    var data = collectAllPts();
+    var live = 0, out = 0;
+    data.pts.forEach(function(p) { if (p.cls === 'live') live++; if (p.outFence) out++; });
+    var lines = [
+      '📍 *تقرير مواقع الأسطول المباشر*',
+      '🕐 الوقت: ' + new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
+      '🏗️ إجمالي على الخريطة: ' + data.pts.length + ' | 🟢 نشط الآن: ' + live + ' | 🚫 بدون إشارة: ' + data.noGps.length
+    ];
+    if (st.fence) lines.push('⭕ السياج (' + st.fence.name + '): خارج النطاق = ' + out);
+    lines.push('────────────────');
+    filterPoints(data.pts).slice(0, 10).forEach(function(p) {
+      lines.push('• ' + (p.eq.code || p.eq.name) + ' (' + (p.drv ? p.drv.name : '-') + ') — ' + fmtAgo(p.loc.updatedAt) + '\n  https://maps.google.com/?q=' + p.loc.lat + ',' + p.loc.lng);
+    });
+    var txt = lines.join('\n');
+    window.emsMapCopyText(txt);
+    toast('تم نسخ تقرير المواقع — جاهز للصق في واتساب', 'success');
+  };
 })();
 </script>
 
