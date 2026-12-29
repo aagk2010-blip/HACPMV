@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ✅ EMS UPDATED BUILD: v2026.12.28-PRO (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence/Measure) -->
+<!-- ✅ EMS UPDATED BUILD: v2 (2026-12-29 PRO-RENTAL-PERMS-FIX) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
 <html lang="ar" dir="rtl">
 <head>
 <!-- ═══════════════════════════════════════════════════════════════════════════════════
@@ -194,7 +194,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b192c'/%3E%3Ctext y='44' x='32' text-anchor='middle' font-size='36'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230d1b2a'/%3E%3Ctext y='130' x='96' text-anchor='middle' font-size='110' font-family='Arial'%3E⚙️%3C/text%3E%3C/svg%3E">
-<title>Equipment Maintenance Service — PRO</title>
+<title>EMS — PRO v2</title>
 <script id="deployment-config">
 /* ═══════════════════════════════════════════════════════════════════════
    ⚙️ إعدادات النسخة (DEPLOYMENT CONFIG) — هذا هو الجزء الوحيد الذي يُعدَّل لكل عميل
@@ -3521,6 +3521,879 @@ html[data-theme="dark"] .ems-link-btn { color: #38bdf8; }
 }
 </style>
 
+
+<style id="ems-local-ai-css">
+.ems-ai-mode-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 14px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.12), rgba(99, 102, 241, 0.12));
+  border-bottom: 1px solid var(--ems-border);
+  color: var(--ems-text);
+}
+.ems-ai-mode-toggle {
+  border: 1px solid var(--ems-border-strong);
+  background: var(--ems-surface);
+  color: var(--ems-text);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+.ems-ai-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 12px 6px;
+  border-top: 1px solid var(--ems-border);
+  background: var(--ems-surface-2);
+}
+.ems-ai-chips button {
+  border: 1px solid var(--ems-border);
+  background: var(--ems-surface);
+  color: var(--ems-text);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.ems-ai-chips button:hover {
+  border-color: #8b5cf6;
+  background: rgba(139, 92, 246, 0.12);
+}
+.ems-ai-chat-inputbar {
+  position: sticky;
+  bottom: 0;
+  background: var(--ems-surface);
+  padding: 10px 12px;
+  display: flex;
+  gap: 8px;
+  border-top: 1px solid var(--ems-border);
+}
+.ems-ai-chat-inputbar input {
+  flex: 1;
+  border: 1px solid var(--ems-border-strong);
+  background: var(--ems-surface-2);
+  color: var(--ems-text);
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  box-sizing: border-box;
+}
+.ems-ai-chat-inputbar input:focus { border-color: #8b5cf6; }
+.ems-ai-chat-inputbar button {
+  background: linear-gradient(135deg, #8b5cf6, #6366f1);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.ems-ai-result-box {
+  background: rgba(139, 92, 246, 0.08);
+  border: 1px solid rgba(139, 92, 246, 0.28);
+  color: var(--ems-text);
+}
+html[data-theme="dark"] #ai-chat-messages > div[style*="background:white"] {
+  background: var(--ems-surface) !important;
+  color: var(--ems-text) !important;
+  border: 1px solid var(--ems-border) !important;
+}
+</style>
+
+
+<style id="ems-rental-pro-css">
+/* ═══════════ PART 10F — Rental Page Pro UI (Zero calculation changes) ═══════════ */
+.ems-rental-wrap { padding: 14px; }
+.ems-rental-kpis {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+@media (max-width: 960px) {
+  .ems-rental-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .ems-rental-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.ems-rkpi {
+  background: var(--ems-surface);
+  border: 1px solid var(--ems-border);
+  border-radius: 13px;
+  padding: 9px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  box-shadow: var(--ems-shadow-card);
+  font-family: inherit;
+  color: var(--ems-text);
+  transition: all 0.16s ease;
+}
+button.ems-rkpi { cursor: pointer; }
+button.ems-rkpi:hover { transform: translateY(-1px); border-color: var(--ems-border-strong); }
+button.ems-rkpi.active {
+  border-color: var(--ems-amber);
+  background: var(--ems-amber-soft);
+  box-shadow: 0 0 0 2px rgba(232, 160, 32, 0.22);
+}
+.ems-rkpi .rv {
+  font-family: var(--mono);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.ems-rkpi .rl { font-size: 10.5px; font-weight: 700; color: var(--ems-text-muted); white-space: nowrap; }
+.ems-rkpi.k-done .rv { color: #059669; }
+.ems-rkpi.k-pend .rv { color: #d97706; }
+.ems-rkpi.k-extra .rv { color: #0e7490; }
+html[data-theme="dark"] .ems-rkpi.k-done .rv { color: #34d399; }
+html[data-theme="dark"] .ems-rkpi.k-pend .rv { color: #fbbf24; }
+html[data-theme="dark"] .ems-rkpi.k-extra .rv { color: #38bdf8; }
+
+.ems-rental-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  background: var(--ems-surface);
+  border: 1px solid var(--ems-border);
+  border-radius: 13px;
+  padding: 4px;
+  box-shadow: var(--ems-shadow-card);
+}
+.ems-rental-tabs button {
+  flex: 1;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.ems-rental-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 9px 10px;
+  background: var(--ems-surface);
+  border: 1px solid var(--ems-border);
+  border-radius: 13px;
+  box-shadow: var(--ems-shadow-card);
+}
+.ems-rental-search {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--ems-surface-2);
+  border: 1px solid var(--ems-border);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+.ems-rental-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ems-text);
+  font-family: inherit;
+  font-size: 12.5px;
+}
+
+.ems-rental-daily-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px;
+  background: var(--ems-surface);
+  border: 1px solid var(--ems-border);
+  border-radius: 14px;
+  box-shadow: var(--ems-shadow-card);
+}
+.ems-rental-date-row, .ems-rental-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ems-rental-date-input {
+  min-width: 148px;
+  font-family: var(--mono) !important;
+}
+.ems-rental-daily-search {
+  flex: 1 1 180px;
+}
+.ems-rental-dup-banner {
+  background: rgba(220, 38, 38, 0.10);
+  border: 1px solid rgba(220, 38, 38, 0.35);
+  color: #b91c1c;
+  border-radius: 11px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+html[data-theme="dark"] .ems-rental-dup-banner { color: #fca5a5; }
+
+/* Comfortable touch-friendly inputs inside rental cards */
+#rental-equipment-list .rental-card input[type="time"] {
+  padding: 6px 6px !important;
+  font-size: 12px !important;
+  border-radius: 8px !important;
+  font-family: var(--mono);
+  min-height: 32px;
+}
+#rental-equipment-list .rental-card button[data-action="quick-save"] {
+  padding: 7px 11px !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  border-radius: 8px !important;
+  white-space: nowrap;
+}
+#rental-equipment-list .rental-card input[type="text"],
+#rental-equipment-list .rental-card input[type="number"] {
+  padding: 6px 8px !important;
+  font-size: 11.5px !important;
+  border-radius: 8px !important;
+}
+
+/* Modal Shift Time & Date Presets */
+.ems-modal-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+.ems-modal-presets button {
+  border: 1px solid var(--ems-border-strong);
+  background: var(--ems-surface-2);
+  color: var(--ems-text);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.ems-modal-presets button:hover {
+  border-color: var(--ems-amber);
+  background: var(--ems-amber-soft);
+}
+
+/* Dark mode polish for rental cards & daily records */
+html[data-theme="dark"] #view-rental .rental-card {
+  background: var(--ems-surface) !important;
+  border-color: var(--ems-border) !important;
+  color: var(--ems-text) !important;
+}
+html[data-theme="dark"] #view-rental .rental-card div[style*="background:#f0fdf4"],
+html[data-theme="dark"] #view-rental .rental-card div[style*="background:#fef3c7"],
+html[data-theme="dark"] #view-rental .rental-card div[style*="background:#d1fae5"],
+html[data-theme="dark"] #view-rental .rental-card div[style*="background:#fef9c3"] {
+  background: var(--ems-surface-2) !important;
+  border-color: var(--ems-border-strong) !important;
+  color: var(--ems-text) !important;
+}
+html[data-theme="dark"] #view-rental .rental-card div[style*="color:#065f46"] { color: #6ee7b7 !important; }
+html[data-theme="dark"] #view-rental .rental-card div[style*="color:#92400e"],
+html[data-theme="dark"] #view-rental .rental-card label[style*="color:#92400e"] { color: #fcd34d !important; }
+html[data-theme="dark"] #view-rental .rental-card input {
+  background: rgba(15, 23, 38, 0.78) !important;
+  color: #f1f5f9 !important;
+  border-color: var(--ems-border-strong) !important;
+}
+html[data-theme="dark"] #view-rental .rental-card div[style*="background:var(--light)"] {
+  background: var(--ems-surface-2) !important;
+  color: var(--ems-text) !important;
+}
+html[data-theme="dark"] #view-rental .rental-card circle[stroke="#f1f5f9"] {
+  stroke: rgba(148, 163, 184, 0.18) !important;
+}
+html[data-theme="dark"] #rental-daily-modal div[style*="background:#fff7ed"],
+html[data-theme="dark"] #rental-daily-modal div[style*="background:#fef2f2"],
+html[data-theme="dark"] #rental-daily-modal div[style*="background:#f0fdf4"],
+html[data-theme="dark"] #rental-daily-modal div[style*="background:#e0f2fe"] {
+  background: var(--ems-surface-2) !important;
+  border-color: var(--ems-border-strong) !important;
+  color: var(--ems-text) !important;
+}
+</style>
+
+
+<style id="ems-rental-cards-v2-css">
+/* ═══════════ PART 10G — Sleek Enterprise Quick-Add Rental Cards ═══════════ */
+@media (min-width: 1024px) {
+  #rental-equipment-list:not(.ems-rv-table) {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)) !important;
+    gap: 14px !important;
+    max-width: none !important;
+    width: 100% !important;
+  }
+}
+
+.rental-card.ems-rcard {
+  background: var(--ems-surface) !important;
+  border: 1px solid var(--ems-border) !important;
+  border-radius: 16px !important;
+  padding: 0 !important;
+  margin-bottom: 0 !important;
+  overflow: hidden;
+  box-shadow: var(--ems-shadow-card) !important;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  position: relative;
+}
+.rental-card.ems-rcard:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ems-shadow-hover) !important;
+}
+.rental-card.ems-rcard.is-done {
+  background: linear-gradient(180deg, #e8f8f0 0%, #f1fbf6 100%) !important;
+  border: 1px solid #86efac !important;
+  border-top: 4px solid #10b981 !important;
+}
+.rental-card.ems-rcard.is-done .ems-rcard-head {
+  border-bottom-color: rgba(16, 185, 129, 0.22);
+}
+.rental-card.ems-rcard.is-done .ems-rmet,
+.rental-card.ems-rcard.is-done .ems-rcard-quick,
+.rental-card.ems-rcard.is-done .ems-rcard-note {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border-color: rgba(16, 185, 129, 0.28) !important;
+}
+.rental-card.ems-rcard.is-done .ems-rcard-foot button {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: rgba(16, 185, 129, 0.28);
+}
+.rental-card.ems-rcard.is-done .ems-ring-track {
+  stroke: rgba(16, 185, 129, 0.20);
+}
+html[data-theme="dark"] .rental-card.ems-rcard.is-done {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.17) 0%, rgba(15, 38, 34, 0.94) 100%) !important;
+  border: 1px solid rgba(52, 211, 153, 0.42) !important;
+  border-top: 4px solid #10b981 !important;
+}
+html[data-theme="dark"] .rental-card.ems-rcard.is-done .ems-rmet,
+html[data-theme="dark"] .rental-card.ems-rcard.is-done .ems-rcard-quick,
+html[data-theme="dark"] .rental-card.ems-rcard.is-done .ems-rcard-note {
+  background: rgba(15, 28, 28, 0.62) !important;
+  border-color: rgba(52, 211, 153, 0.28) !important;
+}
+html[data-theme="dark"] .rental-card.ems-rcard.is-done .ems-rcard-foot button {
+  background: rgba(15, 28, 28, 0.62);
+  border-color: rgba(52, 211, 153, 0.28);
+}
+
+/* Today's Recorded Total Hours Summary Banner */
+.ems-rcard-today-total {
+  margin: 2px 12px 8px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ems-rtot-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #065f46;
+}
+.ems-rtot-main strong {
+  font-family: var(--mono);
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #047857;
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.78);
+  padding: 1px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(16, 185, 129, 0.30);
+}
+.ems-rtot-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.ems-rtot-parts span {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #065f46;
+  border: 1px solid rgba(16, 185, 129, 0.22);
+  font-variant-numeric: tabular-nums;
+}
+.ems-rtot-parts span.is-brk { color: #92400e; border-color: rgba(245, 158, 11, 0.35); background: rgba(254, 243, 199, 0.85); }
+.ems-rtot-parts span.is-ext { color: #075985; border-color: rgba(14, 116, 144, 0.30); background: rgba(224, 242, 254, 0.85); }
+.ems-rtot-parts span.is-ded { color: #991b1b; border-color: rgba(220, 38, 38, 0.35); background: rgba(254, 226, 226, 0.85); }
+
+html[data-theme="dark"] .ems-rcard-today-total {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.38);
+}
+html[data-theme="dark"] .ems-rtot-main { color: #a7f3d0; }
+html[data-theme="dark"] .ems-rtot-main strong {
+  color: #6ee7b7;
+  background: rgba(6, 78, 59, 0.55);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+html[data-theme="dark"] .ems-rtot-parts span {
+  background: rgba(6, 78, 59, 0.45);
+  color: #d1fae5;
+  border-color: rgba(52, 211, 153, 0.28);
+}
+html[data-theme="dark"] .ems-rtot-parts span.is-brk { color: #fde68a; background: rgba(120, 53, 15, 0.45); border-color: rgba(251, 191, 36, 0.35); }
+html[data-theme="dark"] .ems-rtot-parts span.is-ext { color: #bae6fd; background: rgba(12, 74, 110, 0.45); border-color: rgba(56, 189, 248, 0.35); }
+html[data-theme="dark"] .ems-rtot-parts span.is-ded { color: #fecaca; background: rgba(127, 29, 29, 0.45); border-color: rgba(248, 113, 113, 0.35); }
+
+/* Hide duplicate tall banner in ultra-compact table row mode (total already shown in status pill!) */
+#rental-equipment-list.ems-rv-table .ems-rcard-today-total { display: none; }
+.rental-card.ems-rcard.is-pend {
+  border-top: 3px solid #f59e0b !important;
+}
+
+/* Zone A: Header */
+.ems-rcard-head {
+  padding: 12px 13px 9px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--ems-border);
+}
+.ems-rcard-titlewrap { min-width: 0; flex: 1; }
+.ems-rcard-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ems-text);
+  margin-bottom: 5px;
+}
+.ems-rcard-ico { font-size: 15px; flex-shrink: 0; }
+.ems-rcard-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ems-rcard-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.ems-rcard-status {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.ems-rcard-status.ok {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+.ems-rcard-status.wait {
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+  border: 1px solid rgba(245, 158, 11, 0.32);
+}
+html[data-theme="dark"] .ems-rcard-status.ok { color: #6ee7b7; }
+html[data-theme="dark"] .ems-rcard-status.wait { color: #fcd34d; }
+
+.ems-rcard-chip {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ems-text-muted);
+  background: var(--ems-surface-3);
+  border: 1px solid var(--ems-border);
+  border-radius: 6px;
+  padding: 1px 7px;
+  white-space: nowrap;
+  max-width: 165px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ems-rcard-head-acts {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.ems-rcard-head-acts button {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--ems-border);
+  background: var(--ems-surface-2);
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.14s ease;
+}
+.ems-rcard-head-acts button:hover {
+  border-color: var(--ems-amber);
+  background: var(--ems-amber-soft);
+}
+.ems-rcard-head-acts button.danger:hover {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.14);
+}
+
+/* Zone B: Ring + Mini Metrics + Note */
+.ems-rcard-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 13px 6px;
+}
+.ems-rcard-ring {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+}
+.ems-rcard-ring svg { width: 56px; height: 56px; display: block; }
+.ems-ring-track { stroke: var(--ems-surface-3); }
+.ems-rcard-ring-txt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.ems-rcard-ring-txt strong {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 800;
+}
+.ems-rcard-ring-txt span {
+  font-size: 8.5px;
+  color: var(--ems-text-muted);
+  margin-top: 2px;
+  font-weight: 700;
+}
+.ems-rcard-metrics {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.ems-rmet {
+  background: var(--ems-surface-2);
+  border: 1px solid var(--ems-border);
+  border-radius: 10px;
+  padding: 6px 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.ems-rmet .v {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ems-text);
+  font-variant-numeric: tabular-nums;
+}
+.ems-rmet .l {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--ems-text-muted);
+  white-space: nowrap;
+}
+.ems-rmet.is-extra .v { color: var(--ems-teal); }
+html[data-theme="dark"] .ems-rmet.is-extra .v { color: #38bdf8; }
+
+.ems-rcard-notewrap {
+  padding: 0 13px 9px;
+}
+.ems-rcard-note {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px dashed var(--ems-border-strong);
+  background: var(--ems-surface-2);
+  color: var(--ems-text);
+  border-radius: 9px;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+.ems-rcard-note:focus { border-style: solid; border-color: var(--ems-teal); }
+.ems-rcard-note:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Zone C: Organized Quick-Entry Panel */
+.ems-rcard-quick {
+  margin: 0 12px 10px;
+  padding: 10px;
+  background: var(--ems-surface-2);
+  border: 1px solid var(--ems-border);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ems-rcard-quick-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ems-rcard-quick-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ems-text);
+}
+.ems-rcard-shifts {
+  display: flex;
+  gap: 4px;
+}
+.ems-rcard-shifts button {
+  border: 1px solid var(--ems-border-strong);
+  background: var(--ems-surface);
+  color: var(--ems-text-muted);
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+.ems-rcard-shifts button:hover {
+  border-color: var(--ems-amber);
+  background: var(--ems-amber-soft);
+  color: var(--ems-text);
+}
+.ems-rcard-times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ems-rtime {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ems-rtime > span {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ems-text-muted);
+}
+.ems-rtime input[type="time"] {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--ems-border-strong) !important;
+  background: var(--ems-surface) !important;
+  color: var(--ems-text) !important;
+  border-radius: 9px !important;
+  padding: 7px 8px !important;
+  font-family: var(--mono) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  outline: none;
+}
+.ems-rtime input[type="time"]:focus {
+  border-color: var(--ems-amber) !important;
+  box-shadow: 0 0 0 2px rgba(232, 160, 32, 0.18);
+}
+
+.ems-rcard-opts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.ems-rbrk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ems-text);
+  cursor: pointer;
+}
+.ems-rbrk input { width: 15px; height: 15px; accent-color: #d97706; cursor: pointer; }
+.ems-rded-toggle {
+  border: 1px solid rgba(220, 38, 38, 0.3);
+  background: rgba(220, 38, 38, 0.06);
+  color: #b91c1c;
+  border-radius: 7px;
+  padding: 3px 8px;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ems-rded-toggle.has-ded {
+  background: rgba(220, 38, 38, 0.16);
+  border-color: #dc2626;
+}
+html[data-theme="dark"] .ems-rded-toggle { color: #fca5a5; }
+.ems-rded-box {
+  grid-template-columns: 95px 1fr;
+  gap: 6px;
+}
+.ems-rded-box input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid rgba(220, 38, 38, 0.35) !important;
+  background: var(--ems-surface) !important;
+  color: var(--ems-text) !important;
+  border-radius: 8px !important;
+  padding: 6px 8px !important;
+  font-size: 11.5px !important;
+  font-family: inherit;
+}
+
+.ems-rcard-save {
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 12px !important;
+  font-family: inherit;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  color: #fff;
+  background: linear-gradient(135deg, #0b192c, #173654);
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.15s ease;
+  box-shadow: 0 3px 10px rgba(11, 25, 44, 0.20);
+}
+.ems-rcard-save:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.ems-rcard-save.is-update {
+  background: linear-gradient(135deg, #059669, #047857);
+  box-shadow: 0 3px 10px rgba(5, 150, 105, 0.24);
+}
+html[data-theme="dark"] .ems-rcard-save:not(.is-update) {
+  background: linear-gradient(135deg, #e8a020, #c88a18);
+  color: #0b192c;
+}
+
+/* Zone D: Footer Actions */
+.ems-rcard-foot {
+  margin-top: auto;
+  display: flex;
+  gap: 6px;
+  padding: 0 12px 11px;
+}
+.ems-rcard-foot button {
+  flex: 1;
+  border: 1px solid var(--ems-border);
+  background: var(--ems-surface-2);
+  color: var(--ems-text);
+  border-radius: 9px;
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.ems-rcard-foot button:hover {
+  border-color: var(--ems-amber);
+  background: var(--ems-amber-soft);
+}
+
+/* Compact Table / Batch Row Mode (#rental-equipment-list.ems-rv-table) */
+#rental-equipment-list.ems-rv-table {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 7px !important;
+  max-width: none !important;
+}
+#rental-equipment-list.ems-rv-table .rental-card.ems-rcard {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  border-top: 1px solid var(--ems-border) !important;
+  border-inline-start: 4px solid #f59e0b !important;
+  padding: 6px 8px !important;
+  gap: 8px;
+}
+#rental-equipment-list.ems-rv-table .rental-card.ems-rcard.is-done {
+  border-top: 1px solid #86efac !important;
+  border-inline-start: 4px solid #10b981 !important;
+}
+#rental-equipment-list.ems-rv-table .ems-rcard-head {
+  flex: 1 1 210px;
+  border: none;
+  padding: 4px 6px;
+}
+#rental-equipment-list.ems-rv-table .ems-rcard-stats {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+}
+#rental-equipment-list.ems-rv-table .ems-rcard-ring { width: 42px; height: 42px; }
+#rental-equipment-list.ems-rv-table .ems-rcard-ring svg { width: 42px; height: 42px; }
+#rental-equipment-list.ems-rv-table .ems-rcard-ring-txt strong { font-size: 12px; }
+#rental-equipment-list.ems-rv-table .ems-rcard-ring-txt span { display: none; }
+#rental-equipment-list.ems-rv-table .ems-rcard-metrics { display: none; }
+#rental-equipment-list.ems-rv-table .ems-rcard-notewrap { display: none; }
+#rental-equipment-list.ems-rv-table .ems-rcard-quick {
+  flex: 2 1 390px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 6px 8px;
+  gap: 6px;
+}
+#rental-equipment-list.ems-rv-table .ems-rcard-quick-top { display: none; }
+#rental-equipment-list.ems-rv-table .ems-rcard-times { display: flex; gap: 6px; flex: 1 1 200px; }
+#rental-equipment-list.ems-rv-table .ems-rtime > span { display: none; }
+#rental-equipment-list.ems-rv-table .ems-rtime { flex: 1; }
+#rental-equipment-list.ems-rv-table .ems-rcard-opts { flex: 0 0 auto; }
+#rental-equipment-list.ems-rv-table .ems-rbrk span { font-size: 10px; }
+#rental-equipment-list.ems-rv-table .ems-rded-box { width: 100%; }
+#rental-equipment-list.ems-rv-table .ems-rcard-save { width: auto; flex: 0 0 auto; padding: 7px 14px !important; }
+#rental-equipment-list.ems-rv-table .ems-rcard-foot { flex: 0 0 auto; margin: 0; padding: 0; }
+#rental-equipment-list.ems-rv-table .ems-rcard-foot button { flex: 0 0 auto; padding: 6px 8px; font-size: 10.5px; }
+</style>
+
 </head>
 <body>
 <!-- ═══════════════════════════════════════════════════════════════════════
@@ -3952,29 +4825,98 @@ html[data-theme="dark"] .ems-link-btn { color: #38bdf8; }
 <div id="ems-inv-pro-summary"></div><div id="inv-list"></div></div></div>
   
   <div id="view-rental" style="display:none">
-    <div style="padding:14px">
+    <div class="ems-rental-wrap">
       <div id="rental-requests-banner"></div>
-      <div style="display:flex;gap:6px;margin-bottom:12px;background:#f1f5f9;border-radius:12px;padding:4px">
-        <button id="rental-tab-equipment" onclick="switchRentalTab('equipment')" style="flex:1;padding:8px;border:none;border-radius:10px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;background:linear-gradient(135deg,#0284c7,#075985);color:white">🚧 المعدات</button>
-        <button id="rental-tab-daily" onclick="switchRentalTab('daily')" style="flex:1;padding:8px;border:none;border-radius:10px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;background:transparent;color:var(--gray)">📋 السجل اليومي</button>
+
+      <!-- Interactive Cycle & Today KPI Strip (read-only over exact existing calculations) -->
+      <div id="ems-rental-kpis" class="ems-rental-kpis">
+        <button type="button" class="ems-rkpi active" data-rfilt="all" onclick="window.emsRentalSetTodayFilter('all')">
+          <span class="rv" id="ems-rkpi-total">0</span><span class="rl">🚧 إجمالي العقود</span>
+        </button>
+        <button type="button" class="ems-rkpi k-done" data-rfilt="recorded" onclick="window.emsRentalSetTodayFilter('recorded')">
+          <span class="rv" id="ems-rkpi-done">0</span><span class="rl">✅ مسجّل اليوم</span>
+        </button>
+        <button type="button" class="ems-rkpi k-pend" data-rfilt="unrecorded" onclick="window.emsRentalSetTodayFilter('unrecorded')">
+          <span class="rv" id="ems-rkpi-pend">0</span><span class="rl">⏳ لم يسجّل اليوم</span>
+        </button>
+        <div class="ems-rkpi is-stat">
+          <span class="rv" id="ems-rkpi-days">0</span><span class="rl">📅 أيام الدورة</span>
+        </div>
+        <div class="ems-rkpi is-stat">
+          <span class="rv" id="ems-rkpi-basic">0</span><span class="rl">⏱️ ساعات أساسية</span>
+        </div>
+        <div class="ems-rkpi is-stat k-extra">
+          <span class="rv" id="ems-rkpi-extra">0</span><span class="rl">⚡ ساعات إضافية</span>
+        </div>
       </div>
+
+      <!-- Clean Segmented Tabs -->
+      <div class="ems-rental-tabs">
+        <button id="rental-tab-equipment" onclick="switchRentalTab('equipment')">🚧 عقود المعدات</button>
+        <button id="rental-tab-daily" onclick="switchRentalTab('daily')">📋 السجل اليومي</button>
+      </div>
+
+      <!-- TAB 1: Equipment Contracts & Quick Today Entry -->
       <div id="rental-section-equipment">
-        <div class="home-quick-actions" style="padding:0 0 10px">
-          <button id="add-rental-btn" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">➕</span>إضافة عقد إيجار</button>
-          <button onclick="openOvertimeAnomalyModal()" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">⚠️</span>كشف الإضافي المشبوه</button>
-          <button id="delete-all-rental-btn" class="home-quick-btn" style="background:linear-gradient(135deg,#dc2626,#b91c1c)" title="حذف جميع السجلات"><span class="qi">🗑️</span>حذف الكل</button>
+        <div class="ems-rental-toolbar">
+          <div class="ems-rental-search">
+            <span>🔍</span>
+            <input type="text" id="ems-rental-search-input" placeholder="ابحث بكود المعدة، النوع، المقاول/الشركة، أو السائق..." oninput="window.emsRentalApplyFilters()">
+          </div>
+          <select id="ems-rental-company-filter" class="ems-ctrl-select" onchange="window.emsRentalApplyFilters()">
+            <option value="">🏢 كل المقاولين</option>
+          </select>
+          <span id="ems-rental-filter-count" class="ems-eq-count-badge">0</span>
+          <button type="button" class="ems-pill-btn" onclick="window.emsRentalResetFilters()">مسح</button>
+          <select id="ems-rental-sort-select" class="ems-ctrl-select" onchange="window.emsRentalApplyFilters()" title="ترتيب">
+            <option value="default">↕️ الترتيب الأصلي</option>
+            <option value="unrecorded">⏳ غير المسجّل أولاً</option>
+            <option value="days_desc">📅 الأكثر أيامًا</option>
+            <option value="company">🏢 حسب المقاول</option>
+            <option value="code">🔢 حسب الكود</option>
+          </select>
+          <div class="ems-view-toggle">
+            <button type="button" id="ems-rv-cards-btn" class="active" onclick="window.emsRentalSetViewMode('cards')" title="عرض الكروت">⊞</button>
+            <button type="button" id="ems-rv-table-btn" onclick="window.emsRentalSetViewMode('table')" title="وضع الإدخال السريع (جدول)">☰</button>
+          </div>
+          <button type="button" id="ems-rental-fill-prev-btn" class="ems-pill-btn" onclick="window.emsRentalPrefillFromLast()" title="تعبئة أوقات غير المسجّل اليوم من آخر يوم عمل سابق للمعدة (بدون حفظ تلقائي)">📋 تعبئة من آخر يوم</button>
+          <button type="button" id="ems-rental-toolbar-add-daily-btn" class="ems-pill-btn primary" onclick="openAddDailyModal()">➕ تسجيل يوم عمل</button>
+        </div>
+
+        <div class="home-quick-actions ems-rental-qa" style="padding:0 0 12px">
+          <button id="add-rental-btn" class="home-quick-btn"><span class="qi">➕</span>إضافة عقد إيجار</button>
+          <button onclick="openOvertimeAnomalyModal()" class="home-quick-btn"><span class="qi">⚠️</span>كشف الإضافي المشبوه</button>
+          <button type="button" class="home-quick-btn" onclick="exportRentalToExcel()"><span class="qi">📊</span>تصدير إكسل</button>
+          <button type="button" class="home-quick-btn" onclick="printRentalDailyFullReport()"><span class="qi">🖨️</span>تقرير اليوم الشامل</button>
+          <button id="delete-all-rental-btn" class="home-quick-btn" title="حذف جميع السجلات"><span class="qi">🗑️</span>حذف الكل</button>
         </div>
         <div id="rental-equipment-list"></div>
       </div>
+
+      <!-- TAB 2: Daily Work Records -->
       <div id="rental-section-daily" style="display:none">
-        <div style="display:flex;gap:8px;margin-bottom:10px">
-          <input type="date" id="rental-daily-date" style="flex:1;padding:10px;border:1px solid #e2e8f0;border-radius:12px;font-family:inherit;font-size:14px">
-          <button id="add-rental-daily-btn" style="padding:10px 14px;background:linear-gradient(135deg,#0284c7,#075985);color:white;border:none;border-radius:12px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer">➕</button>
-          <button onclick="exportRentalToExcel()" style="padding:10px 14px;background:linear-gradient(135deg,#0284c7,#075985);color:white;border:none;border-radius:12px;font-size:13px;cursor:pointer">📊</button>
-          <button onclick="printRentalDailyFullReport()" title="طباعة التقرير اليومي الشامل (حضور + ساعات + إضافي + ملاحظات)" style="padding:10px 14px;background:linear-gradient(135deg,#0284c7,#075985);color:white;border:none;border-radius:12px;font-size:13px;cursor:pointer">🖨️</button>
-          <button onclick="printRentalDailyOvertimeReport()" title="طباعة تقرير الإضافي اليومي فقط" style="padding:10px 14px;background:linear-gradient(135deg,#0284c7,#075985);color:white;border:none;border-radius:12px;font-size:13px;cursor:pointer">⚡</button>
-          <button id="rental-wa-btn" onclick="sendRentalWhatsApp()" style="padding:10px 14px;background:linear-gradient(135deg,#0284c7,#075985);color:white;border:none;border-radius:12px;font-size:13px;cursor:pointer">📱</button>
+        <div class="ems-rental-daily-bar">
+          <div class="ems-rental-date-row">
+            <button type="button" class="ems-pill-btn" onclick="window.emsRentalShiftDate(-1)" title="اليوم السابق">◀</button>
+            <input type="date" id="rental-daily-date" class="ems-ctrl-select ems-rental-date-input">
+            <button type="button" class="ems-pill-btn" onclick="window.emsRentalShiftDate(1)" title="اليوم التالي">▶</button>
+            <button type="button" class="ems-pill-btn" onclick="window.emsRentalPickDate('today')">اليوم</button>
+            <button type="button" class="ems-pill-btn" onclick="window.emsRentalPickDate('yesterday')">أمس</button>
+            <button type="button" class="ems-pill-btn" onclick="window.emsRentalPickDate('all')">كل الأيام</button>
+            <div class="ems-rental-search ems-rental-daily-search">
+              <span>🔍</span>
+              <input type="text" id="ems-rental-daily-search" placeholder="تصفية السجلات..." oninput="window.emsRentalFilterDailyDom()">
+            </div>
+          </div>
+          <div class="ems-rental-action-row">
+            <button id="add-rental-daily-btn" class="ems-pill-btn primary">➕ تسجيل يوم عمل</button>
+            <button type="button" class="ems-pill-btn" onclick="exportRentalToExcel()">📊 تصدير Excel</button>
+            <button type="button" class="ems-pill-btn" onclick="printRentalDailyFullReport()" title="طباعة التقرير اليومي الشامل (حضور + ساعات + إضافي + ملاحظات)">🖨️ تقرير شامل</button>
+            <button type="button" class="ems-pill-btn" onclick="printRentalDailyOvertimeReport()" title="طباعة تقرير الإضافي اليومي فقط">⚡ تقرير الإضافي</button>
+            <button id="rental-wa-btn" type="button" class="ems-pill-btn" onclick="sendRentalWhatsApp()">📱 واتساب</button>
+          </div>
         </div>
+        <div id="ems-rental-dup-banner" style="display:none" class="ems-rental-dup-banner"></div>
         <div id="rental-daily-list"></div>
       </div>
     </div>
@@ -9485,7 +10427,7 @@ function proceedToApp() {
         if (!canFull('fuel'))      css += '#delete-all-fuel-btn{display:none!important}';
         if (!canFull('maintenance')) css += '#delete-all-maintenance-btn{display:none!important}';
         if (!canFull('inventory'))  css += '#delete-all-inventory-btn{display:none!important}';
-        if (!canAdd('rental'))      css += '#add-rental-btn,#add-rental-daily-btn,#delete-all-rental-btn{display:none!important}';
+        if (!canAdd('rental'))      css += '#add-rental-btn,#add-rental-daily-btn,#ems-rental-toolbar-add-daily-btn,#delete-all-rental-btn{display:none!important}';
         if (!canEdit('rental'))     css += '#rental-wa-btn{display:none!important}';
         css += '#admin-panel-btn,#notif-settings-btn{display:none!important}';
 
@@ -17483,14 +18425,13 @@ function analyzeMapSnapshotWithAi() {
     var prompt = 'أنت محلل عمليات لشركة مقاولات كبرى بمصر بتدير أسطول معدات ثقيلة. دي لقطة حالية (الآن) لحالة تتبع المعدات عبر GPS:\n' +
         lines.join('\n') + '\n' +
         'حلل اللقطة دي بالعربية باختصار شديد (نقاط قصيرة، بدون مقدمات): ركّز بس على اللي يستاهل انتباه فوري — معدات منقطعة عن التتبع لمدة طويلة، أو سائقين قافلين مشاركة الموقع يدويًا (ده أكتر حاجة تستاهل مراجعة). لو كل حاجة طبيعية قول كده بجملة واحدة بس.';
-    callGeminiAPI(prompt, function(text) {
+    callGeminiAPI(prompt, function(err, text) {
         if (btn) btn.disabled = false;
-        var isError = !text || /^(⚠️|❌|🚦|⏱️|لا يوجد مفتاح)/.test(text.trim());
-        if (isError) {
-            box.innerHTML = '<div style="font-size:11px;color:var(--gray);padding:6px 0">' + escapeHtml(text || 'تعذّر التحليل') + '</div>';
+        if (err || !text) {
+            box.innerHTML = '<div style="font-size:11px;color:var(--gray);padding:6px 0">' + escapeHtml(err || 'تعذّر التحليل') + '</div>';
             return;
         }
-        box.innerHTML = '<div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:12px;margin-top:8px;font-size:12.5px;line-height:1.8;white-space:pre-wrap">' +
+        box.innerHTML = '<div class="ems-ai-result-box" style="border-radius:12px;padding:12px;margin-top:8px;font-size:12.5px;line-height:1.85;white-space:pre-wrap;white-space:pre-wrap">' +
             '<div style="font-weight:800;color:#5b21b6;margin-bottom:6px">🤖 تحليل الأسطول الآن</div>' + escapeHtml(text) + '</div>';
     });
 }
@@ -17507,13 +18448,12 @@ function renderRouteAiInsight(driverName, totalKm, durationText, stops) {
     var prompt = 'أنت محلل عمليات لشركة مقاولات كبرى بمصر. ده ملخص مسار GPS ليوم واحد للسائق "' + (driverName || '') + '":\n' +
         'المسافة الكلية: ' + totalKm.toFixed(1) + ' كم — مدة النشاط: ' + durationText + '\n' + stopsText + '\n' +
         'قيّم المسار ده بالعربية في سطرين بحد أقصى: هل يبدو طبيعي لمعدة شغالة، ولا فيه توقفات طويلة أو غير مبررة تستاهل مراجعة؟ بدون مقدمات.';
-    callGeminiAPI(prompt, function(text) {
-        var isError = !text || /^(⚠️|❌|🚦|⏱️|لا يوجد مفتاح)/.test(text.trim());
-        if (isError) {
-            box.innerHTML = '<div style="font-size:11px;color:var(--gray);padding:6px 0">' + escapeHtml(text || 'تعذّر التحليل') + '</div>';
+    callGeminiAPI(prompt, function(err, text) {
+        if (err || !text) {
+            box.innerHTML = '<div style="font-size:11px;color:var(--gray);padding:6px 0">' + escapeHtml(err || 'تعذّر التحليل') + '</div>';
             return;
         }
-        box.innerHTML = '<div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.8"><b style="color:#5b21b6">🤖 رأي AI:</b> ' + escapeHtml(text) + '</div>';
+        box.innerHTML = '<div class="ems-ai-result-box" style="border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.8;white-space:pre-wrap"><b style="color:#5b21b6">🤖 رأي AI:</b> ' + escapeHtml(text) + '</div>';
     });
 }
 
@@ -30198,7 +31138,16 @@ window.confirmIssueVoucherImport = confirmIssueVoucherImport;
       '<div id="rental-daily-eq-info" style="display:none;margin:0 16px 8px;background:#e0f2fe;color:#075985;padding:8px 12px;border-radius:10px;font-size:13px"></div>' +
       '<div id="rental-daily-attribution" style="display:none;margin:0 16px 8px;font-size:11px;color:#9ca3af"></div>' +
       '<div class="form-field"><label class="form-label"><span class="i18n-label" data-en="Date" data-ar="التاريخ"></span> *</label>' +
-      '<input class="form-input" type="date" id="rental-daily-date-input"></div>' +
+      '<input class="form-input" type="date" id="rental-daily-date-input">' +
+      '<div class="ems-modal-presets"><button type="button" onclick="window.emsRentalModalSetDate(0)">📅 اليوم</button><button type="button" onclick="window.emsRentalModalSetDate(-1)">📅 أمس</button></div></div>' +
+      '<div class="form-field" style="padding-bottom:6px"><label class="form-label">⚡ اختصارات سريعة لمواعيد الوردية</label>' +
+      '<div class="ems-modal-presets">' +
+      '<button type="button" onclick="window.emsRentalApplyShift(\'07:00\',\'15:00\')">07–15 (8س)</button>' +
+      '<button type="button" onclick="window.emsRentalApplyShift(\'07:00\',\'16:00\')">07–16 (9س)</button>' +
+      '<button type="button" onclick="window.emsRentalApplyShift(\'07:00\',\'17:00\')">07–17 (10س)</button>' +
+      '<button type="button" onclick="window.emsRentalApplyShift(\'07:00\',\'19:00\')">07–19 (12س)</button>' +
+      '<button type="button" onclick="window.emsRentalApplyShift(\'08:00\',\'16:00\')">08–16 (8س)</button>' +
+      '</div></div>' +
       '<div class="form-field"><label class="form-label">🟢 ساعة الحضور</label>' +
       '<input class="form-input" type="time" id="rental-daily-in"></div>' +
       '<div class="form-field"><label class="form-label">🔴 ساعة الانصراف</label>' +
@@ -30365,6 +31314,7 @@ function switchRentalTab(tab) {
     document.getElementById('rental-tab-equipment').style.cssText = s + (isEq ? 'background:linear-gradient(135deg,#0284c7,#075985);color:white' : 'background:transparent;color:var(--gray)');
     document.getElementById('rental-tab-daily').style.cssText     = s + (isEq ? 'background:transparent;color:var(--gray)' : 'background:linear-gradient(135deg,#0284c7,#075985);color:white');
     if (!isEq) renderRentalDailyView();
+    if (typeof window.emsRentalSyncUi === 'function') window.emsRentalSyncUi();
 }
 
 function renderRentalEquipment() {
@@ -30400,57 +31350,105 @@ function renderRentalEquipment() {
         var todayStatus = todayRec ? '✅ مسجّل اليوم' : '⏳ لم يسجّل اليوم';
         var x2=44+38*Math.cos(angle), y2=44+38*Math.sin(angle);
         var arcPath = pct>=1 ? 'M 44 6 A 38 38 0 1 1 43.99 6' : 'M 44 6 A 38 38 0 '+(pct>0.5?1:0)+' 1 '+x2.toFixed(2)+' '+y2.toFixed(2);
+        var hasDed = !!(todayRec && (todayRec.deductionHours > 0 || todayRec.deductionReason));
+        // مثل الملف الأصلي تمامًا: لوحة التسجيل السريع لليوم الحالي تظهر لجميع المستخدمين (بما فيهم المشاهدة فقط)،
+        // بينما التعديل في الأيام الأخرى أو التقرير الداخلي أو حذف/تعديل العقد يظل مقتصرًا على المدير وصلاحيات الإضافة.
+        var canQuickAdd = true;
+        var tBasic = todayRec ? (Number(todayRec.basicHours) || 0) : 0;
+        var tBreak = todayRec ? (Number(todayRec.breakHours) || 0) : 0;
+        var tExtra = todayRec ? (Number(todayRec.extraHours) || 0) : 0;
+        var tDed   = todayRec ? (Number(todayRec.deductionHours) || 0) : 0;
+        var tTotal = Math.round((tBasic + tBreak + tExtra) * 100) / 100;
+        var fmtH = function(n) { return Math.round((Number(n) || 0) * 100) / 100; };
         html +=
-        '<div class="rental-card" style="background:white;border-radius:13px;border:1px solid #e2e8f0;margin-bottom:5px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.05)">'+
-        '<div style="background:linear-gradient(135deg,#0284c7,#075985);padding:7px 10px;color:white;display:flex;justify-content:space-between;align-items:center;gap:5px">'+
-        '<div style="min-width:0;flex:1;overflow:hidden">'+
-        '<div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+escapeHtml(eqLabel)+'"><span class="c-ico">🚧</span> '+escapeHtml(eqLabel)+'</div>'+
-        '<div style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(r.company?'<span style="opacity:.8">🏢 '+escapeHtml(r.company)+(drv?' · ':'')+'</span>':'' )+(drv?'<span style="font-weight:800">👨‍✈️ '+escapeHtml(drv.name)+'</span>':'')+'</div></div>'+
-        (isAdmin?'<div style="display:flex;gap:3px;flex-shrink:0">'+
-        '<button data-action="edit-rental" data-id="'+rid+'" style="background:rgba(255,255,255,.2);color:white;border:none;border-radius:6px;padding:3px 7px;cursor:pointer;font-size:12px">✏️</button>'+
-        '<button data-action="del-rental"  data-id="'+rid+'" style="background:rgba(255,0,0,.3);color:white;border:none;border-radius:6px;padding:3px 7px;cursor:pointer;font-size:12px">🗑️</button></div>':'')+
-        '</div>'+
-        '<div style="padding:8px 9px;display:flex;gap:7px;align-items:center">'+
-        '<div style="position:relative;flex-shrink:0;width:55px;height:55px">'+
-        '<svg viewBox="0 0 88 88" style="width:55px;height:55px">'+
-        '<circle cx="44" cy="44" r="38" fill="none" stroke="#f1f5f9" stroke-width="9"/>'+
-        (pct>0?'<path d="'+arcPath+'" fill="none" stroke="'+color+'" stroke-linecap="round" stroke-width="9" transform="scale(-1,1) translate(-88,0)"/>':'')+
-        '</svg>'+
-        '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;line-height:1.1">'+
-        '<div style="font-size:15.5px;font-weight:800;color:'+color+'">'+daysCount+'</div>'+
-        '<div style="font-size:8px;color:var(--gray)">يوم/'+cycleDayCount+'</div></div></div>'+
-        '<div style="flex:1;display:flex;flex-direction:column;gap:4px;min-width:0">'+
-        '<div style="background:'+(todayRec?'#d1fae5':'#fef9c3')+';border-radius:8px;padding:6.5px;text-align:center;font-size:12px;font-weight:600;color:'+todayStatusColor+'">'+todayStatus+'</div>'+
-        '<input type="text" value="'+(todayRec?escapeHtml(todayRec.notes||'').replace(/"/g,'&quot;'):'')+'" placeholder="'+(todayRec?'📝 ملاحظة...':'📝 سجّل الحضور أولاً')+'"'+(todayRec?'':' disabled')+' onblur="saveRentalInlineNotes(\''+rid+'\',\''+todayStr+'\',this.value)" onkeydown="if(event.key===\'Enter\')this.blur()" style="width:100%;box-sizing:border-box;background:'+(todayRec?'var(--light)':'#f1f5f9')+';border-radius:8px;padding:6.5px;text-align:center;font-size:12px;font-weight:600;color:var(--gray);border:1px solid transparent;font-family:inherit" onfocus="this.style.borderColor=\'#bae6fd\'">'+
-        '</div>'+
-        '</div>'+
-        '<div style="margin:0 9px 5px;background:'+(todayRec?'#f0fdf4':'#fef3c7')+';border:1px solid '+(todayRec?'#bbf7d0':'#fde68a')+';border-radius:8px;padding:5px">'+
-        '<div style="font-size:9px;color:'+todayStatusColor+';margin-bottom:3px;font-weight:600">⚡ '+(todayRec?'تعديل اليوم':'تسجيل اليوم')+'</div>'+
-        '<div style="display:flex;gap:3px;align-items:center">'+
-        '<input type="time" id="quick-in-'+rid+'" value="'+(todayRec?todayRec.inTime||'':RENTAL_DAY_START)+'" style="flex:1;padding:3px;border:1px solid #e2e8f0;border-radius:6px;font-family:inherit;font-size:11px;min-width:0">'+
-        '<span style="color:var(--gray);font-size:9.5px">→</span>'+
-        '<input type="time" id="quick-out-'+rid+'" value="'+(todayRec?todayRec.outTime||'':rentalDefaultOutTime(rentalStdHoursForRental(r)))+'" style="flex:1;padding:3px;border:1px solid #e2e8f0;border-radius:6px;font-family:inherit;font-size:11px;min-width:0">'+
-        '<button data-action="quick-save" data-id="'+rid+'" data-today="'+todayStr+'" data-existing="'+(todayRec?todayRec.id:'')+'" style="background:linear-gradient(135deg,#0284c7,#075985);color:white;border:none;border-radius:6px;padding:3px 8px;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer">✅</button>'+
-        '</div>'+
-        '<div style="display:flex;align-items:center;gap:4px;margin-top:3px">'+
-        '<input type="checkbox" id="quick-brk-'+rid+'" '+(todayRec&&todayRec.breakWorked?'checked':'')+' style="width:13px;height:13px">'+
-        '<label for="quick-brk-'+rid+'" style="font-size:10px;color:'+todayStatusColor+'">☕ راحة (إضافي)</label>'+
-        '</div>'+
-        '<div style="display:flex;align-items:center;gap:4px;margin-top:4px">'+
-        '<label for="quick-ded-'+rid+'" style="font-size:10px;color:#b91c1c;font-weight:700;white-space:nowrap">⛔ خصم</label>'+
-        '<input type="number" id="quick-ded-'+rid+'" min="0" step="0.25" value="'+(todayRec&&todayRec.deductionHours?todayRec.deductionHours:'')+'" placeholder="ساعات" style="width:62px;padding:3px;border:1px solid #fca5a5;border-radius:6px;font-family:inherit;font-size:11px;text-align:center">'+
-        '<input type="text" id="quick-dedr-'+rid+'" value="'+(todayRec&&todayRec.deductionReason?escapeHtml(todayRec.deductionReason).replace(/"/g,'&quot;'):'')+'" placeholder="السبب" style="flex:1;min-width:0;padding:3px;border:1px solid #fca5a5;border-radius:6px;font-family:inherit;font-size:11px">'+
-        '</div></div>'+
-        (isAdmin?
-        '<div style="padding:0 9px 7px;display:flex;gap:4px">'+
-        '<button data-action="add-daily" data-id="'+rid+'" style="flex:1;padding:5px;background:linear-gradient(135deg,#0284c7,#075985);color:white;border:none;border-radius:7px;font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer">➕ يوم</button>'+
-        '<button data-action="show-report" data-id="'+rid+'" style="flex:1;padding:5px;background:linear-gradient(135deg,#0284c7,#075985);color:white;border:none;border-radius:7px;font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer">📋 تقرير</button>'+
-        '<button data-action="wa-driver" data-id="'+rid+'" style="padding:5px 9px;background:linear-gradient(135deg,#0284c7,#075985);color:white;border:none;border-radius:7px;font-family:inherit;font-size:14px;cursor:pointer">📲</button>'+
-        '</div>':
-        '<div style="padding:0 9px 7px;display:flex;gap:4px">'+
-        '<button data-action="show-report" data-id="'+rid+'" style="flex:1;padding:5px;background:linear-gradient(135deg,#0284c7,#075985);color:white;border:none;border-radius:7px;font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer">📋 التقرير</button>'+
-        '<button data-action="wa-driver" data-id="'+rid+'" style="padding:5px 9px;background:linear-gradient(135deg,#0284c7,#075985);color:white;border:none;border-radius:7px;font-family:inherit;font-size:14px;cursor:pointer">📲</button>'+
-        '</div>')+
+        '<div class="rental-card ems-rcard'+(todayRec?' is-done':' is-pend')+'" data-rid="'+escapeHtml(rid)+'" data-recorded="'+(todayRec?'1':'0')+'" data-days="'+daysCount+'" data-code="'+escapeHtml(eqLabel)+'" data-company="'+escapeHtml(r.company||'')+'" data-search="'+escapeHtml([eqLabel,r.company||'',drv?drv.name:'',eq?eq.name||'':'',eq?eq.projectSite||'':''].join(' ').toLowerCase())+'">'+
+          // Zone A: Clean Header
+          '<div class="ems-rcard-head">'+
+            '<div class="ems-rcard-titlewrap">'+
+              '<div class="ems-rcard-title" title="'+escapeHtml(eqLabel)+'">'+
+                '<span class="ems-rcard-ico">🚧</span>'+
+                '<span class="ems-rcard-name">'+escapeHtml(eqLabel)+'</span>'+
+              '</div>'+
+              '<div class="ems-rcard-chips">'+
+                '<span class="ems-rcard-status '+(todayRec?'ok':'wait')+'">'+(todayRec?'● مسجّل اليوم · '+fmtH(tTotal)+' س':'● لم يسجّل اليوم')+'</span>'+
+                (r.company?'<span class="ems-rcard-chip">🏢 '+escapeHtml(r.company)+'</span>':'')+
+                (drv?'<span class="ems-rcard-chip">👷 '+escapeHtml(drv.name)+'</span>':'')+
+              '</div>'+
+            '</div>'+
+            (isAdmin?
+              '<div class="ems-rcard-head-acts">'+
+                '<button type="button" data-action="edit-rental" data-id="'+rid+'" title="تعديل العقد">✏️</button>'+
+                '<button type="button" class="danger" data-action="del-rental" data-id="'+rid+'" title="حذف العقد">🗑️</button>'+
+              '</div>':'')+
+          '</div>'+
+
+          // Zone B: Progress Ring + 3 Mini Metric Tiles + Inline Note
+          '<div class="ems-rcard-stats">'+
+            '<div class="ems-rcard-ring">'+
+              '<svg viewBox="0 0 88 88">'+
+                '<circle cx="44" cy="44" r="38" fill="none" class="ems-ring-track" stroke-width="8"/>'+
+                (pct>0?'<path d="'+arcPath+'" fill="none" stroke="'+color+'" stroke-linecap="round" stroke-width="8" transform="scale(-1,1) translate(-88,0)"/>':'')+
+              '</svg>'+
+              '<div class="ems-rcard-ring-txt">'+
+                '<strong style="color:'+color+'">'+daysCount+'</strong>'+
+                '<span>/'+cycleDayCount+' ي</span>'+
+              '</div>'+
+            '</div>'+
+            '<div class="ems-rcard-metrics">'+
+              '<div class="ems-rmet"><span class="v">'+(Math.round(sumBasic*10)/10)+'</span><span class="l">أساسي (س)</span></div>'+
+              '<div class="ems-rmet"><span class="v">'+(Math.round(sumBreak*10)/10)+'</span><span class="l">راحة (س)</span></div>'+
+              '<div class="ems-rmet is-extra"><span class="v">'+(Math.round(sumExtra*10)/10)+'</span><span class="l">إضافي (س)</span></div>'+
+            '</div>'+
+          '</div>'+
+
+          (todayRec ?
+          '<div class="ems-rcard-today-total">'+
+            '<div class="ems-rtot-main"><span>⏱️ إجمالي اليوم المسجّل</span><strong dir="ltr">'+fmtH(tTotal)+' س</strong></div>'+
+            '<div class="ems-rtot-parts">'+
+              '<span>أساسي '+fmtH(tBasic)+'</span>'+
+              (tBreak > 0 ? '<span class="is-brk">راحة '+fmtH(tBreak)+'</span>' : '')+
+              (tExtra !== 0 ? '<span class="is-ext">إضافي '+fmtH(tExtra)+'</span>' : '')+
+              (tDed > 0 ? '<span class="is-ded">خصم -'+fmtH(tDed)+'</span>' : '')+
+            '</div>'+
+          '</div>' : '')+
+
+          '<div class="ems-rcard-notewrap">'+
+            '<input type="text" class="ems-rcard-note" value="'+(todayRec?escapeHtml(todayRec.notes||'').replace(/"/g,'&quot;'):'')+'" placeholder="'+(todayRec?'📝 أضف ملاحظة لليوم (يُحفظ تلقائيًا)...':'📝 ملاحظة اليوم — تُفعَّل بعد تسجيل الحضور')+'"'+(todayRec?'':' disabled')+' onblur="saveRentalInlineNotes(\''+rid+'\',\''+todayStr+'\',this.value)" onkeydown="if(event.key===\'Enter\')this.blur()">'+
+          '</div>'+
+
+          // Zone C: Sleek Organized Quick-Entry Panel (respects canAdd('rental')!)
+          (canQuickAdd ?
+          '<div class="ems-rcard-quick">'+
+            '<div class="ems-rcard-quick-top">'+
+              '<span class="ems-rcard-quick-lbl">⚡ '+(todayRec?'تعديل تسجيل اليوم':'تسجيل سريع لليوم')+'</span>'+
+              '<div class="ems-rcard-shifts">'+
+                '<button type="button" onclick="window.emsQuickCardShift(\''+rid+'\',\'07:00\',\'15:00\')">8س</button>'+
+                '<button type="button" onclick="window.emsQuickCardShift(\''+rid+'\',\'07:00\',\'16:00\')">9س</button>'+
+                '<button type="button" onclick="window.emsQuickCardShift(\''+rid+'\',\'07:00\',\'17:00\')">10س</button>'+
+                '<button type="button" onclick="window.emsQuickCardShift(\''+rid+'\',\'07:00\',\'19:00\')">12س</button>'+
+              '</div>'+
+            '</div>'+
+            '<div class="ems-rcard-times">'+
+              '<label class="ems-rtime"><span>🟢 حضور</span><input type="time" id="quick-in-'+rid+'" value="'+(todayRec?todayRec.inTime||'':RENTAL_DAY_START)+'"></label>'+
+              '<label class="ems-rtime"><span>🔴 انصراف</span><input type="time" id="quick-out-'+rid+'" value="'+(todayRec?todayRec.outTime||'':rentalDefaultOutTime(rentalStdHoursForRental(r)))+'"></label>'+
+            '</div>'+
+            '<div class="ems-rcard-opts">'+
+              '<label class="ems-rbrk" for="quick-brk-'+rid+'"><input type="checkbox" id="quick-brk-'+rid+'" '+(todayRec&&todayRec.breakWorked?'checked':'')+'><span>☕ عمل ساعة الراحة (إضافي)</span></label>'+
+              '<button type="button" class="ems-rded-toggle'+(hasDed?' has-ded':'')+'" onclick="window.emsToggleCardDed(\''+rid+'\')">⛔ خصم'+(hasDed?' ('+(todayRec.deductionHours||0)+'س)':'')+'</button>'+
+            '</div>'+
+            '<div id="ems-rded-box-'+rid+'" class="ems-rded-box" style="display:'+(hasDed?'grid':'none')+'">'+
+              '<input type="number" id="quick-ded-'+rid+'" min="0" step="0.25" value="'+(todayRec&&todayRec.deductionHours?todayRec.deductionHours:'')+'" placeholder="ساعات الخصم">'+
+              '<input type="text" id="quick-dedr-'+rid+'" value="'+(todayRec&&todayRec.deductionReason?escapeHtml(todayRec.deductionReason).replace(/"/g,'&quot;'):'')+'" placeholder="سبب الخصم (إجباري عند وجود خصم)">'+
+            '</div>'+
+            '<button type="button" class="ems-rcard-save'+(todayRec?' is-update':'')+'" data-action="quick-save" data-id="'+rid+'" data-today="'+todayStr+'" data-existing="'+(todayRec?todayRec.id:'')+'">'+(todayRec?'↻ تحديث تسجيل اليوم':'✓ حفظ تسجيل اليوم')+'</button>'+
+          '</div>' : '')+
+
+          // Zone D: Clean Footer Actions
+          '<div class="ems-rcard-foot">'+
+            (isAdmin?'<button type="button" data-action="add-daily" data-id="'+rid+'">📅 يوم آخر</button>':'')+
+            '<button type="button" data-action="show-report" data-id="'+rid+'">📄 التقرير</button>'+
+            '<button type="button" data-action="wa-driver" data-id="'+rid+'">📱 واتساب</button>'+
+          '</div>'+
         '</div>';
     });
     c.innerHTML = html;
@@ -30473,6 +31471,8 @@ function renderRentalEquipment() {
             quickSaveRentalDay(id,today,existing,inT,outT,brk,ded,dedR);
         }
     };
+    if (typeof window.emsRentalSyncUi === "function") window.emsRentalSyncUi();
+    if (typeof window.emsRentalApplyFilters === "function") window.emsRentalApplyFilters();
 }
 
 // يشيل سطر الخصم القديم (لو موجود) ويضيف سطر جديد بالسبب في الملاحظات — بدون تكرار عند إعادة الحفظ
@@ -31054,6 +32054,8 @@ function renderRentalDailyView() {
         if (action==='edit-daily') editRentalDaily(id);
         if (action==='del-daily')  deleteRentalDaily(id);
     };
+    if (typeof window.emsRentalSyncUi === 'function') window.emsRentalSyncUi();
+    if (typeof window.emsRentalFilterDailyDom === 'function') window.emsRentalFilterDailyDom();
 }
 
 function showRentalReport(rentalId, mode) {
@@ -32795,10 +33797,23 @@ document.addEventListener('DOMContentLoaded', function(){
     <div class="modal-title">🤖 <span class="i18n-label" data-en="Smart Assistant" data-ar="المساعد الذكي"></span></div>
     <button class="modal-close" onclick="closeModal('ai-chat-modal')">✕</button>
   </div>
-  <div id="ai-chat-messages" style="padding:14px;padding-bottom:10px;overflow-y:auto;height:calc(100% - 130px);display:flex;flex-direction:column;gap:10px"></div>
-  <div style="position:sticky;bottom:0;background:var(--light);padding:12px;display:flex;gap:8px;border-top:1px solid #e2e8f0">
-    <input id="ai-chat-input" type="text" placeholder="اسأل عن المعدات، الصيانة، المخزون..." style="flex:1;border:1px solid #e2e8f0;border-radius:20px;padding:10px 16px;font-size:13px;font-family:inherit;box-sizing:border-box" onkeydown="if(event.key==='Enter'){sendAiChatMessage();}">
-    <button onclick="sendAiChatMessage()" style="background:linear-gradient(135deg,#8b5cf6,#6366f1);color:white;border:none;border-radius:20px;width:44px;height:44px;font-size:16px;cursor:pointer;flex-shrink:0">➤</button>
+  <div class="ems-ai-mode-strip">
+    <span id="ems-ai-mode-badge">⚡ المحلل الذكي المحلي نشط — يعمل فورًا بدون API</span>
+    <button type="button" class="ems-ai-mode-toggle" onclick="window.emsToggleAiMode()">تبديل الوضع</button>
+  </div>
+  <div id="ai-chat-messages" style="padding:12px 14px;overflow-y:auto;height:calc(100% - 215px);display:flex;flex-direction:column;gap:10px"></div>
+  <div class="ems-ai-chips" id="ems-ai-quick-chips">
+    <button type="button" onclick="window.emsAskQuickAi('ملخص شامل لحالة الأسطول')">📊 ملخص الأسطول</button>
+    <button type="button" onclick="window.emsAskQuickAi('إيه المعدات المتأخرة في الصيانة؟')">⚠️ صيانات متأخرة</button>
+    <button type="button" onclick="window.emsAskQuickAi('إيه النواقص في المخزن؟')">📦 نواقص المخزن</button>
+    <button type="button" onclick="window.emsAskQuickAi('مقارنة المواقع والمشاريع')">🏢 مقارنة المواقع</button>
+    <button type="button" onclick="window.emsAskQuickAi('تحليل استهلاك الوقود')">⛽ الوقود</button>
+    <button type="button" onclick="window.emsAskQuickAi('حالة الخريطة و GPS')">🗺️ GPS</button>
+    <button type="button" onclick="window.emsAskQuickAi('المعدات المتوقفة')">⏸️ المتوقفة</button>
+  </div>
+  <div class="ems-ai-chat-inputbar">
+    <input id="ai-chat-input" type="text" placeholder="اسأل عن معدة، كود، موقع، صيانة، مخزن، وقود..." onkeydown="if(event.key==='Enter'){sendAiChatMessage();}">
+    <button type="button" onclick="sendAiChatMessage()" title="إرسال">➤</button>
   </div>
 </div>
 
@@ -32874,8 +33889,17 @@ function testGeminiConnection() {
 // بتحاول تلقائيًا لو جوجل رجّعت "الموديل مزدحم حاليًا" (503) قبل ما تستسلم، وآخر محاولة بتتحول لموديل أخف عادة يكون متاح أسرع
 var GEMINI_MODELS_TRY_ORDER = ['gemini-flash-latest', 'gemini-flash-latest', 'gemini-3.1-flash-lite'];
 function callGeminiAPI(prompt, onDone, _attempt) {
-    if (!GEMINI_API_KEY) {
-        onDone('لا يوجد مفتاح Gemini API محفوظ. من فضلك أضفه من ⚙️ الضبط > 🤖 الذكاء الاصطناعي', null);
+    var forceLocal = false;
+    try { forceLocal = localStorage.getItem('ems_ai_force_local') === '1'; } catch (e) {}
+    if (!GEMINI_API_KEY || forceLocal) {
+        if (typeof window.emsLocalAiRespond === 'function') {
+            setTimeout(function() {
+                try { onDone(null, window.emsLocalAiRespond(prompt)); }
+                catch (e) { onDone('تعذّر تشغيل المحلل الذكي المحلي', null); }
+            }, 220);
+            return;
+        }
+        onDone('لا يوجد مفتاح Gemini API محفوظ.', null);
         return;
     }
     _attempt = _attempt || 0;
@@ -32915,6 +33939,10 @@ function callGeminiAPI(prompt, onDone, _attempt) {
         }
     }).catch(function(e) {
         if (timeoutId) clearTimeout(timeoutId);
+        if (typeof window.emsLocalAiRespond === 'function') {
+            onDone(null, window.emsLocalAiRespond(prompt) + '\n\nℹ️ (تم استخدام المحلل الذكي المحلي تلقائيًا بسبب تعذّر الاتصال بـ Gemini)');
+            return;
+        }
         if (e && e.name === 'AbortError') {
             onDone('⏱️ انتهت مهلة الاتصال بـ Gemini (25 ثانية بدون رد). جرب تاني.', null);
             return;
@@ -32933,7 +33961,7 @@ function dataUrlToGeminiInlinePart(dataUrl) {
 
 function callGeminiVisionAPI(prompt, imageDataUrl, onDone, _attempt) {
     if (!GEMINI_API_KEY) {
-        onDone('لا يوجد مفتاح Gemini API محفوظ. من فضلك أضفه من ⚙️ الضبط > 🤖 الذكاء الاصطناعي', null);
+        onDone('ℹ️ تحليل الصور يحتاج مفتاح Gemini Vision API اختياري (من ⚙️ الضبط > 🤖 الذكاء الاصطناعي). أما كل تحليلات البيانات والشات والتقارير والصيانة التنبؤية والخريطة فتعمل الآن مجانًا بدون مفتاح API.', null);
         return;
     }
     var imgPart = dataUrlToGeminiInlinePart(imageDataUrl);
@@ -33274,7 +34302,7 @@ function openAiChatModal() {
     if (!modal) return;
     modal.classList.add('active');
     if (!aiChatHistory.length) {
-        renderAiChatMessage('assistant', 'أهلاً 👋 اسألني أي سؤال عن المعدات، الصيانة، المخزون، أو السائقين وهجاوبك بناءً على بيانات النظام الحالية.');
+        renderAiChatMessage('assistant', 'أهلاً 👋 أنا المساعد الذكي المدمج — أعمل الآن فورًا بدون الحاجة إلى مفتاح API أو إنترنت، وأحلل بياناتك الحقيقية داخل النظام مباشرةً.\n\nجرّب الأزرار بالأسفل أو اكتب سؤالك مثل: "حالة EX-104" أو "المعدات المتأخرة" أو "نواقص المخزن".');
     }
 }
 function renderAiChatMessage(role, text) {
@@ -35310,6 +36338,19 @@ document.addEventListener('DOMContentLoaded', function() {
   var cmdSelectedIdx = 0;
 
   function buildCmdActions() {
+    var _canAddEq = true, _canAddFuel = true, _canAddMaint = true, _canViewSec = function(){ return true; };
+    try {
+      if (typeof window.hasPermission === 'function' && !window.hasPermission('all')) {
+        if (typeof window.canAdd === 'function') {
+          _canAddEq = !!window.canAdd('equipment');
+          _canAddFuel = !!window.canAdd('fuel');
+          _canAddMaint = !!window.canAdd('maintenance');
+        }
+        if (typeof window.canView === 'function') {
+          _canViewSec = function(s) { return !!window.canView(s); };
+        }
+      }
+    } catch (e) {}
     return [
       { group: rl('Quick Actions', 'إجراءات سريعة'), icon: '📋', title: rl('Daily Shift Briefing', 'ملخص استلام/تسليم الوردية اليومي'), sub: rl('Ready for WhatsApp & Print', 'جاهز للنسخ لواتساب أو الطباعة'), tag: rl('Tool', 'أداة'), run: function() { window.openDailyBriefingModal(); } },
       { group: rl('Quick Actions', 'إجراءات سريعة'), icon: '🧮', title: rl('Quick Site Toolkit', 'أدوات وحاسبات الموقع السريعة'), sub: rl('Fuel, Service Date, Rental, Units', 'وقود، موعد صيانة، إيجار، وحدات'), tag: rl('Tool', 'أداة'), run: function() { window.openSiteToolkitModal(); } },
@@ -35334,7 +36375,23 @@ document.addEventListener('DOMContentLoaded', function() {
       { group: rl('Navigation', 'الانتقال للأقسام'), icon: '🏢', title: rl('Sites Dashboard', 'لوحة المواقع'), sub: 'All sites KPIs', tag: rl('Page', 'صفحة'), run: function() { safeCall('switchView', 'sites'); } },
       { group: rl('Navigation', 'الانتقال للأقسام'), icon: '📈', title: rl('Analytics', 'التحليلات'), sub: 'Charts & usage', tag: rl('Page', 'صفحة'), run: function() { safeCall('switchView', 'analytics'); } },
       { group: rl('Navigation', 'الانتقال للأقسام'), icon: '🧾', title: rl('Reports Hub', 'مركز التقارير والطباعة'), sub: 'All PDF & Excel reports', tag: rl('Page', 'صفحة'), run: function() { safeCall('switchView', 'reports'); } }
-    ];
+    ].filter(function(item) {
+      var t = item.title || '';
+      if ((t.indexOf('Add New Equipment') !== -1 || t.indexOf('إضافة معدة') !== -1) && !_canAddEq) return false;
+      if ((t.indexOf('Add Fuel Entry') !== -1 || t.indexOf('تسجيل وقود') !== -1) && !_canAddFuel) return false;
+      if ((t.indexOf('Schedule Maintenance') !== -1 || t.indexOf('جدولة صيانة') !== -1) && !_canAddMaint) return false;
+      if (item.sub === 'Owned & Rented' && !_canViewSec('equipment')) return false;
+      if (item.sub === 'Work orders & schedules' && !_canViewSec('maintenance')) return false;
+      if (item.sub === 'Fuel log & theft check' && !_canViewSec('fuel')) return false;
+      if (item.sub === 'Parts & stock levels' && !_canViewSec('inventory')) return false;
+      if (item.sub === 'Daily sheets & contracts' && !_canViewSec('rental')) return false;
+      if (item.sub === 'Payments & invoices' && !_canViewSec('accounts')) return false;
+      if (item.sub === 'Live map & trails' && !_canViewSec('map')) return false;
+      if (item.sub === 'Employees & Drivers' && !_canViewSec('employees') && !_canViewSec('drivers')) return false;
+      if (item.sub === 'All sites KPIs' && !_canViewSec('sites')) return false;
+      if (item.sub === 'Charts & usage' && !_canViewSec('analytics')) return false;
+      return true;
+    });
   }
 
   function renderCmdResults(query) {
@@ -36679,6 +37736,683 @@ document.addEventListener('DOMContentLoaded', function() {
     var txt = lines.join('\n');
     window.emsMapCopyText(txt);
     toast('تم نسخ تقرير المواقع — جاهز للصق في واتساب', 'success');
+  };
+})();
+</script>
+
+
+
+<script id="ems-local-ai-engine">
+/* ═══════════════════════════════════════════════════════════════════════
+   PART 10E — EMS Local Smart AI Engine (يعمل 100% محليًا بدون API أو تكلفة)
+   يُغذّي تلقائيًا: التحليل الذكي، التقرير الذكي، المساعد الذكي (شات)،
+   الصيانة التنبؤية، تحليل سلوك السائقين، وتحليل الخريطة والمسار.
+   ═══════════════════════════════════════════════════════════════════════ */
+(function() {
+  'use strict';
+
+  function arr(name) {
+    try {
+      return Function('return typeof ' + name + ' !== "undefined" && Array.isArray(' + name + ') ? ' + name + ' : [];')();
+    } catch (e) { return []; }
+  }
+  function isTool(eq) {
+    try { return typeof window.isToolEquipment === 'function' ? window.isToolEquipment(eq) : false; } catch (e) { return false; }
+  }
+  function remH(eq) {
+    try { return typeof window.hoursRemaining === 'function' ? Number(window.hoursRemaining(eq)) : 9999; } catch (e) { return 9999; }
+  }
+  function num(n) {
+    return (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-US');
+  }
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function agoTxt(iso) {
+    if (!iso) return '—';
+    var m = (Date.now() - new Date(iso).getTime()) / 60000;
+    if (m < 1) return 'الآن';
+    if (m < 60) return Math.round(m) + ' دقيقة';
+    if (m < 1440) return Math.round(m / 60) + ' ساعة';
+    return Math.round(m / 1440) + ' يوم';
+  }
+  function getSnapshot() {
+    var eqs = arr('equipmentData');
+    var fuel = arr('fuelData');
+    var inv = arr('inventoryItems');
+    var drvs = arr('driversData');
+    var locs = arr('driverLocations');
+    var faults = arr('maintenanceReportsData');
+    var wos = arr('workOrders');
+    var vouchers = arr('issueVouchers');
+    var checks = arr('equipmentChecksData');
+    var rentals = arr('rentalData');
+    var rDaily = arr('rentalDailyData');
+
+    var today = todayKey();
+    var working = [], maint = [], stopped = [], owned = [], rented = [], overdue = [], dueSoon = [];
+    var bySite = {};
+
+    eqs.forEach(function(e) {
+      if (e.ownership === 'إيجار') rented.push(e); else owned.push(e);
+      if (e.status === 'يعمل') working.push(e);
+      else if (e.status === 'صيانة') maint.push(e);
+      else stopped.push(e);
+
+      var site = e.projectSite || e.location || 'غير محدد';
+      if (!bySite[site]) bySite[site] = { total: 0, work: 0, maint: 0, stop: 0, overdue: 0 };
+      bySite[site].total++;
+      if (e.status === 'يعمل') bySite[site].work++;
+      else if (e.status === 'صيانة') bySite[site].maint++;
+      else bySite[site].stop++;
+
+      if (!isTool(e) && e.ownership !== 'إيجار') {
+        var r = remH(e);
+        if (r <= 0) { overdue.push({ eq: e, r: r }); bySite[site].overdue++; }
+        else if (r <= 50) dueSoon.push({ eq: e, r: r });
+      }
+    });
+    overdue.sort(function(a, b) { return a.r - b.r; });
+    dueSoon.sort(function(a, b) { return a.r - b.r; });
+
+    var lowStock = inv.filter(function(i) { return (Number(i.qty) || 0) <= Number(i.minQty || i.minStock || 2); });
+    var outStock = inv.filter(function(i) { return (Number(i.qty) || 0) <= 0; });
+
+    var totalLiters = 0, totalFuelCost = 0, todayLiters = 0, todayFuelCount = 0;
+    var fuelByEq = {};
+    fuel.forEach(function(f) {
+      var L = Number(f.liters || f.qty || f.amount) || 0;
+      var C = Number(f.cost || f.totalCost) || 0;
+      totalLiters += L; totalFuelCost += C;
+      if (String(f.date || '').startsWith(today)) { todayLiters += L; todayFuelCount++; }
+      if (f.equipmentId) fuelByEq[f.equipmentId] = (fuelByEq[f.equipmentId] || 0) + L;
+    });
+
+    var openFaults = faults.filter(function(f) { return f.status !== 'resolved' && f.status !== 'done' && f.status !== 'مغلق'; });
+    var openWos = wos.filter(function(w) { return w.status !== 'مغلق' && w.status !== 'closed' && w.status !== 'done'; });
+    var openVouchers = vouchers.filter(function(v) { return v.status === 'open' || v.status === 'مفتوح'; });
+    var pendingChecks = checks.filter(function(c) { return c.status === 'pending'; });
+    var readiness = eqs.length ? Math.round((working.length / eqs.length) * 100) : 0;
+
+    return {
+      today: today, eqs: eqs, working: working, maint: maint, stopped: stopped,
+      owned: owned, rented: rented, overdue: overdue, dueSoon: dueSoon, bySite: bySite,
+      inv: inv, lowStock: lowStock, outStock: outStock,
+      fuel: fuel, totalLiters: totalLiters, totalFuelCost: totalFuelCost,
+      todayLiters: todayLiters, todayFuelCount: todayFuelCount, fuelByEq: fuelByEq,
+      drvs: drvs, locs: locs, openFaults: openFaults, openWos: openWos,
+      openVouchers: openVouchers, pendingChecks: pendingChecks,
+      rentals: rentals, rDaily: rDaily, readiness: readiness
+    };
+  }
+
+  function eqLabel(e) {
+    return (e.code ? '[' + e.code + '] ' : '') + (e.name || 'معدة بدون اسم');
+  }
+
+  function buildFullAnalysis(s) {
+    var out = [
+      '⚡ تحليل الأسطول الذكي (محرك محلي — بدون API)',
+      '📅 التاريخ: ' + s.today,
+      '────────────────────────────'
+    ];
+    if (!s.eqs.length) return out.join('\n') + '\nلا توجد بيانات معدات محمّلة حاليًا للتحليل.';
+
+    var scoreNote = s.readiness >= 85 ? 'ممتازة ✅' : s.readiness >= 70 ? 'جيدة 🟡' : 'تحتاج تدخل عاجل 🔴';
+    out.push('1) 📊 المؤشر العام للجاهزية: ' + s.readiness + '% (' + scoreNote + ')');
+    out.push('   • إجمالي المعدات: ' + s.eqs.length + ' (ملك: ' + s.owned.length + ' | إيجار: ' + s.rented.length + ')');
+    out.push('   • تعمل: ' + s.working.length + ' | صيانة: ' + s.maint.length + ' | متوقفة: ' + s.stopped.length);
+
+    out.push('\n2) ⚠️ أولويات الصيانة العاجلة:');
+    if (s.overdue.length) {
+      out.push('   • معدات متأخرة عن موعد الصيانة (' + s.overdue.length + '):');
+      s.overdue.slice(0, 8).forEach(function(x) {
+        out.push('     - ' + eqLabel(x.eq) + ' — متجاوزة ' + num(Math.abs(x.r)) + ' ساعة (' + (x.eq.projectSite || x.eq.location || 'غير محدد') + ')');
+      });
+    } else {
+      out.push('   • ✅ لا توجد معدات متجاوزة لموعد الصيانة.');
+    }
+    if (s.dueSoon.length) {
+      out.push('   • صيانات قريبة خلال ≤50 ساعة (' + s.dueSoon.length + '):');
+      s.dueSoon.slice(0, 5).forEach(function(x) {
+        out.push('     - ' + eqLabel(x.eq) + ' — متبقٍ ' + num(x.r) + ' ساعة');
+      });
+    }
+
+    out.push('\n3) 🏢 مقارنة المواقع:');
+    Object.keys(s.bySite).sort(function(a, b) {
+      var ra = s.bySite[a].total ? s.bySite[a].work / s.bySite[a].total : 1;
+      var rb = s.bySite[b].total ? s.bySite[b].work / s.bySite[b].total : 1;
+      return ra - rb;
+    }).slice(0, 6).forEach(function(site) {
+      var b = s.bySite[site];
+      var r = b.total ? Math.round((b.work / b.total) * 100) : 0;
+      out.push('   • ' + site + ': جاهزية ' + r + '% (' + b.work + '/' + b.total + ' تعمل، صيانة: ' + b.maint + '، متوقف: ' + b.stop + (b.overdue ? '، متأخر: ' + b.overdue : '') + ')');
+    });
+
+    out.push('\n4) 📦 المخزون والوقود:');
+    out.push('   • أصناف المخزن: ' + s.inv.length + ' | نفذت: ' + s.outStock.length + ' | قاربت النفاذ: ' + (s.lowStock.length - s.outStock.length));
+    if (s.lowStock.length) {
+      out.push('   • أهم النواقص: ' + s.lowStock.slice(0, 5).map(function(i) { return (i.name || '-') + ' (' + (Number(i.qty)||0) + ')'; }).join('، '));
+    }
+    out.push('   • الوقود المسجّل: ' + num(s.totalLiters) + ' لتر' + (s.totalFuelCost ? ' (بتكلفة ' + num(s.totalFuelCost) + ' ج.م)' : '') + ' | اليوم: ' + num(s.todayLiters) + ' لتر (' + s.todayFuelCount + ' عملية)');
+
+    out.push('\n5) 📌 توصيات عملية فورية:');
+    var recs = [];
+    if (s.overdue.length) recs.push('جدولة الصيانة فورًا لـ ' + s.overdue.length + ' معدة متجاوزة للحد الأقصى لتجنّب الأعطال المفاجئة.');
+    if (s.outStock.length) recs.push('رفع طلب شراء عاجل لـ ' + s.outStock.length + ' صنف نفذ من المخزن تمامًا.');
+    if (s.stopped.length) recs.push('مراجعة أسباب توقف ' + s.stopped.length + ' معدة وتحديد موعد عودتها للتشغيل أو نقلها.');
+    if (s.openFaults.length) recs.push('متابعة ' + s.openFaults.length + ' بلاغ عطل مفتوح وتحويل الحرج منها لأوامر عمل.');
+    if (s.openVouchers.length) recs.push('إغلاق/تسوية ' + s.openVouchers.length + ' إذن صرف مفتوح.');
+    if (!recs.length) recs.push('الوضع التشغيلي مستقر — استمر على نفس معدل المتابعة الدورية والمراجعات السريعة.');
+    recs.forEach(function(rc, i) { out.push('   ' + (i + 1) + '. ' + rc); });
+    return out.join('\n');
+  }
+
+  function buildPredictiveReport(s) {
+    var ownedOp = s.eqs.filter(function(e) { return !isTool(e) && e.ownership !== 'إيجار'; });
+    ownedOp.sort(function(a, b) { return remH(a) - remH(b); });
+    var lines = ['🔮 تقرير الصيانة التنبؤية الذكي (محلي — بدون API)', '────────────────────────────'];
+    if (!ownedOp.length) return lines.join('\n') + '\nلا توجد معدات ملك خاضعة لدورة الساعات حاليًا.';
+    lines.push('التوقعات مبنية على متوسط تشغيل افتراضي 8 ساعات/يوم:');
+    ownedOp.slice(0, 12).forEach(function(eq) {
+      var r = remH(eq);
+      var days = r <= 0 ? 0 : Math.ceil(r / 8);
+      var risk = r <= 0 ? '🔴 حرج (متأخر)' : r <= 25 ? '🟠 عاجل جدًا' : r <= 50 ? '🟡 قريب' : '🟢 مستقر';
+      lines.push('• ' + eqLabel(eq) + ' | ' + risk);
+      lines.push('  العداد: ' + num(eq.hours) + 'س | القادمة: ' + num(eq.nextHours) + 'س | المتبقي: ' + (r <= 0 ? ('متجاوز ' + num(Math.abs(r)) + 'س') : (num(r) + 'س (~' + days + ' يوم)')));
+    });
+    if (s.lowStock.length) {
+      lines.push('\n📦 قطع غيار تحتاج تجهيز مسبق قبل الصيانة:');
+      s.lowStock.slice(0, 8).forEach(function(i) {
+        lines.push('  - ' + (i.name || '-') + ' (المتاح: ' + (Number(i.qty)||0) + ' ' + (i.unit || '') + ')');
+      });
+    }
+    return lines.join('\n');
+  }
+
+  function buildDriverBehaviorReport(s) {
+    var lines = ['👷 تحليل أداء وسلوك السائقين (محلي — بدون API)', '────────────────────────────'];
+    if (!s.drvs.length) return lines.join('\n') + '\nلا توجد بيانات سائقين متاحة حاليًا.';
+    var scored = s.drvs.map(function(d) {
+      var eq = s.eqs.find(function(e) { return e.assignedDriver === d.id; });
+      var loc = s.locs.find(function(l) { return l.driverId === d.id; });
+      var fCount = s.fuel.filter(function(f) { return f.driverId === d.id || (eq && f.equipmentId === eq.id); }).length;
+      var faultCount = s.openFaults.filter(function(r) { return eq && r.equipmentId === eq.id; }).length;
+      var gpsScore = loc ? (((Date.now() - new Date(loc.updatedAt).getTime())/60000 <= 15) ? 30 : 15) : 0;
+      var score = Math.min(100, 60 + gpsScore + Math.min(10, fCount * 2) - faultCount * 10);
+      return { drv: d, eq: eq, loc: loc, fCount: fCount, faultCount: faultCount, score: Math.max(20, score) };
+    }).sort(function(a, b) { return b.score - a.score; });
+
+    scored.slice(0, 12).forEach(function(x) {
+      var badge = x.score >= 85 ? '🌟 ممتاز' : x.score >= 65 ? '🟡 جيد' : '🔴 يحتاج متابعة';
+      lines.push('• ' + (x.drv.name || 'سائق') + ' — التقييم: ' + x.score + '/100 (' + badge + ')');
+      lines.push('  المعدة: ' + (x.eq ? eqLabel(x.eq) : 'غير مسندة') + ' | GPS: ' + (x.loc ? ('آخر تحديث منذ ' + agoTxt(x.loc.updatedAt)) : 'غير مفعّل') + ' | تفويلات: ' + x.fCount + (x.faultCount ? ' | أعطال مفتوحة: ' + x.faultCount : ''));
+    });
+    return lines.join('\n');
+  }
+
+  function buildMapSnapshotReport(s) {
+    var lines = ['🗺️ تحليل حالة الخريطة المباشر (محلي — بدون API)', '────────────────────────────'];
+    var live = 0, stale = 0, closed = 0, offline = 0;
+    var alerts = [];
+    s.eqs.forEach(function(eq) {
+      if (!eq.assignedDriver) return;
+      var loc = s.locs.find(function(l) { return l.driverId === eq.assignedDriver; });
+      if (!loc) return;
+      var isClosed = loc.closedAt && loc.updatedAt && new Date(loc.closedAt) > new Date(loc.updatedAt);
+      var mins = (Date.now() - new Date(loc.updatedAt).getTime()) / 60000;
+      if (isClosed) { closed++; alerts.push('🔴 ' + eqLabel(eq) + ': أغلق السائق صفحة التتبع.'); }
+      else if (mins <= 3) live++;
+      else if (mins <= 15) stale++;
+      else { offline++; alerts.push('⚪ ' + eqLabel(eq) + ': منقطع منذ ' + agoTxt(loc.updatedAt) + '.'); }
+    });
+    lines.push('🟢 متصل الآن: ' + live + ' | 🟡 تأخر بسيط: ' + stale + ' | 🔴 أغلق الصفحة: ' + closed + ' | ⚪ منقطع: ' + offline);
+    if (alerts.length) {
+      lines.push('\n⚠️ يحتاج متابعة فورية:');
+      alerts.slice(0, 8).forEach(function(a) { lines.push('  ' + a); });
+    } else {
+      lines.push('\n✅ جميع المعدات المرسلة للموقع متصلة بشكل طبيعي.');
+    }
+    return lines.join('\n');
+  }
+
+  function answerEquipmentQuery(qLower, s) {
+    var found = s.eqs.find(function(e) {
+      var code = String(e.code || '').toLowerCase();
+      var name = String(e.name || '').toLowerCase();
+      return (code && code.length >= 2 && qLower.includes(code)) || (name && name.length >= 3 && qLower.includes(name));
+    });
+    if (!found) return null;
+    var r = remH(found);
+    var lit = s.fuelByEq[found.id] || 0;
+    var lines = [
+      '🏗️ بطاقة المعدة: ' + eqLabel(found),
+      '• الحالة: ' + (found.status || '-') + ' | الملكية: ' + (found.ownership || 'ملك'),
+      '• المشروع / الموقع: ' + (found.projectSite || found.location || 'غير محدد'),
+      '• السائق: ' + (found.assignedDriverName || 'غير مسند'),
+      '• العداد الحالي: ' + num(found.hours) + ' ساعة'
+    ];
+    if (!isTool(found) && found.ownership !== 'إيجار') {
+      lines.push('• الصيانة القادمة: ' + num(found.nextHours) + ' ساعة (' + (r <= 0 ? ('⚠️ متجاوزة ' + num(Math.abs(r)) + ' ساعة!') : ('متبقٍ ' + num(r) + ' ساعة')) + ')');
+    }
+    if (lit > 0) lines.push('• إجمالي الوقود المسجّل: ' + num(lit) + ' لتر');
+    return lines.join('\n');
+  }
+
+  function answerUserQuestion(question, s) {
+    var q = (question || '').trim().toLowerCase();
+    var eqAns = answerEquipmentQuery(q, s);
+    if (eqAns) return eqAns;
+
+    if (/متأخر|متجاوز|overdue|عاجل|حرجة/.test(q)) {
+      if (!s.overdue.length && !s.dueSoon.length) return '✅ ممتاز! لا توجد معدات متأخرة أو قريبة من الصيانة (≤50 ساعة) حاليًا.';
+      var o = ['⚠️ حالة مواعيد الصيانة العاجلة:'];
+      if (s.overdue.length) {
+        o.push('• متأخرة (' + s.overdue.length + '):');
+        s.overdue.slice(0, 10).forEach(function(x) { o.push('  - ' + eqLabel(x.eq) + ' (متجاوزة ' + num(Math.abs(x.r)) + 'س)'); });
+      }
+      if (s.dueSoon.length) {
+        o.push('• قريبة ≤50س (' + s.dueSoon.length + '):');
+        s.dueSoon.slice(0, 8).forEach(function(x) { o.push('  - ' + eqLabel(x.eq) + ' (متبقٍ ' + num(x.r) + 'س)'); });
+      }
+      return o.join('\n');
+    }
+    if (/متوقف|عطلان|stopped|بلاغ|أعطال/.test(q)) {
+      var st = ['⏸️ المعدات المتوقفة (' + s.stopped.length + ') والصيانة (' + s.maint.length + '):'];
+      s.stopped.slice(0, 10).forEach(function(e) { st.push('  • ' + eqLabel(e) + ' — ' + (e.projectSite || e.location || '-')); });
+      if (s.openFaults.length) st.push('\n🚨 بلاغات الأعطال المفتوحة: ' + s.openFaults.length);
+      return st.join('\n');
+    }
+    if (/مخزن|مخزون|نواقص|قطع|فلتر|فلاتر|زيت|نفذ|stock|inventory/.test(q)) {
+      var inv = ['📦 حالة المخزن: ' + s.inv.length + ' صنف | نفذ: ' + s.outStock.length + ' | قارب النفاذ: ' + (s.lowStock.length - s.outStock.length)];
+      if (s.lowStock.length) {
+        inv.push('الأصناف التي تحتاج إعادة طلب:');
+        s.lowStock.slice(0, 12).forEach(function(i) {
+          inv.push('  • ' + (i.name || '-') + ' (#' + (i.partNo || '-') + '): المتاح ' + (Number(i.qty)||0) + ' ' + (i.unit || ''));
+        });
+      } else inv.push('✅ جميع الأصناف فوق الحد الأدنى.');
+      return inv.join('\n');
+    }
+    if (/وقود|سولار|بنزين|تفويل|fuel|لتر/.test(q)) {
+      var top = Object.keys(s.fuelByEq).sort(function(a, b) { return s.fuelByEq[b] - s.fuelByEq[a]; }).slice(0, 5);
+      var fl = [
+        '⛽ ملخص الوقود:',
+        '• إجمالي الكمية المسجّلة: ' + num(s.totalLiters) + ' لتر' + (s.totalFuelCost ? ' (تكلفة ' + num(s.totalFuelCost) + ' ج.م)' : ''),
+        '• تفويل اليوم: ' + s.todayFuelCount + ' عملية (' + num(s.todayLiters) + ' لتر)'
+      ];
+      if (top.length) {
+        fl.push('• أعلى المعدات استهلاكًا:');
+        top.forEach(function(id) {
+          var eq = s.eqs.find(function(e) { return e.id === id; });
+          fl.push('  - ' + (eq ? eqLabel(eq) : id) + ': ' + num(s.fuelByEq[id]) + ' لتر');
+        });
+      }
+      return fl.join('\n');
+    }
+    if (/موقع|مواقع|مشروع|مشاريع|مقارن|site/.test(q)) {
+      var ms = ['🏢 مقارنة جاهزية المواقع:'];
+      Object.keys(s.bySite).sort().forEach(function(site) {
+        var b = s.bySite[site];
+        var r = b.total ? Math.round((b.work / b.total) * 100) : 0;
+        ms.push('• ' + site + ': ' + r + '% جاهزية (' + b.work + ' تعمل / ' + b.maint + ' صيانة / ' + b.stop + ' متوقف)');
+      });
+      return ms.join('\n');
+    }
+    if (/سائق|سواق|driver|موظف/.test(q)) return buildDriverBehaviorReport(s);
+    if (/تنبؤ|توقع|predictive|صيان/.test(q)) return buildPredictiveReport(s);
+    if (/خريط|gps|تتبع/.test(q)) return buildMapSnapshotReport(s);
+    if (/إيجار|مستأجر|مقاول|rental/.test(q)) {
+      return '🚧 ملخص الإيجار:\n• معدات الإيجار المسجّلة: ' + s.rented.length + ' معدة\n• عقود الإيجار النشطة: ' + s.rentals.length + '\n• سجلات التشغيل اليومي: ' + s.rDaily.length + ' سجل.';
+    }
+    if (/أمر عمل|أوامر العمل|إذن صرف|work order/.test(q)) {
+      return '📋 المتابعات المفتوحة:\n• أوامر العمل المفتوحة: ' + s.openWos.length + '\n• أذون الصرف المفتوحة: ' + s.openVouchers.length + '\n• بلاغات الأعطال المفتوحة: ' + s.openFaults.length + '\n• المراجعات المعلقة: ' + s.pendingChecks.length;
+    }
+    if (/أعلى|أكثر ساعات|ساعات/.test(q)) {
+      var hi = s.eqs.slice().sort(function(a, b) { return (Number(b.hours)||0) - (Number(a.hours)||0); }).slice(0, 8);
+      return '⏱️ أعلى المعدات ساعات تشغيل:\n' + hi.map(function(e, i) { return (i+1) + '. ' + eqLabel(e) + ' — ' + num(e.hours) + ' ساعة'; }).join('\n');
+    }
+    return buildFullAnalysis(s);
+  }
+
+  window.emsLocalAiRespond = function(prompt) {
+    var p = String(prompt || '');
+    var s = getSnapshot();
+    if (p.indexOf('تم الاتصال بنجاح') !== -1) {
+      return '✅ تم الاتصال بنجاح (المحرك الذكي المحلي نشط بدون الحاجة لمفتاح API).';
+    }
+    if (p.indexOf('ملخص مسار GPS ليوم واحد') !== -1) {
+      var kmM = p.match(/المسافة الكلية:\s*([\d.]+)/);
+      var km = kmM ? parseFloat(kmM[1]) : 0;
+      var stopMatches = p.match(/توقف\s+(\d+)\s+دقيقة/g) || [];
+      var maxStop = 0;
+      stopMatches.forEach(function(st) { var n = parseInt(st.replace(/\D+/g, ''), 10) || 0; if (n > maxStop) maxStop = n; });
+      if (maxStop >= 60) return '⚠️ يوجد توقف طويل (' + maxStop + ' دقيقة) يحتاج مراجعة مع السائق أو المشرف. المسافة المسجّلة: ' + km.toFixed(1) + ' كم.';
+      if (km < 0.3 && stopMatches.length === 0) return 'ℹ️ مسافة حركة محدودة (' + km.toFixed(1) + ' كم) — قد تكون المعدة ثابتة في نفس نطاق العمل (مولد/حفار موقع).';
+      return '✅ المسار يبدو طبيعيًا لمعدة عاملة (المسافة: ' + km.toFixed(1) + ' كم، عدد التوقفات: ' + stopMatches.length + ').';
+    }
+    if (p.indexOf('لقطة حالية (الآن) لحالة تتبع المعدات') !== -1) return buildMapSnapshotReport(s);
+    if (p.indexOf('تنبؤ') !== -1 || p.indexOf('الصيانة التنبؤية') !== -1) return buildPredictiveReport(s);
+    if (p.indexOf('سلوك السائق') !== -1 || p.indexOf('أداء السائق') !== -1) return buildDriverBehaviorReport(s);
+
+    var chatIdx = p.lastIndexOf('المستخدم:');
+    if (chatIdx !== -1) {
+      var tail = p.slice(chatIdx + 'المستخدم:'.length).split('\n')[0].trim();
+      return answerUserQuestion(tail, s);
+    }
+    var reqIdx = p.indexOf('طلب المستخدم:');
+    if (reqIdx !== -1) {
+      var req = p.slice(reqIdx + 'طلب المستخدم:'.length).split('\n')[0].trim();
+      return '📄 تقرير ذكي: ' + req + '\n\n' + answerUserQuestion(req, s);
+    }
+    return buildFullAnalysis(s);
+  };
+
+  window.emsAskQuickAi = function(text) {
+    var inp = document.getElementById('ai-chat-input');
+    if (inp) inp.value = text;
+    if (typeof sendAiChatMessage === 'function') sendAiChatMessage();
+  };
+
+  window.emsToggleAiMode = function() {
+    var cur = false;
+    try { cur = localStorage.getItem('ems_ai_force_local') === '1'; } catch (e) {}
+    var hasKey = typeof GEMINI_API_KEY !== 'undefined' && !!GEMINI_API_KEY;
+    if (!hasKey) {
+      if (typeof showToast === 'function') showToast('المحرك الذكي المحلي نشط بالفعل — لإتاحة Gemini أضف مفتاح API من الضبط', 'info');
+      return;
+    }
+    try { localStorage.setItem('ems_ai_force_local', cur ? '0' : '1'); } catch (e) {}
+    syncAiBadge();
+    if (typeof showToast === 'function') showToast(!cur ? 'تم التحويل للمحرك الذكي المحلي (بدون API)' : 'تم التحويل إلى Gemini API السحابي', 'success');
+  };
+
+  function syncAiBadge() {
+    var badge = document.getElementById('ems-ai-mode-badge');
+    if (!badge) return;
+    var hasKey = typeof GEMINI_API_KEY !== 'undefined' && !!GEMINI_API_KEY;
+    var forceLocal = false;
+    try { forceLocal = localStorage.getItem('ems_ai_force_local') === '1'; } catch (e) {}
+    if (!hasKey || forceLocal) badge.textContent = '⚡ المحلل الذكي المحلي نشط — يعمل فورًا بدون API';
+    else badge.textContent = '☁️ Gemini API نشط (مع بديل محلي تلقائي)';
+  }
+  setInterval(syncAiBadge, 3000);
+  document.addEventListener('DOMContentLoaded', syncAiBadge);
+})();
+</script>
+
+
+
+<script id="ems-rental-pro-js">
+/* ═══════════════════════════════════════════════════════════════════════
+   PART 10F — Rental Page Pro UX Helpers
+   لا يغيّر أي معادلة أو طريقة حساب أيام أو ساعات أو سجلات Firebase مطلقًا.
+   يقرأ فقط من rentalData وrentalDailyData عبر نفس الدوال الحالية.
+   ═══════════════════════════════════════════════════════════════════════ */
+(function() {
+  'use strict';
+  var todayFilter = 'all'; // all | recorded | unrecorded
+
+  function arr(name) {
+    try { return Function('return typeof ' + name + ' !== "undefined" && Array.isArray(' + name + ') ? ' + name + ' : [];')(); }
+    catch (e) { return []; }
+  }
+  function fmt(n) {
+    return (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-US');
+  }
+  function getTodayStr() {
+    try { if (typeof businessDateStr === 'function') return businessDateStr(new Date()); } catch (e) {}
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function addDays(dateStr, delta) {
+    var base = dateStr ? new Date(dateStr + 'T12:00:00') : new Date(getTodayStr() + 'T12:00:00');
+    base.setDate(base.getDate() + delta);
+    return base.getFullYear() + '-' + String(base.getMonth() + 1).padStart(2, '0') + '-' + String(base.getDate()).padStart(2, '0');
+  }
+
+  window.emsRentalSyncUi = function() {
+    var rentals = arr('rentalData');
+    var daily = arr('rentalDailyData');
+    var todayStr = getTodayStr();
+
+    var cycleRange = null;
+    try {
+      if (typeof getPeriodRange === 'function' && typeof getCurrentCycleMonthStr === 'function') {
+        cycleRange = getPeriodRange(getCurrentCycleMonthStr());
+      }
+    } catch (e) {}
+
+    var recordedToday = 0;
+    var companies = {};
+    rentals.forEach(function(r) {
+      if (r.company) companies[r.company] = true;
+      var hasToday = daily.some(function(d) { return d.equipmentId === r.id && d.date === todayStr; });
+      if (hasToday) recordedToday++;
+    });
+
+    var unrecorded = Math.max(0, rentals.length - recordedToday);
+    var cycleDays = cycleRange
+      ? daily.filter(function(d) { return d.date && d.date >= cycleRange.from && d.date <= cycleRange.to; })
+      : daily;
+    var sumBasic = cycleDays.reduce(function(s, d) { return s + (Number(d.basicHours) || 0); }, 0);
+    var sumExtra = cycleDays.reduce(function(s, d) { return s + (Number(d.extraHours) || 0); }, 0);
+
+    var set = function(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+    set('ems-rkpi-total', rentals.length);
+    set('ems-rkpi-done', recordedToday);
+    set('ems-rkpi-pend', unrecorded);
+    set('ems-rkpi-days', cycleDays.length);
+    set('ems-rkpi-basic', fmt(sumBasic));
+    set('ems-rkpi-extra', fmt(sumExtra));
+    var tbAdd = document.getElementById('ems-rental-toolbar-add-daily-btn');
+    if (tbAdd && typeof canAdd === 'function') tbAdd.style.display = canAdd('rental') ? '' : 'none';
+
+    // Populate company filter dropdown safely while preserving selection
+    var compSel = document.getElementById('ems-rental-company-filter');
+    if (compSel) {
+      var cur = compSel.value;
+      var list = Object.keys(companies).sort();
+      compSel.innerHTML = '<option value="">🏢 كل المقاولين</option>' + list.map(function(c) {
+        var esc = typeof escapeHtml === 'function' ? escapeHtml(c) : c;
+        return '<option value="' + esc + '"' + (c === cur ? ' selected' : '') + '>' + esc + '</option>';
+      }).join('');
+    }
+
+    // Duplicate entries warning banner for selected daily date
+    var dupBanner = document.getElementById('ems-rental-dup-banner');
+    if (dupBanner) {
+      var dateFilter = (document.getElementById('rental-daily-date') || {}).value || '';
+      var scoped = dateFilter ? daily.filter(function(d) { return d.date === dateFilter; }) : daily;
+      var seen = {};
+      var dups = 0;
+      scoped.forEach(function(d) {
+        var k = (d.date || '') + '__' + (d.equipmentId || '');
+        seen[k] = (seen[k] || 0) + 1;
+      });
+      Object.keys(seen).forEach(function(k) { if (seen[k] > 1) dups++; });
+      if (dups > 0) {
+        dupBanner.style.display = 'block';
+        dupBanner.textContent = '⚠️ تنبيه: يوجد ' + dups + ' تكرار لمعدة مسجّلة أكثر من مرة في نفس اليوم — يُنصح بالمراجعة حتى لا يُحسب اليوم مرتين.';
+      } else {
+        dupBanner.style.display = 'none';
+      }
+    }
+  };
+
+  window.emsRentalSetTodayFilter = function(filt) {
+    todayFilter = filt || 'all';
+    document.querySelectorAll('#ems-rental-kpis button.ems-rkpi[data-rfilt]').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-rfilt') === todayFilter);
+    });
+    // Ensure equipment tab is active when clicking today status filters
+    var secEq = document.getElementById('rental-section-equipment');
+    if (secEq && secEq.style.display === 'none' && typeof switchRentalTab === 'function') {
+      switchRentalTab('equipment');
+    }
+    window.emsRentalApplyFilters();
+  };
+
+  window.emsRentalApplyFilters = function() {
+    var q = ((document.getElementById('ems-rental-search-input') || {}).value || '').trim().toLowerCase();
+    var comp = (document.getElementById('ems-rental-company-filter') || {}).value || '';
+    var cards = document.querySelectorAll('#rental-equipment-list .rental-card[data-rid]');
+    var shown = 0;
+    cards.forEach(function(card) {
+      var rec = card.getAttribute('data-recorded') === '1';
+      var cardComp = card.getAttribute('data-company') || '';
+      var hay = card.getAttribute('data-search') || '';
+      var ok = true;
+      if (todayFilter === 'recorded' && !rec) ok = false;
+      if (todayFilter === 'unrecorded' && rec) ok = false;
+      if (comp && cardComp !== comp) ok = false;
+      if (q && hay.indexOf(q) === -1) ok = false;
+      card.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    });
+    var cnt = document.getElementById('ems-rental-filter-count');
+    if (cnt) cnt.textContent = shown + ' / ' + cards.length;
+  };
+
+  window.emsRentalResetFilters = function() {
+    todayFilter = 'all';
+    var q = document.getElementById('ems-rental-search-input'); if (q) q.value = '';
+    var c = document.getElementById('ems-rental-company-filter'); if (c) c.value = '';
+    document.querySelectorAll('#ems-rental-kpis button.ems-rkpi[data-rfilt]').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-rfilt') === 'all');
+    });
+    window.emsRentalApplyFilters();
+  };
+
+  /* Daily tab quick date controls */
+  window.emsRentalPickDate = function(kind) {
+    var el = document.getElementById('rental-daily-date');
+    if (!el) return;
+    if (kind === 'today') el.value = getTodayStr();
+    else if (kind === 'yesterday') el.value = addDays(getTodayStr(), -1);
+    else el.value = '';
+    el.dispatchEvent(new Event('change'));
+    if (typeof renderRentalDailyView === 'function') renderRentalDailyView();
+  };
+  window.emsRentalShiftDate = function(delta) {
+    var el = document.getElementById('rental-daily-date');
+    if (!el) return;
+    el.value = addDays(el.value || getTodayStr(), delta);
+    el.dispatchEvent(new Event('change'));
+    if (typeof renderRentalDailyView === 'function') renderRentalDailyView();
+  };
+  window.emsRentalFilterDailyDom = function() {
+    var q = ((document.getElementById('ems-rental-daily-search') || {}).value || '').trim().toLowerCase();
+    document.querySelectorAll('#rental-daily-list .rental-card').forEach(function(card) {
+      if (!q) { card.style.display = ''; return; }
+      var txt = (card.textContent || '').toLowerCase();
+      card.style.display = txt.indexOf(q) !== -1 ? '' : 'none';
+    });
+  };
+
+  /* Modal quick date & shift presets — ONLY fills inputs, lets existing calculator handle all math! */
+  window.emsRentalModalSetDate = function(offsetDays) {
+    var el = document.getElementById('rental-daily-date-input');
+    if (!el) return;
+    el.value = addDays(getTodayStr(), offsetDays);
+    el.dispatchEvent(new Event('change'));
+  };
+  window.emsRentalApplyShift = function(inTime, outTime) {
+    var inEl = document.getElementById('rental-daily-in');
+    var outEl = document.getElementById('rental-daily-out');
+    if (inEl) { inEl.value = inTime; inEl.dispatchEvent(new Event('input')); inEl.dispatchEvent(new Event('change')); }
+    if (outEl) { outEl.value = outTime; outEl.dispatchEvent(new Event('input')); outEl.dispatchEvent(new Event('change')); }
+  };
+
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(window.emsRentalSyncUi, 1200);
+  });
+})();
+</script>
+
+
+
+<script id="ems-rental-cards-v2-js">
+(function() {
+  'use strict';
+  var rvMode = 'cards';
+  try { rvMode = localStorage.getItem('ems_rental_view_mode') || 'cards'; } catch (e) {}
+
+  window.emsQuickCardShift = function(rid, inT, outT) {
+    var i = document.getElementById('quick-in-' + rid);
+    var o = document.getElementById('quick-out-' + rid);
+    if (i) i.value = inT;
+    if (o) o.value = outT;
+  };
+
+  window.emsToggleCardDed = function(rid) {
+    var box = document.getElementById('ems-rded-box-' + rid);
+    if (!box) return;
+    box.style.display = box.style.display === 'none' ? 'grid' : 'none';
+  };
+
+  window.emsRentalSetViewMode = function(mode) {
+    rvMode = mode === 'table' ? 'table' : 'cards';
+    try { localStorage.setItem('ems_rental_view_mode', rvMode); } catch (e) {}
+    var list = document.getElementById('rental-equipment-list');
+    if (list) list.classList.toggle('ems-rv-table', rvMode === 'table');
+    var bc = document.getElementById('ems-rv-cards-btn');
+    var bt = document.getElementById('ems-rv-table-btn');
+    if (bc) bc.classList.toggle('active', rvMode === 'cards');
+    if (bt) bt.classList.toggle('active', rvMode === 'table');
+  };
+
+  // Re-order visible cards cleanly in DOM without touching underlying data/calculations!
+  var origApply = window.emsRentalApplyFilters;
+  window.emsRentalApplyFilters = function() {
+    if (typeof origApply === 'function') origApply();
+    var list = document.getElementById('rental-equipment-list');
+    if (!list) return;
+    list.classList.toggle('ems-rv-table', rvMode === 'table');
+    var sortVal = (document.getElementById('ems-rental-sort-select') || {}).value || 'default';
+    if (sortVal !== 'default') {
+      var cards = Array.prototype.slice.call(list.querySelectorAll('.rental-card[data-rid]'));
+      cards.sort(function(a, b) {
+        if (sortVal === 'unrecorded') return (a.getAttribute('data-recorded') === '1' ? 1 : 0) - (b.getAttribute('data-recorded') === '1' ? 1 : 0);
+        if (sortVal === 'days_desc') return (Number(b.getAttribute('data-days')) || 0) - (Number(a.getAttribute('data-days')) || 0);
+        if (sortVal === 'company') return (a.getAttribute('data-company') || '').localeCompare(b.getAttribute('data-company') || '', 'ar');
+        if (sortVal === 'code') return (a.getAttribute('data-code') || '').localeCompare(b.getAttribute('data-code') || '', 'ar', { numeric: true });
+        return 0;
+      });
+      cards.forEach(function(c) { list.appendChild(c); });
+    }
+    var bc = document.getElementById('ems-rv-cards-btn');
+    var bt = document.getElementById('ems-rv-table-btn');
+    if (bc) bc.classList.toggle('active', rvMode === 'cards');
+    if (bt) bt.classList.toggle('active', rvMode === 'table');
+  };
+
+  // Prefill ONLY unrecorded today inputs from each contract's own latest recorded day — NEVER auto-saves!
+  window.emsRentalPrefillFromLast = function() {
+    var rentals = [], daily = [];
+    try { rentals = Array.isArray(rentalData) ? rentalData : []; daily = Array.isArray(rentalDailyData) ? rentalDailyData : []; } catch (e) {}
+    var todayStr = '';
+    try { todayStr = typeof businessDateStr === 'function' ? businessDateStr(new Date()) : ''; } catch (e) {}
+    var filled = 0;
+    rentals.forEach(function(r) {
+      var hasToday = daily.some(function(d) { return d.equipmentId === r.id && d.date === todayStr; });
+      if (hasToday) return;
+      var prev = daily.filter(function(d) { return d.equipmentId === r.id && d.date && (!todayStr || d.date < todayStr); })
+                      .sort(function(a, b) { return (b.date || '').localeCompare(a.date || ''); })[0];
+      if (!prev) return;
+      var i = document.getElementById('quick-in-' + r.id);
+      var o = document.getElementById('quick-out-' + r.id);
+      var br = document.getElementById('quick-brk-' + r.id);
+      if (i && prev.inTime) { i.value = prev.inTime; filled++; }
+      if (o && prev.outTime) o.value = prev.outTime;
+      if (br) br.checked = !!prev.breakWorked;
+    });
+    if (typeof showToast === 'function') {
+      showToast(filled > 0
+        ? ('تمت تعبئة أوقات ' + filled + ' معدة من آخر يوم عمل — راجعها واضغط حفظ')
+        : 'لا توجد معدات غير مسجّلة لها سجل سابق للتعبئة', filled > 0 ? 'success' : 'info');
+    }
   };
 })();
 </script>
