@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ✅ EMS UPDATED BUILD: v2 (2026-12-29 PRO-RENTAL-PERMS-FIX) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
+<!-- ✅ EMS UPDATED BUILD: v3 (2026-12-30 EXECUTIVE-HOME-PRO) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
 <html lang="ar" dir="rtl">
 <head>
 <!-- ═══════════════════════════════════════════════════════════════════════════════════
@@ -194,7 +194,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b192c'/%3E%3Ctext y='44' x='32' text-anchor='middle' font-size='36'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230d1b2a'/%3E%3Ctext y='130' x='96' text-anchor='middle' font-size='110' font-family='Arial'%3E⚙️%3C/text%3E%3C/svg%3E">
-<title>EMS — PRO v2</title>
+<title>EMS — PRO v3 Executive</title>
 <script id="deployment-config">
 /* ═══════════════════════════════════════════════════════════════════════
    ⚙️ إعدادات النسخة (DEPLOYMENT CONFIG) — هذا هو الجزء الوحيد الذي يُعدَّل لكل عميل
@@ -4394,6 +4394,1044 @@ html[data-theme="dark"] .ems-rcard-save:not(.is-update) {
 #rental-equipment-list.ems-rv-table .ems-rcard-foot button { flex: 0 0 auto; padding: 6px 8px; font-size: 10.5px; }
 </style>
 
+
+<style id="ems-home-executive-v3">
+/* ═══════════════════════════════════════════════════════════════════════
+   PART 10H — EXECUTIVE HOME PRO v3 DESIGN SYSTEM
+   Harmonious Maritime Slate & Teal/Indigo/Emerald/Amber enterprise theme,
+   refined navigation, KPI cards, control tiles, launcher grid & charts.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  --ehx-bg: #f1f5f9;
+  --ehx-surface: #ffffff;
+  --ehx-surface-2: #f8fafc;
+  --ehx-surface-3: #f1f5f9;
+  --ehx-border: rgba(15, 23, 42, 0.08);
+  --ehx-border-strong: rgba(15, 23, 42, 0.14);
+  --ehx-text: #0f172a;
+  --ehx-text-2: #334155;
+  --ehx-muted: #64748b;
+  --ehx-navy: #0b192c;
+  --ehx-navy-2: #12263f;
+  --ehx-primary: #0284c7;
+  --ehx-primary-soft: rgba(2, 132, 199, 0.10);
+  --ehx-indigo: #4f46e5;
+  --ehx-indigo-soft: rgba(79, 70, 229, 0.10);
+  --ehx-emerald: #059669;
+  --ehx-emerald-soft: rgba(5, 150, 105, 0.10);
+  --ehx-amber: #d97706;
+  --ehx-amber-soft: rgba(217, 119, 6, 0.12);
+  --ehx-crimson: #dc2626;
+  --ehx-crimson-soft: rgba(220, 38, 38, 0.10);
+  --ehx-slate: #475569;
+  --ehx-slate-soft: rgba(71, 85, 105, 0.10);
+  --ehx-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 2px 6px rgba(15, 23, 42, 0.03);
+  --ehx-shadow-md: 0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 24px -6px rgba(15, 23, 42, 0.07);
+  --ehx-shadow-lg: 0 14px 36px -10px rgba(15, 23, 42, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+  --ehx-radius: 18px;
+  --ehx-radius-md: 14px;
+  --ehx-radius-sm: 10px;
+}
+
+html[data-theme="dark"] {
+  --ehx-bg: #080d17;
+  --ehx-surface: #111827;
+  --ehx-surface-2: #161f30;
+  --ehx-surface-3: #1e293b;
+  --ehx-border: rgba(148, 163, 184, 0.14);
+  --ehx-border-strong: rgba(148, 163, 184, 0.24);
+  --ehx-text: #f1f5f9;
+  --ehx-text-2: #cbd5e1;
+  --ehx-muted: #94a3b8;
+  --ehx-primary: #38bdf8;
+  --ehx-primary-soft: rgba(56, 189, 248, 0.14);
+  --ehx-indigo: #818cf8;
+  --ehx-indigo-soft: rgba(129, 140, 248, 0.14);
+  --ehx-emerald: #34d399;
+  --ehx-emerald-soft: rgba(52, 211, 153, 0.14);
+  --ehx-amber: #fbbf24;
+  --ehx-amber-soft: rgba(251, 191, 36, 0.14);
+  --ehx-crimson: #f87171;
+  --ehx-crimson-soft: rgba(248, 113, 113, 0.14);
+  --ehx-slate: #94a3b8;
+  --ehx-slate-soft: rgba(148, 163, 184, 0.12);
+  --ehx-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --ehx-shadow-md: 0 8px 24px -6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --ehx-shadow-lg: 0 18px 40px -10px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Main canvas subtle refinement */
+body, .app-main {
+  background-color: var(--ehx-bg) !important;
+}
+
+/* ═══════════ Refined Sidebar Navigation ═══════════ */
+nav.sidebar-nav {
+  background: linear-gradient(180deg, #07111e 0%, #0b192c 52%, #0e2036 100%) !important;
+  border-inline-end: 1px solid rgba(255, 255, 255, 0.07) !important;
+  box-shadow: 0 10px 34px rgba(2, 6, 23, 0.22) !important;
+}
+.sidebar-brand {
+  padding: 18px 16px 16px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  margin-bottom: 8px !important;
+}
+.sidebar-brand-mark {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%) !important;
+  color: #fff !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.30) !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.04em !important;
+}
+.sidebar-brand-title {
+  letter-spacing: 0.02em;
+  font-weight: 900 !important;
+}
+.sidebar-links {
+  padding: 6px 10px 14px !important;
+  gap: 3px !important;
+}
+.sidebar-btn {
+  border-radius: 11px !important;
+  padding: 10px 12px !important;
+  margin: 0 !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  color: rgba(226, 232, 240, 0.78) !important;
+  border: 1px solid transparent !important;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  position: relative !important;
+}
+.sidebar-btn:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #ffffff !important;
+  transform: translateX(-2px);
+}
+html[dir="ltr"] .sidebar-btn:hover {
+  transform: translateX(2px);
+}
+.sidebar-btn.active {
+  background: linear-gradient(90deg, rgba(14, 165, 233, 0.22) 0%, rgba(14, 165, 233, 0.08) 100%) !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  border-color: rgba(56, 189, 248, 0.28) !important;
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.14) !important;
+}
+.sidebar-btn.active::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 3.5px;
+  border-radius: 99px;
+  background: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+}
+.sidebar-btn .tab-icon svg {
+  opacity: 0.85;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.sidebar-btn.active .tab-icon svg,
+.sidebar-btn:hover .tab-icon svg {
+  opacity: 1;
+  transform: scale(1.08);
+  stroke: #7dd3fc;
+}
+.sidebar-foot {
+  border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+  color: rgba(148, 163, 184, 0.65) !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase;
+}
+
+/* ═══════════ Refined Mobile Bottom Tab Bar ═══════════ */
+.tab-bar {
+  background: rgba(255, 255, 255, 0.90) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+  border-top: 1px solid var(--ehx-border) !important;
+  box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.07) !important;
+}
+html[data-theme="dark"] .tab-bar {
+  background: rgba(11, 18, 32, 0.92) !important;
+  border-top-color: rgba(148, 163, 184, 0.14) !important;
+}
+.tab-bar .tab-btn {
+  border-radius: 12px !important;
+  transition: all 0.18s ease !important;
+}
+.tab-bar .tab-btn.active {
+  background: var(--ehx-primary-soft) !important;
+  color: var(--ehx-primary) !important;
+}
+
+/* ═══════════ View Home Container ═══════════ */
+#view-home {
+  padding: 16px 18px 28px !important;
+  max-width: 1580px;
+  margin: 0 auto;
+}
+@media (max-width: 680px) {
+  #view-home { padding: 12px 12px 24px !important; }
+}
+
+/* ═══════════ Executive Hero Command Header ═══════════ */
+#view-home .dash-hero {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 22px !important;
+  padding: 24px 26px !important;
+  margin-bottom: 16px !important;
+  background:
+    radial-gradient(circle at 12% 20%, rgba(14, 165, 233, 0.30) 0%, transparent 42%),
+    radial-gradient(circle at 86% 82%, rgba(79, 70, 229, 0.24) 0%, transparent 46%),
+    linear-gradient(125deg, #07111e 0%, #0d223a 55%, #113252 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: 0 18px 42px -14px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 20px !important;
+  flex-wrap: wrap !important;
+}
+#view-home .dash-hero-deco {
+  position: absolute !important;
+  inset-inline-start: -18px;
+  bottom: -26px;
+  opacity: 0.06 !important;
+  pointer-events: none;
+}
+#view-home .dash-hero-deco svg { width: 170px; height: 170px; }
+#view-home .dash-hero-text {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.ehx-hero-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.ehx-hero-eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #bae6fd;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ehx-hero-clock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#view-home .dash-hero-title {
+  font-size: clamp(21px, 2.4vw, 28px) !important;
+  font-weight: 900 !important;
+  color: #ffffff !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.015em !important;
+  margin: 0 0 6px !important;
+}
+#view-home .dash-hero-sub {
+  font-size: 13px !important;
+  color: rgba(226, 232, 240, 0.80) !important;
+  line-height: 1.55 !important;
+  max-width: 600px;
+}
+.ehx-hero-side {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 11px;
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  .ehx-hero-side { width: 100%; align-items: stretch; }
+}
+.ehx-readiness-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  min-width: 205px;
+}
+.ehx-readiness-ring {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 900;
+  color: #fff;
+  background: conic-gradient(#10b981 var(--ehx-pct, 0%), rgba(255,255,255,0.14) 0);
+  position: relative;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ehx-readiness-ring::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: #0d223a;
+}
+.ehx-readiness-ring span {
+  position: relative;
+  z-index: 1;
+}
+.ehx-readiness-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ehx-readiness-label {
+  font-size: 10.5px;
+  color: rgba(226, 232, 240, 0.72);
+  font-weight: 600;
+}
+.ehx-readiness-value {
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+}
+.ehx-hero-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ehx-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.10);
+  color: #f8fafc;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.ehx-hero-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.30);
+  transform: translateY(-1px);
+}
+.ehx-hero-btn-primary {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+  border-color: rgba(125, 211, 252, 0.45);
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+}
+.ehx-hero-btn-primary:hover {
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+}
+#view-home .dash-hero-art { display: none !important; }
+
+/* ═══════════ Smart Alerts Strip ═══════════ */
+#ems-home-alerts-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+#ems-home-alerts-strip:empty { display: none; margin: 0; }
+.ehx-alert-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.18s ease;
+  box-shadow: var(--ehx-shadow-sm);
+}
+.ehx-alert-chip:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--ehx-shadow-md);
+}
+.ehx-alert-chip.danger {
+  background: var(--ehx-crimson-soft);
+  color: var(--ehx-crimson);
+  border-color: rgba(220, 38, 38, 0.25);
+}
+.ehx-alert-chip.warn {
+  background: var(--ehx-amber-soft);
+  color: var(--ehx-amber);
+  border-color: rgba(217, 119, 6, 0.26);
+}
+.ehx-alert-chip.info {
+  background: var(--ehx-indigo-soft);
+  color: var(--ehx-indigo);
+  border-color: rgba(79, 70, 229, 0.24);
+}
+.ehx-alert-chip.ok {
+  background: var(--ehx-emerald-soft);
+  color: var(--ehx-emerald);
+  border-color: rgba(5, 150, 105, 0.24);
+}
+.ehx-alert-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: currentColor;
+  font-size: 11px;
+  font-weight: 900;
+}
+.ehx-alert-count > span {
+  color: #fff;
+}
+
+/* ═══════════ Executive KPI Stat Cards ═══════════ */
+#view-home #stats-summary {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)) !important;
+  gap: 12px !important;
+  margin-bottom: 16px !important;
+  padding: 0 !important;
+}
+#view-home #stats-summary .stat-card,
+#view-home #home-usage-cards .stat-card {
+  position: relative !important;
+  overflow: hidden !important;
+  background: var(--ehx-surface) !important;
+  border: 1px solid var(--ehx-border) !important;
+  border-radius: var(--ehx-radius) !important;
+  padding: 16px 16px 14px !important;
+  box-shadow: var(--ehx-shadow-sm) !important;
+  text-align: start !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease !important;
+}
+#view-home #stats-summary .stat-card {
+  cursor: pointer;
+}
+#view-home #stats-summary .stat-card:hover,
+#view-home #home-usage-cards .stat-card:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: var(--ehx-shadow-lg) !important;
+  border-color: var(--ehx-border-strong) !important;
+}
+.ehx-kpi-accent {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  height: 3px;
+  background: var(--kpi-color, var(--ehx-primary));
+  opacity: 0.9;
+}
+.ehx-kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ehx-kpi-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  background: var(--kpi-soft, var(--ehx-primary-soft));
+  flex-shrink: 0;
+}
+.ehx-kpi-arrow {
+  font-size: 13px;
+  color: var(--ehx-muted);
+  opacity: 0;
+  transform: translateX(4px);
+  transition: all 0.2s ease;
+}
+#view-home #stats-summary .stat-card:hover .ehx-kpi-arrow {
+  opacity: 0.9;
+  transform: translateX(0);
+}
+#view-home .stat-number {
+  font-size: clamp(22px, 2.2vw, 27px) !important;
+  font-weight: 900 !important;
+  color: var(--ehx-text) !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.02em !important;
+  font-variant-numeric: tabular-nums !important;
+}
+#view-home .stat-label {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: var(--ehx-muted) !important;
+  line-height: 1.35 !important;
+}
+.ehx-kpi-sub {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--kpi-color, var(--ehx-muted));
+  opacity: 0.88;
+}
+
+/* Usage comparison cards */
+#view-home #home-usage-section {
+  background: var(--ehx-surface);
+  border: 1px solid var(--ehx-border);
+  border-radius: var(--ehx-radius);
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--ehx-shadow-sm);
+}
+#view-home #home-usage-note {
+  font-size: 11.5px !important;
+  color: var(--ehx-muted) !important;
+  background: var(--ehx-surface-2);
+  border: 1px solid var(--ehx-border);
+  border-radius: 10px;
+  padding: 7px 12px;
+  margin: 8px 0 12px !important;
+}
+#view-home #home-usage-cards {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) !important;
+  gap: 12px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.home-usage-delta {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  align-self: flex-start !important;
+  margin-top: 4px !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+}
+.ehx-delta-up {
+  background: var(--ehx-emerald-soft) !important;
+  color: var(--ehx-emerald) !important;
+}
+.ehx-delta-down {
+  background: var(--ehx-crimson-soft) !important;
+  color: var(--ehx-crimson) !important;
+}
+
+/* ═══════════ Fleet Health Segmented Bar Card ═══════════ */
+#ems-home-health-card {
+  background: var(--ehx-surface);
+  border: 1px solid var(--ehx-border);
+  border-radius: var(--ehx-radius);
+  padding: 15px 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--ehx-shadow-sm);
+}
+.ehx-health-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 11px;
+  flex-wrap: wrap;
+}
+.ehx-health-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ehx-text);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.ehx-health-total {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ehx-primary);
+  background: var(--ehx-primary-soft);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.ehx-health-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--ehx-surface-3);
+  gap: 2px;
+  margin-bottom: 11px;
+}
+.ehx-health-seg {
+  height: 100%;
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  min-width: 0;
+}
+.ehx-health-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+.ehx-health-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  color: var(--ehx-text-2);
+  font-weight: 700;
+  background: var(--ehx-surface-2);
+  border: 1px solid var(--ehx-border);
+  border-radius: 10px;
+  padding: 6px 9px;
+}
+.ehx-health-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.ehx-health-num {
+  margin-inline-start: auto;
+  font-weight: 900;
+  color: var(--ehx-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ═══════════ Main Layout Grid ═══════════ */
+#view-home .home-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 330px !important;
+  gap: 16px !important;
+  align-items: start !important;
+}
+@media (max-width: 1180px) {
+  #view-home .home-layout {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ═══════════ Chart Cards & Section Headings ═══════════ */
+#view-home .hdash-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  flex-wrap: wrap !important;
+  margin-bottom: 10px !important;
+}
+#view-home .section-title {
+  font-size: 14.5px !important;
+  font-weight: 800 !important;
+  color: var(--ehx-text) !important;
+  letter-spacing: -0.01em !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+}
+#view-home .hdash-period {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: var(--ehx-muted) !important;
+  background: var(--ehx-surface) !important;
+  border: 1px solid var(--ehx-border) !important;
+  padding: 4px 11px !important;
+  border-radius: 999px !important;
+}
+#view-home .hdash-section {
+  background: transparent !important;
+  padding: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+#view-home .hdash-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+}
+@media (max-width: 720px) {
+  #view-home .hdash-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+#view-home .hdash-card {
+  background: var(--ehx-surface) !important;
+  border: 1px solid var(--ehx-border) !important;
+  border-radius: var(--ehx-radius) !important;
+  padding: 16px !important;
+  box-shadow: var(--ehx-shadow-md) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+}
+#view-home .hdash-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ehx-shadow-lg) !important;
+  border-color: var(--ehx-border-strong) !important;
+}
+#view-home .hdash-card.wide {
+  grid-column: span 2;
+}
+@media (max-width: 720px) {
+  #view-home .hdash-card.wide { grid-column: span 1; }
+}
+#view-home .hdash-card-head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  padding-bottom: 10px !important;
+  border-bottom: 1px solid var(--ehx-border) !important;
+}
+#view-home .hdash-ico {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 15px !important;
+  background: var(--ehx-surface-3) !important;
+  border: 1px solid var(--ehx-border) !important;
+  flex-shrink: 0 !important;
+}
+#view-home .hdash-card.c-hours .hdash-ico { background: var(--ehx-primary-soft) !important; border-color: rgba(2,132,199,.18) !important; }
+#view-home .hdash-card.c-cost  .hdash-ico { background: var(--ehx-indigo-soft) !important; border-color: rgba(79,70,229,.18) !important; }
+#view-home .hdash-card.c-split .hdash-ico { background: var(--ehx-primary-soft) !important; border-color: rgba(2,132,199,.18) !important; }
+#view-home .hdash-card.c-fleet .hdash-ico { background: var(--ehx-emerald-soft) !important; border-color: rgba(5,150,105,.18) !important; }
+#view-home .hdash-card.c-fuel  .hdash-ico { background: var(--ehx-amber-soft) !important; border-color: rgba(217,119,6,.20) !important; }
+#view-home .hdash-card.c-top   .hdash-ico { background: var(--ehx-indigo-soft) !important; border-color: rgba(79,70,229,.18) !important; }
+#view-home .hdash-card.c-maint .hdash-ico { background: var(--ehx-emerald-soft) !important; border-color: rgba(5,150,105,.18) !important; }
+
+#view-home .hdash-title {
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  color: var(--ehx-text) !important;
+  flex: 1;
+}
+#view-home .hdash-kpi {
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  color: var(--ehx-primary) !important;
+  background: var(--ehx-primary-soft) !important;
+  border: 1px solid rgba(2, 132, 199, 0.16) !important;
+  padding: 3px 10px !important;
+  border-radius: 999px !important;
+  white-space: nowrap;
+}
+#view-home .hdash-body {
+  position: relative !important;
+  height: 225px !important;
+  min-height: 205px !important;
+  width: 100% !important;
+}
+#view-home .hdash-card.c-top .hdash-body {
+  height: 280px !important;
+}
+#view-home .hdash-more {
+  align-self: flex-end !important;
+  background: var(--ehx-surface-2) !important;
+  color: var(--ehx-primary) !important;
+  border: 1px solid var(--ehx-border) !important;
+  border-radius: 999px !important;
+  padding: 5px 14px !important;
+  font-family: inherit !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  transition: all 0.18s ease !important;
+}
+#view-home .hdash-more:hover {
+  background: var(--ehx-primary-soft) !important;
+  border-color: rgba(2, 132, 199, 0.30) !important;
+  transform: translateX(-2px);
+}
+#view-home .hdash-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ehx-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  background: var(--ehx-surface-2);
+  border-radius: 12px;
+  border: 1px dashed var(--ehx-border-strong);
+}
+
+/* ═══════════ Side Panels: Quick Actions & Page Launcher ═══════════ */
+#view-home .home-side {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+}
+#view-home .home-panel,
+#view-home .home-sections {
+  background: var(--ehx-surface) !important;
+  border: 1px solid var(--ehx-border) !important;
+  border-radius: var(--ehx-radius) !important;
+  padding: 16px !important;
+  box-shadow: var(--ehx-shadow-md) !important;
+  margin: 0 !important;
+}
+#view-home .home-quick-actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 9px !important;
+  margin-top: 10px !important;
+}
+#view-home .home-quick-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 9px !important;
+  padding: 11px 11px !important;
+  border-radius: 13px !important;
+  border: 1px solid var(--ehx-border) !important;
+  background: var(--ehx-surface-2) !important;
+  color: var(--ehx-text) !important;
+  font-family: inherit !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  text-align: start !important;
+  box-shadow: none !important;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  position: relative;
+  overflow: hidden;
+}
+#view-home .home-quick-btn .qi {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 9px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 15px !important;
+  flex-shrink: 0 !important;
+  background: var(--qa-soft, var(--ehx-primary-soft)) !important;
+  transition: transform 0.2s ease !important;
+}
+#view-home .home-quick-btn:hover {
+  transform: translateY(-2px) !important;
+  background: var(--ehx-surface) !important;
+  border-color: var(--qa-color, var(--ehx-primary)) !important;
+  box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.14) !important;
+}
+#view-home .home-quick-btn:hover .qi {
+  transform: scale(1.10);
+}
+#view-home .home-quick-btn:active {
+  transform: scale(0.97) !important;
+}
+#view-home .home-quick-btn.ehx-qa-primary {
+  grid-column: span 2;
+  background: linear-gradient(135deg, #0b192c 0%, #0e3a5c 100%) !important;
+  color: #ffffff !important;
+  border-color: rgba(56, 189, 248, 0.28) !important;
+  box-shadow: 0 8px 20px -8px rgba(11, 25, 44, 0.45) !important;
+}
+#view-home .home-quick-btn.ehx-qa-primary .qi {
+  background: rgba(56, 189, 248, 0.20) !important;
+}
+#view-home .home-quick-btn.ehx-qa-primary:hover {
+  background: linear-gradient(135deg, #0f2540 0%, #0284c7 100%) !important;
+}
+.ehx-qa-refresh { --qa-color: #0284c7; --qa-soft: rgba(2,132,199,.12); }
+.ehx-qa-ai      { --qa-color: #4f46e5; --qa-soft: rgba(79,70,229,.12); }
+.ehx-qa-report  { --qa-color: #0891b2; --qa-soft: rgba(8,145,178,.12); }
+.ehx-qa-exec    { --qa-color: #0ea5e9; --qa-soft: rgba(14,165,233,.14); }
+.ehx-qa-data    { --qa-color: #64748b; --qa-soft: rgba(100,116,139,.14); }
+.ehx-qa-brief   { --qa-color: #059669; --qa-soft: rgba(5,150,105,.12); }
+.ehx-qa-tools   { --qa-color: #d97706; --qa-soft: rgba(217,119,6,.13); }
+
+/* ═══════════ Section / Page Launcher Tiles (App Grid) ═══════════ */
+#view-home #home-app-grid.app-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin-top: 12px !important;
+}
+@media (max-width: 480px) {
+  #view-home #home-app-grid.app-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+}
+#view-home .app-tile {
+  background: var(--ehx-surface-2) !important;
+  border: 1px solid var(--ehx-border) !important;
+  border-radius: 15px !important;
+  padding: 13px 6px 11px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 7px !important;
+  cursor: pointer !important;
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+#view-home .app-tile:hover {
+  transform: translateY(-3px) !important;
+  background: var(--ehx-surface) !important;
+  border-color: var(--ehx-border-strong) !important;
+  box-shadow: var(--ehx-shadow-md) !important;
+}
+#view-home .app-tile-icon {
+  width: 46px !important;
+  height: 46px !important;
+  border-radius: 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 21px !important;
+  box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.26) !important;
+  position: relative !important;
+  transition: transform 0.22s ease !important;
+}
+#view-home .app-tile:hover .app-tile-icon {
+  transform: scale(1.07);
+}
+#view-home .app-tile-badge {
+  position: absolute !important;
+  top: -6px !important;
+  inset-inline-end: -6px !important;
+  min-width: 20px !important;
+  height: 20px !important;
+  padding: 0 5px !important;
+  border-radius: 999px !important;
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  font-size: 10px !important;
+  font-weight: 900 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 2px solid var(--ehx-surface) !important;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.40) !important;
+}
+#view-home .app-tile-label {
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  color: var(--ehx-text) !important;
+  text-align: center !important;
+  line-height: 1.25 !important;
+}
+
+/* ═══════════ Theme-aware HR Section Card ═══════════ */
+.ehx-hr-card {
+  background: var(--ehx-surface);
+  border: 1px solid var(--ehx-border);
+  border-radius: var(--ehx-radius);
+  padding: 15px 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--ehx-shadow-sm);
+}
+.ehx-hr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+.ehx-hr-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ehx-text);
+}
+.ehx-hr-btn {
+  border: 1px solid var(--ehx-border);
+  background: var(--ehx-surface-2);
+  color: var(--ehx-primary);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.18s ease;
+}
+.ehx-hr-btn:hover {
+  background: var(--ehx-primary-soft);
+}
+.ehx-hr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 9px;
+}
+.ehx-hr-tile {
+  cursor: pointer;
+  background: var(--hr-soft, var(--ehx-surface-2));
+  border: 1px solid var(--hr-border, var(--ehx-border));
+  border-radius: 13px;
+  padding: 11px 8px;
+  text-align: center;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.ehx-hr-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ehx-shadow-sm);
+}
+.ehx-hr-val {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--hr-color, var(--ehx-text));
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.ehx-hr-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ehx-text-2);
+  margin-top: 3px;
+}
+
+/* Report reminder banner dark-mode polish */
+#report-reminder-banner > div {
+  border-radius: 14px !important;
+  box-shadow: var(--ehx-shadow-sm) !important;
+}
+</style>
+
 </head>
 <body>
 <!-- ═══════════════════════════════════════════════════════════════════════
@@ -4548,7 +5586,7 @@ html[data-theme="dark"] .ems-rcard-save:not(.is-update) {
   <div class="page-topbar"><div class="page-topbar-title"><span id="header-title">📊 لوحة القيادة</span><span id="sync-status-placeholder" style="display:none"></span></div><div class="page-topbar-actions"><span id="conn-indicator" title="حالة الاتصال">🔴</span><button id="global-search-toggle" class="ems-topbar-search-pill" title="بحث سريع وأوامر (Ctrl+K)"><span>🔍</span><span class="ems-search-pill-text">بحث سريع...</span><kbd class="ems-kbd">Ctrl+K</kbd></button><button id="ems-briefing-btn" onclick="window.openDailyBriefingModal && window.openDailyBriefingModal()" title="ملخص الوردية اليومي">📋</button><button id="ems-toolkit-btn" onclick="window.openSiteToolkitModal && window.openSiteToolkitModal()" title="أدوات الموقع السريعة">🧮</button><button id="kiosk-mode-btn" title="شاشة الإدارة">🖥️</button><button id="export-pdf-btn" title="تصدير PDF">📄</button><button id="notif-settings-btn" title="الإشعارات">🔔</button></div></div><div class="page-topbar-sync" id="sync-status">جاري الاتصال...</div>
   <div id="alert-bar" style="display:none"></div>
   
-  <div id="view-home"><div class="dash-hero"><div class="dash-hero-deco"><svg viewBox="0 0 24 24"><use href="#ic-crane"/></svg></div><div class="dash-hero-text"><div class="dash-hero-eyebrow">Equipment Maintenance Service</div><div class="dash-hero-title"><span class="i18n-label" data-en="Dashboard" data-ar="لوحة القيادة"></span></div><div class="dash-hero-sub"><span class="i18n-label" data-en="Real-time tracking of equipment, maintenance, and fuel status across all sites." data-ar="متابعة حالة المعدات والصيانة والوقود لحظة بلحظة عبر جميع المواقع."></span></div></div><div class="dash-hero-art"><svg viewBox="0 0 24 24"><use href="#ic-gauge"/></svg></div></div><div id="report-reminder-banner"></div><div class="stats-row" id="stats-summary"></div><div class="home-layout"><div class="home-main"><div id="home-hr-section"></div><div id="home-usage-section"><div class="hdash-head"><div class="section-title">📊 <span class="i18n-label" data-en="Equipment Usage: Owned vs Rented" data-ar="استخدام المعدات: الملك والإيجار"></span></div></div><div id="home-usage-note"></div><div class="stats-row" id="home-usage-cards"></div></div><div class="hdash-section" id="home-dash-section"><div class="hdash-head"><div class="section-title">📈 <span class="i18n-label" data-en="Interactive Dashboard" data-ar="لوحة التحكم التفاعلية"></span></div><span class="hdash-period" id="home-dash-period"></span></div><div class="hdash-grid"><div class="hdash-card solo c-hours"><div class="hdash-card-head"><span class="hdash-ico">⏱️</span><span class="hdash-title">ساعات التشغيل</span></div><div class="hdash-body"><canvas id="chart-home-hours"></canvas></div></div><div class="hdash-card solo c-cost"><div class="hdash-card-head"><span class="hdash-ico">💰</span><span class="hdash-title">تكلفة الإيجار</span></div><div class="hdash-body"><canvas id="chart-home-cost"></canvas></div></div><div class="hdash-card c-split"><div class="hdash-card-head"><span class="hdash-ico">🥧</span><span class="hdash-title">ملك مقابل إيجار</span></div><div class="hdash-body"><canvas id="chart-home-split"></canvas></div></div><div class="hdash-card c-fleet"><div class="hdash-card-head"><span class="hdash-ico">🥧</span><span class="hdash-title">حالة المعدات</span><span class="hdash-kpi" id="hdash-kpi-fleet"></span></div><div class="hdash-body"><canvas id="home-chart-fleet"></canvas></div></div><div class="hdash-card wide c-fuel"><div class="hdash-card-head"><span class="hdash-ico">⛽</span><span class="hdash-title">اتجاه الوقود — نفس الفترة من آخر 6 دورات</span><span class="hdash-kpi" id="hdash-kpi-fuel"></span></div><div class="hdash-body"><canvas id="home-chart-fuel"></canvas></div><button class="hdash-more" onclick="switchView('fuel')">التفاصيل ‹</button></div><div class="hdash-card wide c-top"><div class="hdash-card-head"><span class="hdash-ico">🏆</span><span class="hdash-title">أعلى 10 معدات استخدامًا</span><span class="hdash-kpi" id="hdash-kpi-top"></span></div><div class="hdash-body" id="home-chart-top-wrap"><canvas id="home-chart-top"></canvas></div><button class="hdash-more" onclick="switchView('analytics')">كل التحليلات ‹</button></div><div class="hdash-card wide c-maint"><div class="hdash-card-head"><span class="hdash-ico">🔧</span><span class="hdash-title">الصيانات المكتملة — نفس الفترة</span><span class="hdash-kpi" id="hdash-kpi-maint"></span></div><div class="hdash-body"><canvas id="home-chart-maint"></canvas></div><button class="hdash-more" onclick="switchView('maintenance')">التفاصيل ‹</button></div></div></div></div><div class="home-side"><div class="home-panel home-quick"><div class="hdash-head"><div class="section-title">⚡ <span class="i18n-label" data-en="Quick Actions" data-ar="إجراءات سريعة"></span></div></div><div class="home-quick-actions"><button id="force-refresh-btn" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">🔄</span><span class="i18n-label" data-en="Refresh" data-ar="تحديث البيانات"></span></button><button id="ai-analysis-btn" onclick="openAiAnalysisModal()" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">🤖</span><span class="i18n-label" data-en="AI Analysis" data-ar="تحليل ذكي AI"></span></button><button onclick="openAiReportModal()" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">🤖</span><span class="i18n-label" data-en="AI Report" data-ar="تقرير AI"></span></button><button onclick="openExecutiveDashboard()" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">📊</span><span class="i18n-label" data-en="Executive" data-ar="لوحة تنفيذية"></span></button><button id="data-manager-btn" onclick="openDataManagerModal()" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">🗑️</span><span class="i18n-label" data-en="Data & Storage" data-ar="البيانات والمساحة"></span></button><button id="ems-home-briefing-btn" onclick="window.openDailyBriefingModal && window.openDailyBriefingModal()" class="home-quick-btn ems-qa-highlight"><span class="qi">📋</span><span class="i18n-label" data-en="Shift Briefing" data-ar="ملخص الوردية"></span></button><button id="ems-home-toolkit-btn" onclick="window.openSiteToolkitModal && window.openSiteToolkitModal()" class="home-quick-btn ems-qa-highlight"><span class="qi">🧮</span><span class="i18n-label" data-en="Site Tools" data-ar="أدوات الموقع"></span></button></div></div><div class="section home-sections"><div class="section-title">📂 <span class="i18n-label" data-en="Sections" data-ar="الأقسام"></span></div><div id="home-app-grid" class="app-grid"></div></div></div></div></div>
+  <div id="view-home"><div class="dash-hero"><div class="dash-hero-deco"><svg viewBox="0 0 24 24"><use href="#ic-crane"/></svg></div><div class="dash-hero-text"><div class="ehx-hero-meta"><span class="ehx-hero-eyebrow-pill">⚙️ Equipment Management System</span><span class="ehx-hero-clock-pill" id="ehx-live-clock">🕒 —</span></div><div class="dash-hero-title"><span class="i18n-label" data-en="Dashboard" data-ar="لوحة القيادة التنفيذية"></span></div><div class="dash-hero-sub"><span class="i18n-label" data-en="Real-time tracking of equipment, maintenance, and fuel status across all sites." data-ar="متابعة شاملة لحالة الأسطول والصيانة والوقود ومؤشرات الأداء لحظة بلحظة عبر جميع المواقع."></span></div></div><div class="ehx-hero-side"><div class="ehx-readiness-card"><div class="ehx-readiness-ring" id="ehx-hero-ring" style="--ehx-pct:0%"><span id="ehx-hero-pct">—</span></div><div class="ehx-readiness-info"><span class="ehx-readiness-label">جاهزية الأسطول الحالية</span><span class="ehx-readiness-value" id="ehx-hero-readiness-txt">جاري الحساب...</span></div></div><div class="ehx-hero-btns"><button type="button" class="ehx-hero-btn ehx-hero-btn-primary" onclick="openExecutiveDashboard()">📊 اللوحة التنفيذية</button><button type="button" class="ehx-hero-btn" onclick="window.openDailyBriefingModal && window.openDailyBriefingModal()">📋 ملخص الوردية</button><button type="button" class="ehx-hero-btn" onclick="toggleGlobalSearch()">🔍 بحث</button></div></div><div class="dash-hero-art"><svg viewBox="0 0 24 24"><use href="#ic-gauge"/></svg></div></div><div id="report-reminder-banner"></div><div id="ems-home-alerts-strip"></div><div class="stats-row" id="stats-summary"></div><div class="home-layout"><div class="home-main"><div id="ems-home-health-card"></div><div id="home-hr-section"></div><div id="home-usage-section"><div class="hdash-head"><div class="section-title">📊 <span class="i18n-label" data-en="Equipment Usage: Owned vs Rented" data-ar="استخدام المعدات: الملك والإيجار"></span></div></div><div id="home-usage-note"></div><div class="stats-row" id="home-usage-cards"></div></div><div class="hdash-section" id="home-dash-section"><div class="hdash-head"><div class="section-title">📈 <span class="i18n-label" data-en="Interactive Dashboard" data-ar="التحليلات والرسومات البيانية التفاعلية"></span></div><span class="hdash-period" id="home-dash-period"></span></div><div class="hdash-grid"><div class="hdash-card solo c-hours"><div class="hdash-card-head"><span class="hdash-ico">⏱️</span><span class="hdash-title">مقارنة ساعات التشغيل</span></div><div class="hdash-body"><canvas id="chart-home-hours"></canvas></div></div><div class="hdash-card solo c-cost"><div class="hdash-card-head"><span class="hdash-ico">💰</span><span class="hdash-title">مقارنة تكلفة الإيجار</span></div><div class="hdash-body"><canvas id="chart-home-cost"></canvas></div></div><div class="hdash-card c-split"><div class="hdash-card-head"><span class="hdash-ico">🍩</span><span class="hdash-title">توزيع الملك مقابل الإيجار</span></div><div class="hdash-body"><canvas id="chart-home-split"></canvas></div></div><div class="hdash-card c-fleet"><div class="hdash-card-head"><span class="hdash-ico">🛡️</span><span class="hdash-title">توزيع حالة الأسطول</span><span class="hdash-kpi" id="hdash-kpi-fleet"></span></div><div class="hdash-body"><canvas id="home-chart-fleet"></canvas></div></div><div class="hdash-card wide c-fuel"><div class="hdash-card-head"><span class="hdash-ico">⛽</span><span class="hdash-title">اتجاه استهلاك وتكلفة الوقود — آخر 6 دورات</span><span class="hdash-kpi" id="hdash-kpi-fuel"></span></div><div class="hdash-body"><canvas id="home-chart-fuel"></canvas></div><button class="hdash-more" onclick="switchView('fuel')">تفاصيل الوقود ‹</button></div><div class="hdash-card wide c-top"><div class="hdash-card-head"><span class="hdash-ico">🏆</span><span class="hdash-title">أعلى 10 معدات تشغيلًا في الدورة</span><span class="hdash-kpi" id="hdash-kpi-top"></span></div><div class="hdash-body" id="home-chart-top-wrap"><canvas id="home-chart-top"></canvas></div><button class="hdash-more" onclick="switchView('analytics')">كل التحليلات ‹</button></div><div class="hdash-card wide c-maint"><div class="hdash-card-head"><span class="hdash-ico">🔧</span><span class="hdash-title">الصيانات المكتملة — آخر 6 دورات</span><span class="hdash-kpi" id="hdash-kpi-maint"></span></div><div class="hdash-body"><canvas id="home-chart-maint"></canvas></div><button class="hdash-more" onclick="switchView('maintenance')">تفاصيل الصيانة ‹</button></div></div></div></div><div class="home-side"><div class="home-panel home-quick"><div class="hdash-head"><div class="section-title">⚡ <span class="i18n-label" data-en="Quick Actions" data-ar="أدوات التحكم السريعة"></span></div></div><div class="home-quick-actions"><button onclick="openExecutiveDashboard()" class="home-quick-btn ehx-qa-primary ehx-qa-exec"><span class="qi">📊</span><span class="i18n-label" data-en="Executive Dashboard" data-ar="لوحة مؤشرات المديرين"></span></button><button id="force-refresh-btn" class="home-quick-btn ehx-qa-refresh"><span class="qi">🔄</span><span class="i18n-label" data-en="Refresh" data-ar="تحديث البيانات"></span></button><button id="ems-home-briefing-btn" onclick="window.openDailyBriefingModal && window.openDailyBriefingModal()" class="home-quick-btn ehx-qa-brief"><span class="qi">📋</span><span class="i18n-label" data-en="Shift Briefing" data-ar="ملخص الوردية"></span></button><button id="ai-analysis-btn" onclick="openAiAnalysisModal()" class="home-quick-btn ehx-qa-ai"><span class="qi">🧠</span><span class="i18n-label" data-en="AI Analysis" data-ar="تحليل ذكي AI"></span></button><button onclick="openAiReportModal()" class="home-quick-btn ehx-qa-report"><span class="qi">🤖</span><span class="i18n-label" data-en="AI Report" data-ar="تقرير AI"></span></button><button id="ems-home-toolkit-btn" onclick="window.openSiteToolkitModal && window.openSiteToolkitModal()" class="home-quick-btn ehx-qa-tools"><span class="qi">🧮</span><span class="i18n-label" data-en="Site Tools" data-ar="أدوات الموقع"></span></button><button id="data-manager-btn" onclick="openDataManagerModal()" class="home-quick-btn ehx-qa-data"><span class="qi">🗄️</span><span class="i18n-label" data-en="Data & Storage" data-ar="البيانات والمساحة"></span></button></div></div><div class="section home-sections"><div class="section-title">📂 <span class="i18n-label" data-en="Sections" data-ar="أقسام وصفحات النظام"></span></div><div id="home-app-grid" class="app-grid"></div></div></div></div></div>
   <div id="view-sites" style="display:none"><div style="padding:14px">
     <div class="search-box"><span>🔍</span><input type="text" id="search-site" placeholder="بحث باسم الموقع..."></div>
     <div style="display:flex;gap:8px;margin-bottom:10px">
@@ -13849,22 +14887,22 @@ function renderHomeHrSection() {
     var open = Object.keys(recs).filter(function(k) { return qr(k) && !recs[k].endAt && !away(k); }).length;
     var pending = (empAttRequests || []).filter(function(r) { return r.status === 'pending'; }).length;
     if (!emps.length && !Object.keys(recs).length && !pending) { el.innerHTML = ''; return; }
-    var tile = function(label, val, color, bg, act) {
-        return '<div onclick="' + act + '" style="cursor:pointer;background:' + bg + ';border-radius:14px;padding:12px 6px;text-align:center">' +
-            '<div style="font-size:22px;font-weight:800;color:' + color + ';line-height:1.2">' + val + '</div>' +
-            '<div style="font-size:11.5px;font-weight:700;color:#475569;margin-top:3px">' + label + '</div></div>';
+    var tile = function(label, val, color, soft, border, act) {
+        return '<div class="ehx-hr-tile" onclick="' + act + '" style="--hr-color:' + color + ';--hr-soft:' + soft + ';--hr-border:' + border + '">' +
+            '<div class="ehx-hr-val">' + val + '</div>' +
+            '<div class="ehx-hr-lbl">' + label + '</div></div>';
     };
     el.innerHTML =
-        '<div style="background:#fff;border:1px solid #e6ecf5;border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 2px 10px rgba(15,42,94,.06)">' +
-        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">' +
-        '<div style="font-size:14px;font-weight:800;color:#0d1b2a">👥 الموارد البشرية — حضور اليوم</div>' +
-        '<button onclick="openEmployeeAttendanceModal()" style="border:none;background:#eef2f8;color:#334155;border-radius:20px;padding:5px 12px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit">التفاصيل ←</button></div>' +
-        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px">' +
-        tile('✅ سجّلوا', registered.length + ' / ' + emps.length, '#065f46', '#d1fae5', 'openEmployeeAttendanceModal()') +
-        tile('❌ لم يسجّلوا', missing.length, '#991b1b', '#fee2e2', 'openEmployeeAttendanceModal()') +
-        tile('🏖️ إجازة / غياب', awayList.length, '#155e75', '#cffafe', 'openEmployeeAttendanceModal()') +
-        tile('⏳ لم ينصرفوا', open, '#92400e', '#fef3c7', 'openEmployeeAttendanceModal()') +
-        tile('📥 طلبات معلّقة', pending, '#3730a3', '#e0e7ff', 'openEmpAttRequestsModal()') + '</div>' +
+        '<div class="ehx-hr-card">' +
+        '<div class="ehx-hr-head">' +
+        '<div class="ehx-hr-title">👥 الموارد البشرية — حضور اليوم</div>' +
+        '<button class="ehx-hr-btn" onclick="openEmployeeAttendanceModal()">عرض التفاصيل ‹</button></div>' +
+        '<div class="ehx-hr-grid">' +
+        tile('✅ سجّلوا حضور', registered.length + ' / ' + emps.length, 'var(--ehx-emerald)', 'var(--ehx-emerald-soft)', 'rgba(5,150,105,.20)', 'openEmployeeAttendanceModal()') +
+        tile('❌ لم يسجّلوا', missing.length, 'var(--ehx-crimson)', 'var(--ehx-crimson-soft)', 'rgba(220,38,38,.20)', 'openEmployeeAttendanceModal()') +
+        tile('🏖️ إجازة / غياب', awayList.length, 'var(--ehx-primary)', 'var(--ehx-primary-soft)', 'rgba(2,132,199,.20)', 'openEmployeeAttendanceModal()') +
+        tile('⏳ لم ينصرفوا', open, 'var(--ehx-amber)', 'var(--ehx-amber-soft)', 'rgba(217,119,6,.22)', 'openEmployeeAttendanceModal()') +
+        tile('📥 طلبات معلّقة', pending, 'var(--ehx-indigo)', 'var(--ehx-indigo-soft)', 'rgba(79,70,229,.20)', 'openEmpAttRequestsModal()') + '</div>' +
         '</div>';
 }
 
@@ -25880,11 +26918,11 @@ function computeHomeUsageComparison(equipmentList) {
 
 // نسبة التغيّر % بشكل نص جاهز للعرض (▲/▼) مع لون مناسب
 function homeUsageDeltaHtml(cur, prev) {
-    if (!prev) return cur > 0 ? '<span class="home-usage-delta" style="color:var(--success)">▲ جديد</span>' : '';
+    if (!prev) return cur > 0 ? '<span class="home-usage-delta ehx-delta-up">▲ جديد هذا الشهر</span>' : '';
     var pct = ((cur - prev) / prev) * 100;
     var up = pct >= 0;
-    var color = up ? 'var(--success)' : 'var(--danger)';
-    return '<span class="home-usage-delta" style="color:' + color + '">' + (up ? '▲' : '▼') + ' ' + Math.abs(pct).toFixed(0) + '% عن نفس المدة من الدورة اللي فاتت</span>';
+    var cls = up ? 'ehx-delta-up' : 'ehx-delta-down';
+    return '<span class="home-usage-delta ' + cls + '">' + (up ? '▲' : '▼') + ' ' + Math.abs(pct).toFixed(1) + '% عن الدورة السابقة</span>';
 }
 
 var homeChartInstances = {};
@@ -25917,7 +26955,7 @@ var PRO_TRACK = {
     beforeDatasetsDraw: function(ch, args, o) {
         if (!o || !o.enabled) return;
         var m = ch.getDatasetMeta(0), a = ch.chartArea, ctx = ch.ctx;
-        ctx.save(); ctx.fillStyle = '#f1f5f9';
+        ctx.save(); ctx.fillStyle = document.documentElement.getAttribute('data-theme') === 'dark' ? 'rgba(148,163,184,0.12)' : '#f1f5f9';
         m.data.forEach(function(b) {
             var h = b.height, y = b.y - h / 2;
             if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(a.left, y, a.right - a.left, h, h / 2); ctx.fill(); }
@@ -26064,31 +27102,58 @@ function renderHomeUsageChartsInner(equipmentList) {
     var _numClr = document.documentElement.getAttribute('data-theme') === 'dark' ? '#ffffff' : '#000000';
     var hoursCanvas = document.getElementById('chart-home-hours');
     if (hoursCanvas) {
+        var _dkU = document.documentElement.getAttribute('data-theme') === 'dark';
+        var _tU = _dkU ? '#cbd5e1' : '#334155';
+        var _gU = _dkU ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.06)';
         homeChartInstances.hours = new Chart(hoursCanvas, {
             type: 'bar',
             data: {
-                labels: ['معدات الملك 🔑', 'معدات الإيجار 📋'],
+                labels: ['معدات الملك', 'معدات الإيجار'],
                 datasets: [
-                    { label: 'الفترة الحالية', data: [Math.round(data.owned.cur), Math.round(data.rented.curHours)], backgroundColor: '#0284c7', borderRadius: 8 },
-                    { label: 'نفس المدة من الدورة اللي فاتت', data: [Math.round(data.owned.prev), Math.round(data.rented.prevHours)], backgroundColor: '#94a3b8', borderRadius: 8 }
+                    { label: 'الفترة الحالية', data: [Math.round(data.owned.cur), Math.round(data.rented.curHours)], backgroundColor: '#0284c7', borderRadius: 8, maxBarThickness: 38 },
+                    { label: 'الدورة السابقة', data: [Math.round(data.owned.prev), Math.round(data.rented.prevHours)], backgroundColor: _dkU ? '#475569' : '#cbd5e1', borderRadius: 8, maxBarThickness: 38 }
                 ]
             },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Cairo', size: 10 }, boxWidth: 10, padding: 6 } } }, scales: { y: { beginAtZero: true, ticks: { color: _numClr, font: { size: 10 } } }, x: { ticks: { color: _numClr, font: { size: 10 } } } } }
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { position: 'bottom', labels: { color: _tU, font: { family: 'Cairo', size: 11, weight: '600' }, usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 12 } },
+                    tooltip: { backgroundColor: '#0f172a', cornerRadius: 10, padding: 11, callbacks: { label: function(c) { return ' ' + c.dataset.label + ': ' + formatNumber(c.parsed.y) + ' ساعة'; } } }
+                },
+                scales: {
+                    y: { beginAtZero: true, border: { display: false }, grid: { color: _gU, drawTicks: false }, ticks: { color: _tU, font: { family: 'Cairo', size: 10.5 }, padding: 6 } },
+                    x: { border: { display: false }, grid: { display: false }, ticks: { color: _tU, font: { family: 'Cairo', size: 11, weight: '700' }, padding: 4 } }
+                }
+            }
         });
     }
 
     var costCanvas = document.getElementById('chart-home-cost');
     if (costCanvas) {
+        var _dkC = document.documentElement.getAttribute('data-theme') === 'dark';
+        var _tC = _dkC ? '#cbd5e1' : '#334155';
+        var _gC = _dkC ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.06)';
         homeChartInstances.cost = new Chart(costCanvas, {
             type: 'bar',
             data: {
-                labels: ['تكلفة معدات الإيجار'],
+                labels: ['تكلفة الإيجار (ج.م)'],
                 datasets: [
-                    { label: 'الفترة الحالية', data: [Math.round(data.rented.curCost)], backgroundColor: '#075985', borderRadius: 8 },
-                    { label: 'نفس المدة من الدورة اللي فاتت', data: [Math.round(data.rented.prevCost)], backgroundColor: '#94a3b8', borderRadius: 8 }
+                    { label: 'الفترة الحالية', data: [Math.round(data.rented.curCost)], backgroundColor: '#4f46e5', borderRadius: 8, maxBarThickness: 32 },
+                    { label: 'الدورة السابقة', data: [Math.round(data.rented.prevCost)], backgroundColor: _dkC ? '#475569' : '#cbd5e1', borderRadius: 8, maxBarThickness: 32 }
                 ]
             },
-            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Cairo', size: 10 }, boxWidth: 10, padding: 6 } } }, scales: { x: { beginAtZero: true, ticks: { color: _numClr, font: { size: 10 } } }, y: { ticks: { color: _numClr, font: { size: 10 } } } } }
+            options: {
+                indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { color: _tC, font: { family: 'Cairo', size: 11, weight: '600' }, usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 12 } },
+                    tooltip: { backgroundColor: '#0f172a', cornerRadius: 10, padding: 11, callbacks: { label: function(c) { return ' ' + c.dataset.label + ': ' + formatNumber(c.parsed.x) + ' ج.م'; } } }
+                },
+                scales: {
+                    x: { beginAtZero: true, border: { display: false }, grid: { color: _gC, drawTicks: false }, ticks: { color: _tC, font: { family: 'Cairo', size: 10.5 }, callback: function(v) { return v >= 1000 ? Math.round(v/1000) + 'k' : v; } } },
+                    y: { border: { display: false }, grid: { display: false }, ticks: { color: _tC, font: { family: 'Cairo', size: 11, weight: '700' } } }
+                }
+            }
         });
     }
 
@@ -26115,17 +27180,25 @@ function renderHomeUsageChartsInner(equipmentList) {
                 ctx.restore();
             }
         };
+        var _dkS = document.documentElement.getAttribute('data-theme') === 'dark';
+        var _tS = _dkS ? '#cbd5e1' : '#334155';
         homeChartInstances.split = new Chart(splitCanvas, {
             type: 'doughnut',
             data: {
-                labels: ['ساعات الملك 🔑', 'ساعات الإيجار 📋'],
-                datasets: [{ data: [Math.round(data.owned.cur), Math.round(data.rented.curHours)], backgroundColor: ['#0284c7', '#075985'], borderWidth: 2, borderColor: '#fff' }]
+                labels: ['ساعات الملك', 'ساعات الإيجار'],
+                datasets: [{ data: [Math.round(data.owned.cur), Math.round(data.rented.curHours)], backgroundColor: ['#0284c7', '#4f46e5'], borderWidth: 3, borderColor: _dkS ? '#111827' : '#ffffff', hoverOffset: 6 }]
             },
-            options: { responsive: true, maintainAspectRatio: false, cutout: '74%', plugins: { legend: { position: 'bottom', labels: { font: { family: 'Cairo', size: 10 }, boxWidth: 10, padding: 6 } }, tooltip: { callbacks: { label: function(ctx) {
-                var total = ctx.dataset.data.reduce(function(s, v) { return s + (v || 0); }, 0);
-                var pct = total > 0 ? Math.round((ctx.parsed / total) * 100) : 0;
-                return ctx.label + ': ' + formatNumber(ctx.parsed) + ' ساعة (' + pct + '%)';
-            } } } } },
+            options: {
+                responsive: true, maintainAspectRatio: false, cutout: '74%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { color: _tS, font: { family: 'Cairo', size: 11, weight: '600' }, usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 12 } },
+                    tooltip: { backgroundColor: '#0f172a', cornerRadius: 10, padding: 11, callbacks: { label: function(ctx) {
+                        var total = ctx.dataset.data.reduce(function(s, v) { return s + (v || 0); }, 0);
+                        var pct = total > 0 ? Math.round((ctx.parsed / total) * 100) : 0;
+                        return ' ' + ctx.label + ': ' + formatNumber(ctx.parsed) + ' ساعة (' + pct + '%)';
+                    } } }
+                }
+            },
             plugins: [homeSplitCenterTotalPlugin]
         });
     }
@@ -26221,9 +27294,9 @@ function renderHomeDashboardChartsInner(eqList) {
     document.querySelectorAll('#home-dash-section .hdash-empty').forEach(function(e) { e.remove(); });
 
     var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    var txt = dark ? '#ffffff' : '#000000';
-    var grid = dark ? 'rgba(255,255,255,.08)' : 'rgba(15,23,42,.06)';
-    var ringBorder = dark ? '#1e293b' : '#ffffff';
+    var txt = dark ? '#cbd5e1' : '#334155';
+    var grid = dark ? 'rgba(148,163,184,.12)' : 'rgba(15,23,42,.06)';
+    var ringBorder = dark ? '#111827' : '#ffffff';
     var font = { family: 'Cairo', size: 10.5 };
     var lbl = function(m) { return m.month.slice(5) + '/' + m.month.slice(2, 4); };
     var showEmpty = function(canvasId, msg) {
@@ -26265,7 +27338,7 @@ function renderHomeDashboardChartsInner(eqList) {
                     labels: ['سليمة', 'قريبة الصيانة', 'متأخرة', 'متوقفة'],
                     datasets: [{
                         data: [data.fleet.healthy, data.fleet.soon, data.fleet.overdue, data.fleet.stopped],
-                        backgroundColor: ['#0284c7', '#075985', '#dc2626', '#64748b'],
+                        backgroundColor: ['#059669', '#d97706', '#dc2626', '#64748b'], hoverOffset: 6,
                         borderWidth: 2, borderColor: ringBorder
                     }]
                 },
@@ -26285,7 +27358,7 @@ function renderHomeDashboardChartsInner(eqList) {
             type: 'bar',
             data: {
                 labels: data.maintByMonth.map(lbl),
-                datasets: [{ label: 'صيانات مكتملة', data: data.maintByMonth.map(function(m) { return m.count; }), backgroundColor: '#0e7490', borderRadius: 8, maxBarThickness: 22 }]
+                datasets: [{ label: 'صيانات مكتملة', data: data.maintByMonth.map(function(m) { return m.count; }), backgroundColor: '#059669', borderRadius: 9, maxBarThickness: 32 }]
             },
             options: {
                 responsive: true, maintainAspectRatio: false,
@@ -26306,8 +27379,8 @@ function renderHomeDashboardChartsInner(eqList) {
             data: {
                 labels: data.fuelTrend.map(lbl),
                 datasets: [
-                    { label: 'لتر', data: data.fuelTrend.map(function(m) { return m.liters; }), borderColor: '#0891b2', backgroundColor: proGrad('8,145,178'), fill: true, pointBackgroundColor: '#fff', pointBorderColor: '#0891b2', pointBorderWidth: 2, pointRadius: 3, tension: .4, tension: .35, pointRadius: 3, yAxisID: 'y' },
-                    { label: 'تكلفة (ج.م)', data: data.fuelTrend.map(function(m) { return m.cost; }), borderColor: '#075985', backgroundColor: proGrad('7,89,133'), pointBackgroundColor: '#fff', pointBorderColor: '#075985', pointBorderWidth: 2, pointRadius: 3, tension: .4, fill: true, tension: .35, pointRadius: 3, yAxisID: 'y1' }
+                    { label: 'الكمية (لتر)', data: data.fuelTrend.map(function(m) { return m.liters; }), borderColor: '#0284c7', backgroundColor: proGrad('2,132,199'), fill: true, pointBackgroundColor: dark ? '#111827' : '#fff', pointBorderColor: '#0284c7', pointBorderWidth: 2.5, pointRadius: 4, pointHoverRadius: 6, tension: .38, yAxisID: 'y' },
+                    { label: 'التكلفة (ج.م)', data: data.fuelTrend.map(function(m) { return m.cost; }), borderColor: '#d97706', backgroundColor: proGrad('217,119,6'), fill: true, pointBackgroundColor: dark ? '#111827' : '#fff', pointBorderColor: '#d97706', pointBorderWidth: 2.5, pointRadius: 4, pointHoverRadius: 6, tension: .38, yAxisID: 'y1' }
                 ]
             },
             options: {
@@ -26336,7 +27409,7 @@ function renderHomeDashboardChartsInner(eqList) {
                 type: 'bar',
                 data: {
                     labels: data.top10.map(function(u) { var n = u.eq.name || ''; var mx = window.innerWidth < 420 ? 18 : 26; return n.length > mx ? n.slice(0, mx - 1) + '…' : n; }),
-                    datasets: [{ label: 'ساعات العمل', data: data.top10.map(function(u) { return u.hours; }), backgroundColor: '#0e7490', borderRadius: 8, maxBarThickness: 18 }]
+                    datasets: [{ label: 'ساعات العمل', data: data.top10.map(function(u) { return u.hours; }), backgroundColor: '#4f46e5', borderRadius: 8, maxBarThickness: 20 }]
                 },
                 options: {
                     indexAxis: 'y', responsive: true, maintainAspectRatio: false,
@@ -26404,14 +27477,86 @@ function updateHomeStatsAndList() {
         var expiredLicenses = driversData.filter(function(d) { return d.licenseExpiry && new Date(d.licenseExpiry) < new Date() && d.status === 'نشط'; }).length;
         var totalMaintCost = maintenanceSchedules.reduce(function(sum, m) { return sum + (parseFloat(m.estimatedCost) || 0); }, 0);
 
-        document.getElementById('stats-summary').innerHTML = '<div class="stat-card"><div class="stat-number">' + equipmentData.length + '</div><div class="stat-label">' + RL('Equipment', 'المعدات') + '</div></div>' +
-            '<div class="stat-card"><div class="stat-number" style="color:var(--success)">' + working + '</div><div class="stat-label">' + RL('Working', 'تعمل') + ' ✅</div></div>' +
-            '<div class="stat-card"><div class="stat-number" style="color:var(--danger)">' + overdue + '</div><div class="stat-label">' + RL('Overdue', 'متأخرة') + ' ⚠️</div></div>' +
-            '<div class="stat-card"><div class="stat-number" style="color:var(--warning)">' + scheduled + '</div><div class="stat-label">' + RL('Scheduled', 'مجدولة') + ' 🔧</div></div>' +
-            '<div class="stat-card"><div class="stat-number" style="color:var(--purple)">' + shortagesCount + '</div><div class="stat-label">' + RL('Shortages', 'نواقص') + ' 📦</div></div>' +
-            '<div class="stat-card"><div class="stat-number" style="color:var(--info)">' + formatNumber(totalFuel) + '</div><div class="stat-label">' + RL('Liters', 'لتر') + ' ⛽</div></div>' +
-            (expiredLicenses > 0 ? '<div class="stat-card" style="border:2px solid var(--danger)"><div class="stat-number" style="color:var(--danger)">' + expiredLicenses + '</div><div class="stat-label">' + RL('Expired License', 'رخصة منتهية') + ' ❌</div></div>' : '') +
-            (totalMaintCost > 0 ? '<div class="stat-card"><div class="stat-number" style="color:var(--success);font-size:12px">' + totalMaintCost.toLocaleString() + '</div><div class="stat-label">' + RL('EGP Maintenance', 'ج.م صيانة') + ' 💰</div></div>' : '');
+        var stoppedCnt = equipmentData.filter(function(e) { return e.status === 'متوقف'; }).length;
+        var soonCnt = equipmentData.filter(function(e) { return e.status !== 'متوقف' && hoursRemaining(e) > 0 && hoursRemaining(e) <= 50; }).length;
+        var healthyCnt = Math.max(0, equipmentData.length - stoppedCnt - overdue - soonCnt);
+        var availPct = equipmentData.length > 0 ? Math.round(((equipmentData.length - stoppedCnt) / equipmentData.length) * 100) : 0;
+
+        // تحديث حلقة جاهزية الأسطول في الـ Hero
+        var ringEl = document.getElementById('ehx-hero-ring');
+        var pctEl = document.getElementById('ehx-hero-pct');
+        var rTxtEl = document.getElementById('ehx-hero-readiness-txt');
+        if (ringEl) {
+            var rColor = availPct >= 85 ? '#10b981' : (availPct >= 65 ? '#f59e0b' : '#ef4444');
+            ringEl.style.setProperty('--ehx-pct', availPct + '%');
+            ringEl.style.background = 'conic-gradient(' + rColor + ' ' + availPct + '%, rgba(255,255,255,0.14) 0)';
+        }
+        if (pctEl) pctEl.textContent = availPct + '%';
+        if (rTxtEl) rTxtEl.textContent = working + ' تعمل • ' + stoppedCnt + ' متوقفة';
+
+        // شريط التنبيهات الذكية السريعة
+        var alertsEl = document.getElementById('ems-home-alerts-strip');
+        if (alertsEl) {
+            var aChips = [];
+            if (overdue > 0) aChips.push('<button type="button" class="ehx-alert-chip danger" onclick="switchView(\'maintenance\')"><span>⚠️ صيانة متأخرة</span><span class="ehx-alert-count"><span>' + overdue + '</span></span></button>');
+            if (stoppedCnt > 0) aChips.push('<button type="button" class="ehx-alert-chip danger" onclick="switchView(\'equipment\')"><span>🛑 معدات متوقفة</span><span class="ehx-alert-count"><span>' + stoppedCnt + '</span></span></button>');
+            if (expiredLicenses > 0) aChips.push('<button type="button" class="ehx-alert-chip warn" onclick="switchView(\'employees\')"><span>🪪 رخص منتهية</span><span class="ehx-alert-count"><span>' + expiredLicenses + '</span></span></button>');
+            if (shortagesCount > 0) aChips.push('<button type="button" class="ehx-alert-chip info" onclick="switchView(\'inventory\')"><span>📦 نواقص مخزن</span><span class="ehx-alert-count"><span>' + shortagesCount + '</span></span></button>');
+            if (soonCnt > 0) aChips.push('<button type="button" class="ehx-alert-chip warn" onclick="switchView(\'maintenance\')"><span>⏳ قريبة الصيانة</span><span class="ehx-alert-count"><span>' + soonCnt + '</span></span></button>');
+            if (!aChips.length && equipmentData.length > 0) aChips.push('<span class="ehx-alert-chip ok">✅ لا توجد تنبيهات حرجة — الأسطول في حالة ممتازة</span>');
+            alertsEl.innerHTML = aChips.join('');
+        }
+
+        // شريط صحة الأسطول المرئي
+        var healthEl = document.getElementById('ems-home-health-card');
+        if (healthEl) {
+            if (equipmentData.length > 0) {
+                var tot = equipmentData.length;
+                var pH = (healthyCnt / tot * 100).toFixed(1);
+                var pS = (soonCnt / tot * 100).toFixed(1);
+                var pO = (overdue / tot * 100).toFixed(1);
+                var pSt = (stoppedCnt / tot * 100).toFixed(1);
+                healthEl.innerHTML =
+                    '<div class="ehx-health-head">' +
+                      '<div class="ehx-health-title">🩺 مؤشر سلامة وجاهزية الأسطول</div>' +
+                      '<span class="ehx-health-total">' + tot + ' معدة مسجلة • جاهزية ' + availPct + '%</span>' +
+                    '</div>' +
+                    '<div class="ehx-health-bar">' +
+                      '<div class="ehx-health-seg" style="width:' + pH + '%;background:#059669" title="سليمة: ' + healthyCnt + '"></div>' +
+                      '<div class="ehx-health-seg" style="width:' + pS + '%;background:#d97706" title="قريبة الصيانة: ' + soonCnt + '"></div>' +
+                      '<div class="ehx-health-seg" style="width:' + pO + '%;background:#dc2626" title="متأخرة: ' + overdue + '"></div>' +
+                      '<div class="ehx-health-seg" style="width:' + pSt + '%;background:#64748b" title="متوقفة: ' + stoppedCnt + '"></div>' +
+                    '</div>' +
+                    '<div class="ehx-health-legend">' +
+                      '<div class="ehx-health-item"><span class="ehx-health-dot" style="background:#059669"></span><span>سليمة</span><span class="ehx-health-num">' + healthyCnt + '</span></div>' +
+                      '<div class="ehx-health-item"><span class="ehx-health-dot" style="background:#d97706"></span><span>قريبة الصيانة</span><span class="ehx-health-num">' + soonCnt + '</span></div>' +
+                      '<div class="ehx-health-item"><span class="ehx-health-dot" style="background:#dc2626"></span><span>متأخرة</span><span class="ehx-health-num">' + overdue + '</span></div>' +
+                      '<div class="ehx-health-item"><span class="ehx-health-dot" style="background:#64748b"></span><span>متوقفة</span><span class="ehx-health-num">' + stoppedCnt + '</span></div>' +
+                    '</div>';
+                healthEl.style.display = '';
+            } else {
+                healthEl.style.display = 'none';
+            }
+        }
+
+        function ehxKpiCard(icon, val, label, sub, color, soft, viewTarget) {
+            return '<div class="stat-card" style="--kpi-color:' + color + ';--kpi-soft:' + soft + '" onclick="switchView(\'' + viewTarget + '\')">' +
+                '<span class="ehx-kpi-accent"></span>' +
+                '<div class="ehx-kpi-top"><span class="ehx-kpi-icon">' + icon + '</span><span class="ehx-kpi-arrow">‹</span></div>' +
+                '<div class="stat-number">' + val + '</div>' +
+                '<div class="stat-label">' + label + '</div>' +
+                (sub ? '<div class="ehx-kpi-sub">' + sub + '</div>' : '') +
+            '</div>';
+        }
+        document.getElementById('stats-summary').innerHTML =
+            ehxKpiCard('🏗️', equipmentData.length, RL('Equipment', 'إجمالي المعدات'), RL('View Fleet', 'عرض الأسطول'), '#0284c7', 'rgba(2,132,199,0.11)', 'equipment') +
+            ehxKpiCard('✅', working, RL('Working', 'تعمل الآن'), availPct + '% جاهزية تشغيلية', '#059669', 'rgba(5,150,105,0.11)', 'equipment') +
+            ehxKpiCard('⚠️', overdue, RL('Overdue', 'صيانة متأخرة'), overdue > 0 ? 'تحتاج تدخل عاجل' : 'ممتاز • لا يوجد', overdue > 0 ? '#dc2626' : '#059669', overdue > 0 ? 'rgba(220,38,38,0.11)' : 'rgba(5,150,105,0.11)', 'maintenance') +
+            ehxKpiCard('🔧', scheduled, RL('Scheduled', 'صيانة مجدولة'), 'مواعيد قادمة', '#d97706', 'rgba(217,119,6,0.12)', 'maintenance') +
+            ehxKpiCard('📦', shortagesCount, RL('Shortages', 'نواقص المخزن'), shortagesCount > 0 ? 'مطلوب طلبية' : 'المخزن مكتمل', '#4f46e5', 'rgba(79,70,229,0.11)', 'inventory') +
+            ehxKpiCard('⛽', formatNumber(Math.round(totalFuel)), RL('Liters Fuel', 'لتر وقود'), 'إجمالي المنصرف', '#0891b2', 'rgba(8,145,178,0.11)', 'fuel') +
+            (expiredLicenses > 0 ? ehxKpiCard('🪪', expiredLicenses, RL('Expired License', 'رخصة منتهية'), 'سائقين نشطين', '#dc2626', 'rgba(220,38,38,0.12)', 'employees') : '') +
+            (totalMaintCost > 0 ? ehxKpiCard('💰', formatNumber(Math.round(totalMaintCost)), RL('EGP Maintenance', 'ج.م صيانة'), 'تكلفة تقديرية', '#059669', 'rgba(5,150,105,0.11)', 'maintenance') : '');
 
         renderHomeAppGrid({ equipmentCount: equipmentData.length, overdue: overdue, scheduled: scheduled, shortagesCount: shortagesCount, expiredLicenses: expiredLicenses });
     } catch (err) {
@@ -26425,18 +27570,18 @@ function renderHomeAppGrid(stats) {
     if (!grid) return;
     var isAdmin = hasPermission('all');
     var apps = [
-        { view: 'equipment',  icon: '🏗️', label: RL('Equipment', 'المعدات'),  color: 'linear-gradient(135deg,#f59e0b,#d97706)', section: 'equipment',  badge: stats.overdue > 0 ? stats.overdue : (stats.equipmentCount || null) },
-        { view: 'employees',  icon: '👥', label: RL('Human Resources', 'الموارد البشرية'), color: 'linear-gradient(135deg,#0ea5e9,#0369a1)', sectionOr: ['employees','drivers'] },
+        { view: 'equipment',  icon: '🏗️', label: RL('Equipment', 'المعدات'),  color: 'linear-gradient(135deg,#0ea5e9,#0369a1)', section: 'equipment',  badge: stats.overdue > 0 ? stats.overdue : (stats.equipmentCount || null) },
+        { view: 'rental',     icon: '🚧', label: RL('Rental', 'الإيجار'),  color: 'linear-gradient(135deg,#6366f1,#4338ca)', section: 'rental' },
+        { view: 'maintenance',icon: '🔧', label: RL('Maintenance', 'الصيانة'),  color: 'linear-gradient(135deg,#f59e0b,#b45309)', section: 'maintenance', badge: stats.scheduled > 0 ? stats.scheduled : null },
         { view: 'fuel',       icon: '⛽', label: RL('Fuel', 'الوقود'),   color: 'linear-gradient(135deg,#10b981,#047857)', section: 'fuel' },
-        { view: 'maintenance',icon: '🔧', label: RL('Maintenance', 'الصيانة'),  color: 'linear-gradient(135deg,#ef4444,#b91c1c)', section: 'maintenance', badge: stats.scheduled > 0 ? stats.scheduled : null },
-        { view: 'inventory',  icon: '📦', label: RL('Inventory', 'المخزن'),   color: 'linear-gradient(135deg,#0d1b2a,#6d28d9)', section: 'inventory', badge: stats.shortagesCount > 0 ? stats.shortagesCount : null },
-        { view: 'rental',     icon: '🚧', label: RL('Rental', 'الإيجار'),  color: 'linear-gradient(135deg,#7c3aed,#4f46e5)', section: 'rental' },
-        { view: 'accounts',   icon: '💰', label: RL('Accounts', 'الحسابات'), color: 'linear-gradient(135deg,#166534,#14532d)', section: 'accounts' },
-        { view: 'map',        icon: '🗺️', label: RL('Equipment Map', 'خريطة المعدات'), color: 'linear-gradient(135deg,#0891b2,#155e75)', section: 'map' },
-        { view: 'sites',      icon: '🏢', label: RL('Sites Dashboard', 'لوحة المواقع'), color: 'linear-gradient(135deg,#0d1b2a,#334155)', section: 'sites' },
+        { view: 'inventory',  icon: '📦', label: RL('Inventory', 'المخزن'),   color: 'linear-gradient(135deg,#4f46e5,#3730a3)', section: 'inventory', badge: stats.shortagesCount > 0 ? stats.shortagesCount : null },
+        { view: 'accounts',   icon: '💰', label: RL('Accounts', 'الحسابات'), color: 'linear-gradient(135deg,#059669,#065f46)', section: 'accounts' },
+        { view: 'employees',  icon: '👥', label: RL('Human Resources', 'الموارد البشرية'), color: 'linear-gradient(135deg,#0284c7,#075985)', sectionOr: ['employees','drivers'] },
+        { view: 'map',        icon: '🗺️', label: RL('Equipment Map', 'الخريطة'), color: 'linear-gradient(135deg,#0891b2,#155e75)', section: 'map' },
+        { view: 'sites',      icon: '🏢', label: RL('Sites Dashboard', 'المواقع'), color: 'linear-gradient(135deg,#334155,#0f172a)', section: 'sites' },
         { view: 'analytics',  icon: '📈', label: RL('Analytics', 'التحليلات'), color: 'linear-gradient(135deg,#06b6d4,#0e7490)', section: 'analytics' },
-        { view: 'reports',    icon: '🧾', label: RL('Reports', 'التقارير'), color: 'linear-gradient(135deg,#f97316,#c2410c)', sectionOr: ['home','analytics','equipment','rental','accounts','fuel','maintenance','inventory','sites','employees','drivers'] },
-        { view: 'import',     icon: '📥', label: RL('Import', 'استيراد'),  color: 'linear-gradient(135deg,#334155,#0f172a)', adminOnly: true }
+        { view: 'reports',    icon: '🧾', label: RL('Reports', 'التقارير'), color: 'linear-gradient(135deg,#ea580c,#9a3412)', sectionOr: ['home','analytics','equipment','rental','accounts','fuel','maintenance','inventory','sites','employees','drivers'] },
+        { view: 'import',     icon: '📥', label: RL('Import', 'استيراد'),  color: 'linear-gradient(135deg,#475569,#1e293b)', adminOnly: true }
     ];
     var html = apps.filter(function(app) {
         if (app.adminOnly) return isAdmin;
@@ -33702,6 +34847,13 @@ function toggleAppTheme(){
   if(next === 'dark'){ html.setAttribute('data-theme','dark'); } else { html.removeAttribute('data-theme'); }
   try{ localStorage.setItem('ems-theme', next); }catch(e){}
   updateThemeToggleIcon(next);
+  try {
+    if (typeof getVisibleEquipment === 'function') {
+      var _eqT = getVisibleEquipment();
+      if (typeof renderHomeUsageCharts === 'function') renderHomeUsageCharts(_eqT);
+      if (typeof renderHomeDashboardCharts === 'function') renderHomeDashboardCharts(_eqT);
+    }
+  } catch (e) {}
 }
 function updateThemeToggleIcon(theme){
   var btn = document.getElementById('theme-toggle-btn');
@@ -38417,5 +39569,28 @@ document.addEventListener('DOMContentLoaded', function() {
 })();
 </script>
 
+
+<script id="ems-home-executive-clock">
+(function(){
+  function updateEhxClock(){
+    var el = document.getElementById('ehx-live-clock');
+    if(!el) return;
+    try{
+      var now = new Date();
+      var dateStr = now.toLocaleDateString('ar-EG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      var timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      el.textContent = '📅 ' + dateStr + ' • ' + timeStr;
+    }catch(e){
+      el.textContent = '📅 ' + new Date().toLocaleDateString();
+    }
+  }
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', updateEhxClock);
+  } else {
+    updateEhxClock();
+  }
+  setInterval(updateEhxClock, 30000);
+})();
+</script>
 </body>
 </html>
