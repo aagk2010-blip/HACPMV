@@ -40166,5 +40166,135 @@ function renderEhxExtraCharts(eqList) {
     })();
 })();
 </script>
+<script id="ems-custom-templates">
+/* ===== استيراد النماذج وتعبئتها تلقائيًا ===== */
+(function(){
+var list=[], DBP='appSettings/customTemplates', LS='ems_custom_templates';
+var SRC={owned:['معدات الملك','equipment'],rented:['معدات الإيجار','rental'],tools:['العدد والأدوات','equipment'],employees:['الموظفين','employees'],equipment:['بيانات معدة واحدة','equipment'],faults:['بلاغات الأعطال','maintenance'],inventory:['المخزون','inventory']};
+function norm(s){return String(s||'').toLowerCase().replace(/[\u064B-\u065F\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/[ىئ]/g,'ي').replace(/[^a-z0-9\u0621-\u064A]/g,'');}
+var COLS=[['seq',/^(م|no|مسلسل)$/],['code',/كود|code|رقماللوحه/],['contractor',/مقاول|contractor/],['diesel',/سولار|diesel/],['datein',/تاريخالدخول|datein/],['dateout',/تاريخالخروج|dateout/],['phone',/موبايل|تليفون|هاتف|mobile|phone/],['emptype',/معينسركي|hiredcasual/],['title',/مهنه|وظيفه|title/],['ename',/اسمالموظف|employeename/],['driver',/سايق|driver/],['good',/صالح|goodcondition/],['scrap',/هالك|scrap/],['qty',/كميه|quantity|qty/],['partno',/رقمالجزء|partn/],['unit',/وحده|unit/],['chassis',/شاسيه|serialno/],['hours',/عدادالساعات|ساعاتالتشغيل|hourskm/],['status',/الحاله|status/],['project',/مشروع|موقع|project/],['notes',/ملاحظات|notes|remarks/],['desc',/وصف|description|اسمالمعده|الصنف/]];
+var LBL={project:['اسمالمشروع','المشروع','projectname','project','المشروعالاداره'],engineer:['المهندسالمسيول','المهندسالمسوول','المهندسالمسول','doneby','مهندسالصيانه'],date:['التاريخ','date','تاريخالطلب'],code:['كودالمعده','كودالمعدهالداخلي','code','machinecode'],type:['نوعالمعده','type','المعده'],driver:['اسمالسايق','driver'],chassis:['رقمالشاسيه','sn','serialno'],capacity:['القدره'],status:['الحاله'],engineModel:['موديلالمحرك','enginemodel'],engineSN:['رقمالمحرك','enginesn'],contractor:['اسمالمقاول'],hours:['hourmeterreading','عدادالساعات']};
+function colOf(t){var n=norm(t);if(!n)return'';var f=COLS.filter(function(c){return c[1].test(n);})[0];return f?f[0]:'';}
+function lblOf(t){var n=norm(t);for(var k in LBL)if(LBL[k].indexOf(n)>=0)return k;return'';}
+function arr(x){return Array.isArray(x)?x:[];}
+function g(n){return arr(window[n]);}
+function eqs(){return typeof getVisibleEquipment==='function'?getVisibleEquipment():g('equipmentData');}
+function tool(e){return typeof isToolEquipment==='function'&&isToolEquipment(e);}
+function dmy(d){var m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||'');return m?m[3]+'/'+m[2]+'/'+m[1]:(d||'');}
+function eqRow(e){return{code:e.code,desc:((e.type||'')+' '+(e.name||'')).trim(),type:e.type,project:e.projectSite,chassis:e.chassis,hours:e.hours,status:e.status,capacity:e.capacity,engineModel:e.engineModel,engineSN:e.engineSN,driver:e.assignedDriverName,datein:dmy(e.arrivalDate),qty:1,notes:e.notes,good:e.status==='هالك'?'':'✓',scrap:e.status==='هالك'?'✓':''};}
+function siteOk(s){return typeof userCanAccessSite!=='function'||userCanAccessSite(s||'غير محدد');}
+function rowsFor(src){
+ if(src==='owned'||src==='tools')return eqs().filter(function(e){return e.ownership!=='إيجار'&&(src==='tools')===!!tool(e);}).map(eqRow);
+ if(src==='equipment')return eqs().map(function(e){var r=eqRow(e);r.id=e.id;return r;});
+ if(src==='rented')return g('rentalData').map(function(r){var e=g('equipmentData').filter(function(x){return x.id===r.equipmentId;})[0]||{name:r.equipmentName,type:r.equipmentType};var c=g('contractorsData').filter(function(x){return x.id===r.contractorId;})[0];var o=eqRow(e);o.contractor=c?c.name:r.company;o.diesel=/غير/.test(r.fuelMode||'')?'لا':'نعم';o.datein=dmy(r.startDate);o.dateout=dmy(r.endDate);return o;}).filter(function(o){return siteOk(o.project);});
+ if(src==='employees')return g('employeesData').filter(function(e){return e.status!=='منتهي الخدمة'&&siteOk(e.projectSite);}).map(function(e){return{ename:e.name,desc:e.name,title:e.title,phone:e.phone,emptype:e.employmentType,code:e.jobCode,project:e.projectSite,status:e.status,notes:e.notes};});
+ if(src==='faults')return g('maintenanceReportsData').map(function(r){var e=g('equipmentData').filter(function(x){return x.id===r.equipmentId;})[0]||{};return{code:r.equipmentCode,desc:r.equipmentName,project:e.projectSite,notes:r.description,datein:dmy(r.reportedAt),status:r.status,driver:r.reportedBy};}).filter(function(o){return siteOk(o.project);});
+ return g('inventoryData').map(function(i){return{code:i.code,desc:i.name,partno:i.partNumber||i.partNo,unit:i.unit,qty:typeof totalQty==='function'?totalQty(i):i.quantity,notes:i.notes};});
+}
+function jszip(){return new Promise(function(ok,no){if(window.JSZip)return ok();var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=ok;s.onerror=function(){no(new Error('تعذر تحميل مكتبة الملفات، راجع الإنترنت'));};document.head.appendChild(s);});}
+function els(n,tag){return[].slice.call(n.getElementsByTagName(tag));}
+function kids(n,tag){return[].slice.call(n.childNodes).filter(function(c){return c.nodeName===tag;});}
+function ph(s,v){return s.replace(/\{\{\s*([^}]+?)\s*\}\}/g,function(m,k){var key=v[k]!==undefined?k:(lblOf(k)||colOf(k));return v[key]!==undefined?v[key]:m;});}
+
+/* جدول عام: كل خلية {t:النص, c:رقم العمود, set(), f:معادلة} */
+function fillGrid(rows,data,v,grow){
+ var head=-1,map={},last=-1,done={};
+ for(var i=0;i<rows.length&&head<0;i++){var m={};rows[i].cells.forEach(function(c){var k=colOf(c.t);if(k&&!lblOf(c.t.replace(/م$/,''))||k==='code'||k==='desc')if(k)m[c.c]=k;});
+  if(Object.keys(m).length>=2&&!rows[i].cells.some(function(c){return/[:：]\s*-?\s*$/.test(c.t);})){head=i;map=m;last=i;
+   if(rows[i+1]){var sub=rows[i+1].cells.filter(function(c){var k=colOf(c.t);return k==='good'||k==='scrap';});if(sub.length){sub.forEach(function(c){map[c.c]=colOf(c.t);});last=i+1;}}}}
+ rows.forEach(function(r,ri){if(ri>=head&&head>=0&&ri<=last)return;r.cells.forEach(function(c,j){var k=lblOf(c.t);if(!k||done[k]||!v[k])return;var n=r.cells[j+1];if(n&&!n.t.trim()&&!n.f){n.set(v[k]);n.t=String(v[k]);done[k]=1;}else if(/[:：]\s*-?\s*$/.test(c.t)){c.set(c.t+' '+v[k]);done[k]=1;}});});
+ if(head<0||!data)return{cap:0};
+ var cols=Object.keys(map),slots=[],seqCol=cols.filter(function(c){return map[c]==='seq';})[0];
+ for(var r=last+1;r<rows.length&&slots.length<200;r++){var cs=rows[r].cells;if(cs.some(function(c){return c.t.trim()&&!c.f&&isNaN(c.t);}))break;if(seqCol!==undefined&&!cs.some(function(c){return c.c==seqCol&&c.t.trim();})&&slots.length)break;slots.push(rows[r]);}
+ while(grow&&slots.length&&slots.length<data.length)slots.push(grow(slots[slots.length-1]));
+ slots.forEach(function(row,n){var d=data[n];row.cells.forEach(function(c){var k=map[c.c];if(!k||c.f)return;if(k==='seq'){if(d)c.set(n+1);}else if(d&&d[k]!==undefined&&d[k]!==null)c.set(d[k]);});});
+ return{cap:slots.length};
+}
+
+function docxSet(cell,val){var d=cell.ownerDocument,W=cell.namespaceURI,p=cell.localName==='p'?cell:els(cell,'w:p')[0];if(!p)return;var rp=els(p,'w:rPr').filter(function(x){return x.parentNode.nodeName==='w:r';})[0]||els(p,'w:rPr')[0];rp=rp&&rp.cloneNode(true);els(cell,'w:r').forEach(function(x){x.parentNode.removeChild(x);});var run=d.createElementNS(W,'w:r'),t=d.createElementNS(W,'w:t');if(rp)run.appendChild(rp);t.setAttribute('xml:space','preserve');t.textContent=String(val);run.appendChild(t);p.appendChild(run);}
+function docxRow(tr){var col=0,o={el:tr,cells:[]};kids(tr,'w:tc').forEach(function(tc){var span=els(tc,'w:gridSpan')[0];o.cells.push({c:col,t:els(tc,'w:t').map(function(x){return x.textContent;}).join(''),set:function(x){docxSet(tc,x);}});col+=span?+span.getAttribute('w:val'):1;});return o;}
+async function fillDocx(zip,data,v){
+ var names=Object.keys(zip.files).filter(function(n){return/^word\/(document|header\d*)\.xml$/.test(n);});
+ for(var n of names){var d=new DOMParser().parseFromString(await zip.file(n).async('string'),'application/xml');
+  els(d,'w:p').forEach(function(p){var s=els(p,'w:t').map(function(x){return x.textContent;}).join('');if(s.indexOf('{{')>=0)docxSet(p,ph(s,v));});
+  els(d,'w:tbl').forEach(function(tb){fillGrid(kids(tb,'w:tr').map(docxRow),data,v,function(prev){var tr=prev.el.cloneNode(true);prev.el.parentNode.insertBefore(tr,prev.el.nextSibling);return docxRow(tr);});});
+  zip.file(n,new XMLSerializer().serializeToString(d));}
+}
+function colNum(r){return r.replace(/\d/g,'').split('').reduce(function(a,c){return a*26+c.charCodeAt(0)-64;},0);}
+async function fillXlsx(zip,data,v){
+ var name=Object.keys(zip.files).filter(function(n){return/^xl\/worksheets\/sheet\d+\.xml$/.test(n);}).sort(function(a,b){return a.localeCompare(b,'en',{numeric:true});})[0];
+ var P=new DOMParser(),ss=zip.file('xl/sharedStrings.xml'),strs=ss?els(P.parseFromString(await ss.async('string'),'application/xml'),'si').map(function(s){return els(s,'t').map(function(t){return t.textContent;}).join('');}):[];
+ var d=P.parseFromString(await zip.file(name).async('string'),'application/xml'),hidden={};
+ els(d,'mergeCell').forEach(function(m){var a=m.getAttribute('ref').split(':'),r1=+a[0].replace(/\D/g,''),r2=+a[1].replace(/\D/g,'');for(var r=r1;r<=r2;r++)for(var c=colNum(a[0]);c<=colNum(a[1]);c++)if(r!==r1||c!==colNum(a[0]))hidden[r+':'+c]=1;});
+ var rows=els(d,'row').map(function(row){var rn=row.getAttribute('r');return{cells:kids(row,'c').filter(function(c){return!hidden[rn+':'+colNum(c.getAttribute('r'))];}).map(function(c){
+   var type=c.getAttribute('t'),ve=kids(c,'v')[0],t=type==='s'&&ve?strs[+ve.textContent]:type==='inlineStr'?els(c,'t').map(function(x){return x.textContent;}).join(''):ve?ve.textContent:'';
+   return{c:colNum(c.getAttribute('r')),t:t||'',f:!!kids(c,'f')[0],set:function(x){while(c.firstChild)c.removeChild(c.firstChild);var N=d.documentElement.namespaceURI,isNum=typeof x==='number',val=d.createElementNS(N,isNum?'v':'is');if(isNum){c.removeAttribute('t');val.textContent=x;}else{c.setAttribute('t','inlineStr');var tt=d.createElementNS(N,'t');tt.textContent=String(x);val.appendChild(tt);}c.appendChild(val);}};})};});
+ rows.forEach(function(r){r.cells.forEach(function(c){if(c.t.indexOf('{{')>=0&&!c.f)c.set(c.t=ph(c.t,v));});});
+ var res=fillGrid(rows,data,v);
+ zip.file(name,new XMLSerializer().serializeToString(d));
+ return res;
+}
+async function generate(t,v,data){
+ await jszip();
+ var page=0,offset=0;
+ do{var zip=await JSZip.loadAsync(t.data,{base64:true}),part=data.slice(offset),cap=0;
+  if(t.ext==='docx')await fillDocx(zip,part,v);else cap=(await fillXlsx(zip,part,v)).cap;
+  var a=document.createElement('a');a.href=URL.createObjectURL(await zip.generateAsync({type:'blob'}));a.download=t.name+(page?'_'+(page+1):'')+'.'+t.ext;a.click();
+  offset+=cap;page++;
+ }while(cap&&offset<data.length);
+}
+
+function save(){try{localStorage.setItem(LS,JSON.stringify(list));}catch(e){}
+ if(window.fbDb)return fbDb.ref(DBP).set(list).catch(function(){showToast('⚠️ النموذج اتحفظ على هذا الجهاز فقط (صلاحيات قاعدة البيانات)',true);});
+ return Promise.resolve();}
+var loaded=false;
+function load(){if(loaded)return;try{list=JSON.parse(localStorage.getItem(LS)||'[]');}catch(e){}
+ if(window.fbDb){loaded=true;fbDb.ref(DBP).on('value',function(s){var x=s.val();if(x){list=Object.values(x);}sync();var p=document.getElementById('view-reports');if(p&&p.style.display!=='none')render();},function(){loaded=false;});}}
+function overlay(html){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px';o.innerHTML='<div dir="rtl" style="background:#fff;color:#0d1b2a;border-radius:16px;padding:16px;width:100%;max-width:420px;max-height:90vh;overflow:auto">'+html+'<button class="save-btn" data-x style="background:#64748b;margin-top:8px">إغلاق</button></div>';o.addEventListener('click',function(e){if(e.target===o||e.target.hasAttribute('data-x'))o.remove();});document.body.appendChild(o);return o;}
+function field(label,html){return'<label class="form-label">'+label+'</label>'+html;}
+function options(a){return a.map(function(x){return'<option value="'+escapeHtml(x[0])+'">'+escapeHtml(x[1])+'</option>';}).join('');}
+
+function manage(){
+ if(!hasPermission('all'))return showToast('⛔ للمدير فقط',true);
+ var o=overlay('<h3>📥 استيراد نموذج</h3>'+field('ملف النموذج (Word أو Excel)','<input type="file" class="form-input" accept=".docx,.xlsx">')+field('اسم الزرار','<input class="form-input" data-n>')+field('يتعبا من','<select class="form-select" data-s>'+options(Object.keys(SRC).map(function(k){return[k,SRC[k][0]];}))+'</select>')+'<button class="save-btn" data-add>➕ إضافة النموذج</button>'+
+  list.map(function(t){return'<div style="display:flex;gap:8px;padding:6px 0;border-top:1px solid #e2e8f0"><span style="flex:1">'+escapeHtml(t.name)+' ('+t.ext+')</span><button data-del="'+t.id+'">🗑️</button></div>';}).join(''));
+ var file=o.querySelector('input[type=file]'),nm=o.querySelector('[data-n]'),src=o.querySelector('[data-s]');
+ file.onchange=function(){var f=file.files[0];if(!f)return;nm.value=f.name.replace(/\.\w+$/,'');var n=norm(f.name);src.value=/rented|مؤجر|ايجار/.test(n)?'rented':/tool|ادوات/.test(n)?'tools':/employee|موظف/.test(n)?'employees':/spare|قطعغيار/.test(n)?'inventory':/owned|مملوك/.test(n)?'owned':'equipment';};
+ o.addEventListener('click',function(e){
+  var del=e.target.getAttribute('data-del');
+  if(del){list=list.filter(function(t){return t.id!==del;});save();o.remove();render();manage();return;}
+  if(!e.target.hasAttribute('data-add'))return;
+  var f=file.files[0],ext=f&&f.name.split('.').pop().toLowerCase();
+  if(!f||(ext!=='docx'&&ext!=='xlsx'))return showToast('اختار ملف docx أو xlsx',true);
+  if(f.size>2e6)return showToast('حجم النموذج أكبر من 2 ميجا',true);
+  var rd=new FileReader();rd.onload=function(){list.push({id:'t'+Date.now(),name:nm.value.trim()||f.name,ext:ext,src:src.value,data:rd.result.split(',')[1]});save();o.remove();sync();render();showToast('✅ تمت إضافة النموذج');};rd.readAsDataURL(f);
+ });
+}
+function exportDlg(t){
+ var all=rowsFor(t.src),one=t.src==='equipment',projects=all.map(function(r){return r.project;}).filter(function(p,i,a){return p&&a.indexOf(p)===i;}).sort();
+ var o=overlay('<h3>'+escapeHtml(t.name)+'</h3>'+(one?field('المعدة','<select class="form-select" data-e>'+options(all.map(function(r){return[r.id,(r.code||'')+' — '+r.desc];}))+'</select>'):field('المشروع','<select class="form-select" data-p><option value="">كل المشاريع</option>'+options(projects.map(function(p){return[p,p];}))+'</select>'))+
+  field('المهندس المسؤول','<input class="form-input" data-g>')+field('التاريخ','<input type="date" class="form-input" data-d>')+'<button class="save-btn" data-go>📥 تحميل النموذج معبأ</button>');
+ var q=function(s){return o.querySelector(s);};
+ q('[data-g]').value=(window.currentUser&&(currentUser.name||currentUser.username))||'';
+ q('[data-d]').value=localDateStr(new Date());
+ q('[data-go]').onclick=function(){
+  var v={engineer:q('[data-g]').value,date:dmy(q('[data-d]').value)},data;
+  if(one){var r=all.filter(function(x){return x.id===q('[data-e]').value;})[0];if(!r)return showToast('لا توجد معدة',true);Object.keys(r).forEach(function(k){if(r[k]!==undefined&&r[k]!==null)v[k]=r[k];});data=null;}
+  else{var p=q('[data-p]').value;data=all.filter(function(x){return!p||x.project===p;});v.project=p||'كل المشاريع';if(!data.length)return showToast('لا توجد بيانات مسجلة',true);}
+  generate(t,v,data).then(function(){o.remove();}).catch(function(e){console.error(e);showToast('تعذر تعبئة النموذج: '+e.message,true);});
+ };
+}
+var group={key:'custom',ico:'🗂️',en:'My Templates',ar:'نماذجي',sec:['equipment','rental','employees','maintenance','inventory'],hideVO:true,items:[]};
+function sync(){
+ group.items=list.map(function(t){return{k:t.ext==='docx'?'word':'excel',ico:'📄',en:escapeHtml(t.name),ar:escapeHtml(t.name),sec:[(SRC[t.src]||SRC.owned)[1]],c:'#7c3aed,#4c1d95',run:function(){exportDlg(t);}};});
+ if(window.currentUser&&hasPermission('all'))group.items.unshift({k:'excel',ico:'📥',en:'Import Template',ar:'استيراد نموذج',c:'#059669,#047857',run:manage});
+}
+RP_TAGS.word='DOCX';
+REPORTS_GROUPS.unshift(group);
+var orig=window.renderReportsHub;
+function render(){window.renderReportsHub();}
+window.renderReportsHub=function(){load();sync();orig.apply(this,arguments);};
+})();
+</script>
 </body>
 </html>
