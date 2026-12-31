@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ✅ EMS UPDATED BUILD: v5 (2026-12-30 EXECUTIVE-HOME-RADAR) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
+<!-- ✅ EMS UPDATED BUILD: v6 (2026-12-30 EXECUTIVE-ACCOUNTS-PRO) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
 <html lang="ar" dir="rtl">
 <head>
 <!-- ═══════════════════════════════════════════════════════════════════════════════════
@@ -194,7 +194,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b192c'/%3E%3Ctext y='44' x='32' text-anchor='middle' font-size='36'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230d1b2a'/%3E%3Ctext y='130' x='96' text-anchor='middle' font-size='110' font-family='Arial'%3E⚙️%3C/text%3E%3C/svg%3E">
-<title>EMS — PRO v5 Executive</title>
+<title>EMS — PRO v6 Executive Accounts</title>
 <script id="deployment-config">
 /* ═══════════════════════════════════════════════════════════════════════
    ⚙️ إعدادات النسخة (DEPLOYMENT CONFIG) — هذا هو الجزء الوحيد الذي يُعدَّل لكل عميل
@@ -5698,6 +5698,470 @@ html[dir="ltr"] .sidebar-btn:hover {
 
 
 </style>
+
+<style id="ems-accounts-executive-v6">
+/* ═══════════════════════════════════════════════════════════════════════
+   PART 10I — EXECUTIVE ACCOUNTS PRO v6 DESIGN SYSTEM
+   Harmonious Maritime Navy + Teal + Emerald + Amber + Slate (Zero Purple)
+   Full Light & Dark mode support, responsive enterprise card grids & charts.
+   ═══════════════════════════════════════════════════════════════════════ */
+#view-accounts {
+  padding: 16px 18px 28px !important;
+  max-width: 1580px;
+  margin: 0 auto;
+}
+#view-accounts > div { padding: 0 !important; }
+@media (max-width: 680px) {
+  #view-accounts { padding: 12px 12px 24px !important; }
+}
+
+/* Hero Banner */
+.eacc-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 22px 26px;
+  margin-bottom: 16px;
+  background:
+    radial-gradient(circle at 12% 20%, rgba(13, 148, 136, 0.30) 0%, transparent 44%),
+    radial-gradient(circle at 88% 82%, rgba(217, 119, 6, 0.18) 0%, transparent 46%),
+    linear-gradient(125deg, #07111e 0%, #0d223a 56%, #0f3a47 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 18px 42px -14px rgba(2, 6, 23, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  color: #fff;
+}
+.eacc-hero-text {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+.eacc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(20, 184, 166, 0.16);
+  border: 1px solid rgba(45, 212, 191, 0.28);
+  color: #99f6e4;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 9px;
+}
+.eacc-hero-title {
+  font-size: clamp(20px, 2.3vw, 26px);
+  font-weight: 900;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  margin-bottom: 6px;
+}
+.eacc-hero-sub {
+  font-size: 12.5px;
+  color: rgba(226, 232, 240, 0.82);
+  line-height: 1.55;
+  max-width: 560px;
+}
+.eacc-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.eacc-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.10);
+  color: #f8fafc;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.eacc-hero-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.30);
+  transform: translateY(-1px);
+}
+.eacc-hero-btn.primary {
+  background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+  border-color: rgba(94, 234, 212, 0.42);
+  box-shadow: 0 6px 16px rgba(13, 148, 136, 0.36);
+}
+.eacc-hero-btn.primary:hover {
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+}
+.eacc-hero-btn.amber {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  border-color: rgba(253, 224, 71, 0.32);
+}
+
+/* KPI Strip */
+#acc-pro-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.eacc-kpi {
+  position: relative;
+  overflow: hidden;
+  background: var(--ehx-surface);
+  border: 1px solid var(--ehx-border);
+  border-radius: var(--ehx-radius);
+  padding: 15px 16px 13px;
+  box-shadow: var(--ehx-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.eacc-kpi.clickable { cursor: pointer; }
+.eacc-kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ehx-shadow-md);
+  border-color: var(--ehx-border-strong);
+}
+.eacc-kpi-bar {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  height: 3px;
+  background: var(--ak-color, #0d9488);
+}
+.eacc-kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.eacc-kpi-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  background: var(--ak-soft, rgba(13, 148, 136, 0.12));
+}
+.eacc-kpi-val {
+  font-size: clamp(21px, 2vw, 25px);
+  font-weight: 900;
+  color: var(--ehx-text);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.eacc-kpi-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ehx-muted);
+}
+.eacc-kpi-sub {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ak-color, var(--ehx-muted));
+}
+
+/* Filter Toolbar */
+.eacc-toolbar {
+  background: var(--ehx-surface);
+  border: 1px solid var(--ehx-border);
+  border-radius: var(--ehx-radius);
+  padding: 13px 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--ehx-shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.eacc-filters-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.eacc-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ehx-text-2);
+}
+.eacc-field .form-input {
+  background: var(--ehx-surface-2) !important;
+  border: 1px solid var(--ehx-border-strong) !important;
+  color: var(--ehx-text) !important;
+  border-radius: 10px !important;
+  padding: 7px 10px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+  width: auto !important;
+  min-width: 140px;
+}
+
+/* Analytics Grid inside Accounts */
+#accounts-total-card {
+  background: var(--ehx-surface) !important;
+  border: 1px solid var(--ehx-border) !important;
+  border-radius: var(--ehx-radius) !important;
+  padding: 18px !important;
+  margin-bottom: 16px !important;
+  box-shadow: var(--ehx-shadow-md) !important;
+}
+.eacc-charts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ehx-border);
+}
+@media (max-width: 960px) {
+  .eacc-charts-grid { grid-template-columns: 1fr; }
+}
+.eacc-chart-box {
+  background: var(--ehx-surface-2);
+  border: 1px solid var(--ehx-border);
+  border-radius: 15px;
+  padding: 14px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.eacc-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.eacc-chart-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ehx-text);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.eacc-chart-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(13, 148, 136, 0.12);
+  color: #0d9488;
+}
+html[data-theme="dark"] .eacc-chart-pill { color: #2dd4bf; }
+.eacc-chart-canvas-wrap {
+  position: relative;
+  height: 235px;
+  width: 100%;
+}
+
+/* Search & Quick Rate-Status Filter Bar */
+.eacc-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.eacc-list-head .search-box {
+  flex: 1 1 260px;
+  margin: 0 !important;
+  background: var(--ehx-surface) !important;
+  border: 1px solid var(--ehx-border) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--ehx-shadow-sm);
+}
+.eacc-rate-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.eacc-rate-pill {
+  border: 1px solid var(--ehx-border);
+  background: var(--ehx-surface);
+  color: var(--ehx-text-2);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.eacc-rate-pill:hover {
+  border-color: var(--ehx-primary);
+  color: var(--ehx-primary);
+}
+.eacc-rate-pill.active {
+  background: #0b192c;
+  color: #fff;
+  border-color: #0b192c;
+}
+html[data-theme="dark"] .eacc-rate-pill.active {
+  background: #0d9488;
+  border-color: #0d9488;
+}
+
+/* Rental Contracts Card Grid */
+#accounts-rental-list {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)) !important;
+  gap: 13px !important;
+}
+@media (max-width: 520px) {
+  #accounts-rental-list { grid-template-columns: 1fr !important; }
+}
+.eacc-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--ehx-surface);
+  border: 1px solid var(--ehx-border);
+  border-radius: var(--ehx-radius);
+  padding: 16px;
+  box-shadow: var(--ehx-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.eacc-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--ehx-shadow-lg);
+  border-color: var(--ehx-border-strong);
+}
+.eacc-card-accent {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  height: 3.5px;
+  background: #0d9488;
+}
+.eacc-card.no-rate .eacc-card-accent {
+  background: #d97706;
+}
+.eacc-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.eacc-eq-title {
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--ehx-text);
+  line-height: 1.3;
+}
+.eacc-eq-sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ehx-muted);
+  margin-top: 2px;
+}
+.eacc-rate-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.eacc-rate-badge.ok {
+  background: rgba(13, 148, 136, 0.12);
+  color: #0d9488;
+  border: 1px solid rgba(13, 148, 136, 0.24);
+}
+html[data-theme="dark"] .eacc-rate-badge.ok { color: #2dd4bf; }
+.eacc-rate-badge.missing {
+  background: var(--ehx-amber-soft);
+  color: var(--ehx-amber);
+  border: 1px solid rgba(217, 119, 6, 0.28);
+}
+.eacc-meta-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.eacc-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 9px;
+  background: var(--ehx-surface-2);
+  border: 1px solid var(--ehx-border);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ehx-text-2);
+}
+.eacc-card-btns {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+.eacc-btn-stmt {
+  flex: 1;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.24);
+}
+.eacc-btn-stmt:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(13, 148, 136, 0.34);
+}
+.eacc-btn-rate {
+  padding: 9px 13px;
+  border: 1px solid var(--ehx-border-strong);
+  border-radius: 11px;
+  background: var(--ehx-surface-2);
+  color: var(--ehx-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+.eacc-btn-rate:hover {
+  background: var(--ehx-amber-soft);
+  border-color: rgba(217, 119, 6, 0.35);
+  color: var(--ehx-amber);
+}
+</style>
+
 </head>
 <body>
 <!-- ═══════════════════════════════════════════════════════════════════════
@@ -6227,33 +6691,65 @@ html[dir="ltr"] .sidebar-btn:hover {
   </div>
 
   <div id="view-accounts" data-section="accounts" style="display:none">
-    <div style="padding:14px">
-      <div style="background:linear-gradient(135deg,#0e7490,#155e75);border-radius:16px;padding:16px;color:white;margin-bottom:14px">
-        <div style="font-weight:800;font-size:15px;margin-bottom:4px">💰 حسابات إيجار المعدات</div>
-        <div style="font-size:12px;opacity:.9">احسب مستخلص كل معدة إيجار بناءً على الساعات المسجّلة وقيمة يوم العمل، واطبع مستخلص رسمي جاهز للتسليم.</div>
+    <div>
+      <!-- Executive Hero -->
+      <div class="eacc-hero">
+        <div class="eacc-hero-text">
+          <div class="eacc-eyebrow"><span class="ehx-live-dot"></span> LIVE • Financial &amp; Billing Center</div>
+          <div class="eacc-hero-title">💰 مركز حسابات ومستخلصات الإيجار</div>
+          <div class="eacc-hero-sub">متابعة فورية لقيم العقود والمستخلصات ومقارنة الدورات الشهرية حسب المقاول، مع طباعة مستخلصات رسمية جاهزة للتسليم والاعتماد.</div>
+        </div>
+        <div class="eacc-hero-actions">
+          <button type="button" class="eacc-hero-btn primary" onclick="printFullAccountsStatement(true)">🖨️ طباعة بالتكلفة</button>
+          <button type="button" class="eacc-hero-btn" onclick="printFullAccountsStatement(false)">📋 أيام العمل فقط</button>
+          <button type="button" class="eacc-hero-btn amber edit-btn" onclick="openContractorsModal()">👷 إدارة المقاولين</button>
+        </div>
       </div>
 
-      <div style="background:white;border-radius:12px;padding:10px 12px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.06);display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <label style="font-size:12.5px;font-weight:700;color:#0d1b2a">📅 من:</label>
-        <input type="date" id="accounts-statement-from" class="form-input" style="max-width:150px">
-        <label style="font-size:12.5px;font-weight:700;color:#0d1b2a">إلى:</label>
-        <input type="date" id="accounts-statement-to" class="form-input" style="max-width:150px">
-        <label style="font-size:12.5px;font-weight:700;color:#0d1b2a">👷 المقاول:</label>
-        <select id="accounts-contractor-filter" class="form-input" style="max-width:190px" onchange="renderAccountsRentalList()"><option value="">كل المقاولين</option></select>
+      <!-- KPI Cards Strip -->
+      <div id="acc-pro-kpis"></div>
+
+      <!-- Unified Filter Toolbar -->
+      <div class="eacc-toolbar">
+        <div class="eacc-filters-group">
+          <label class="eacc-field">📅 من: <input type="date" id="accounts-statement-from" class="form-input"></label>
+          <label class="eacc-field">إلى: <input type="date" id="accounts-statement-to" class="form-input"></label>
+          <label class="eacc-field">👷 المقاول: <select id="accounts-contractor-filter" class="form-input" onchange="renderAccountsRentalList()"><option value="">كل المقاولين</option></select></label>
+        </div>
       </div>
 
-      <div class="home-quick-actions" style="padding:0 0 14px">
-        <button class="edit-btn home-quick-btn" onclick="openContractorsModal()" style="background:linear-gradient(135deg,#0e7490,#155e75);color:#fff"><span class="qi">👷</span>المقاولين</button>
-        <button onclick="printFullAccountsStatement(true)" class="home-quick-btn" style="background:linear-gradient(135deg,#0e7490,#155e75)"><span class="qi">🖨️</span>طباعة بالتكلفة</button>
-        <button onclick="printFullAccountsStatement(false)" class="home-quick-btn" style="background:linear-gradient(135deg,#0e7490,#155e75)"><span class="qi">🖨️</span>أيام العمل فقط</button>
-      </div>
-
-      <div id="accounts-total-card" style="background:white;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
+      <!-- Summary + Dual Charts Card -->
+      <div id="accounts-total-card">
         <div id="accounts-total-summary"></div>
-        <div style="margin-top:12px"><canvas id="accounts-trend-chart" height="150"></canvas></div>
+        <div class="eacc-charts-grid">
+          <div class="eacc-chart-box">
+            <div class="eacc-chart-head">
+              <div class="eacc-chart-title">📊 مقارنة قيمة المستخلصات — آخر 6 دورات</div>
+              <span class="eacc-chart-pill">ج.م</span>
+            </div>
+            <div class="eacc-chart-canvas-wrap"><canvas id="accounts-trend-chart"></canvas></div>
+          </div>
+          <div class="eacc-chart-box">
+            <div class="eacc-chart-head">
+              <div class="eacc-chart-title">🍩 توزيع المستخلصات حسب المقاول</div>
+              <span class="eacc-chart-pill" id="acc-contractor-chart-pill">الدورة الحالية</span>
+            </div>
+            <div class="eacc-chart-canvas-wrap"><canvas id="acc-contractor-chart"></canvas></div>
+          </div>
+        </div>
       </div>
 
-      <div class="search-box" style="margin-bottom:10px"><span>🔍</span><input type="text" id="accounts-search" placeholder="بحث باسم أو كود المعدة..." oninput="renderAccountsRentalList()"></div>
+      <!-- Search + Quick Filter Pills -->
+      <div class="eacc-list-head">
+        <div class="search-box"><span>🔍</span><input type="text" id="accounts-search" placeholder="بحث باسم أو كود المعدة أو المقاول..." oninput="renderAccountsRentalList()"></div>
+        <div class="eacc-rate-pills">
+          <button type="button" class="eacc-rate-pill active" data-rf="all" onclick="eaccSetRateFilter('all')">الكل</button>
+          <button type="button" class="eacc-rate-pill" data-rf="priced" onclick="eaccSetRateFilter('priced')">✅ المُسعّرة</button>
+          <button type="button" class="eacc-rate-pill" data-rf="unpriced" onclick="eaccSetRateFilter('unpriced')">⚠️ بدون سعر</button>
+        </div>
+      </div>
+
+      <!-- Contracts Grid -->
       <div id="accounts-rental-list"></div>
     </div>
   </div>
@@ -33709,20 +34205,38 @@ function renderAccountsSummary() {
     var canvas = document.getElementById('accounts-trend-chart');
     if (!canvas || typeof Chart === 'undefined') return;
     if (accountsTrendChartInstance) { accountsTrendChartInstance.destroy(); accountsTrendChartInstance = null; }
+    var _aDk = document.documentElement.getAttribute('data-theme') === 'dark';
+    var _aTxt = _aDk ? '#cbd5e1' : '#334155';
+    var _aGrid = _aDk ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.06)';
     var labels = months.map(function(m) { return rentalPeriodLabel(m); });
-    var bgColors = months.map(function(m, idx) { return idx === months.length - 1 ? '#0e7490' : '#a5d3dc'; });
+    var bgColors = months.map(function(m, idx) {
+        return idx === months.length - 1 ? '#0d9488' : (_aDk ? '#334155' : '#bae6fd');
+    });
     accountsTrendChartInstance = new Chart(canvas, {
         type: 'bar',
         data: {
             labels: labels,
-            datasets: [{ label: 'قيمة المستخلص', data: totals, backgroundColor: bgColors, borderRadius: 6 }]
+            datasets: [{ label: 'قيمة المستخلص', data: totals, backgroundColor: bgColors, borderRadius: 8, maxBarThickness: 42 }]
         },
         options: {
             responsive: true,
-            plugins: { legend: { display: false }, title: { display: true, text: 'مقارنة آخر 6 دورات', font: { size: 12 } } },
-            scales: { y: { beginAtZero: true, ticks: { callback: function(v) { return v.toLocaleString(); } } } }
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#0f172a',
+                    cornerRadius: 10,
+                    padding: 11,
+                    callbacks: { label: function(c) { return ' المستخلص: ' + Math.round(c.parsed.y).toLocaleString() + ' ج.م'; } }
+                }
+            },
+            scales: {
+                x: { border: { display: false }, grid: { display: false }, ticks: { color: _aTxt, font: { family: 'Cairo', size: 10.5, weight: '700' } } },
+                y: { beginAtZero: true, border: { display: false }, grid: { color: _aGrid, drawTicks: false }, ticks: { color: _aTxt, font: { family: 'Cairo', size: 10.5 }, callback: function(v) { return v >= 1000 ? Math.round(v/1000) + 'k' : v.toLocaleString(); } } }
+            }
         }
     });
+    try { renderAccContractorChart(); } catch (e) {}
 }
 window.renderAccountsSummary = renderAccountsSummary;
 
@@ -33751,34 +34265,163 @@ function accountsContractorFilterLabel() {
 }
 window.populateAccountsContractorFilter = populateAccountsContractorFilter;
 
+var eaccRateFilter = 'all';
+function eaccSetRateFilter(mode) {
+    eaccRateFilter = mode || 'all';
+    document.querySelectorAll('#view-accounts .eacc-rate-pill').forEach(function(b) {
+        b.classList.toggle('active', b.getAttribute('data-rf') === eaccRateFilter);
+    });
+    renderAccountsRentalList();
+}
+window.eaccSetRateFilter = eaccSetRateFilter;
+
+function renderAccProKpis() {
+    var box = document.getElementById('acc-pro-kpis');
+    if (!box) return;
+    var all = Array.isArray(rentalData) ? rentalData : [];
+    var total = all.length;
+    var pricedList = all.filter(function(r) { return (parseFloat(r.dailyRate) || 0) > 0; });
+    var priced = pricedList.length;
+    var unpriced = total - priced;
+    var pricedPct = total > 0 ? Math.round((priced / total) * 100) : 0;
+    var avgRate = priced > 0 ? Math.round(pricedList.reduce(function(s, r) { return s + (parseFloat(r.dailyRate) || 0); }, 0) / priced) : 0;
+    var ctCount = Array.isArray(contractorsData) ? contractorsData.length : 0;
+
+    function kpi(ico, val, lbl, sub, color, soft, clickJs) {
+        return '<div class="eacc-kpi' + (clickJs ? ' clickable' : '') + '" style="--ak-color:' + color + ';--ak-soft:' + soft + '"' + (clickJs ? ' onclick="' + clickJs + '"' : '') + '>' +
+            '<span class="eacc-kpi-bar"></span>' +
+            '<div class="eacc-kpi-top"><span class="eacc-kpi-ico">' + ico + '</span></div>' +
+            '<div class="eacc-kpi-val">' + val + '</div>' +
+            '<div class="eacc-kpi-lbl">' + lbl + '</div>' +
+            (sub ? '<div class="eacc-kpi-sub">' + sub + '</div>' : '') +
+        '</div>';
+    }
+    box.innerHTML =
+        kpi('🚧', total, 'إجمالي عقود الإيجار', 'عرض كل العقود', '#0284c7', 'rgba(2,132,199,0.12)', "eaccSetRateFilter('all')") +
+        kpi('✅', priced, 'العقود المُسعّرة', pricedPct + '% مكتملة التسعير', '#059669', 'rgba(5,150,105,0.12)', "eaccSetRateFilter('priced')") +
+        kpi('⚠️', unpriced, 'عقود بدون سعر', unpriced > 0 ? 'اضغط للتصفية والتسعير' : 'كل العقود مُسعّرة', unpriced > 0 ? '#d97706' : '#059669', unpriced > 0 ? 'rgba(217,119,6,0.13)' : 'rgba(5,150,105,0.12)', "eaccSetRateFilter('unpriced')") +
+        kpi('👷', ctCount, 'المقاولون المسجلون', 'إدارة المقاولين', '#0d9488', 'rgba(13,148,136,0.12)', "openContractorsModal()") +
+        kpi('💵', avgRate > 0 ? avgRate.toLocaleString() : '—', 'متوسط سعر اليوم', 'ج.م / يوم عمل', '#0f766e', 'rgba(15,118,110,0.12)', '');
+}
+window.renderAccProKpis = renderAccProKpis;
+
+var accContractorChartInstance = null;
+function renderAccContractorChart() {
+    var cv = document.getElementById('acc-contractor-chart');
+    if (!cv || typeof Chart === 'undefined') return;
+    if (accContractorChartInstance) { accContractorChartInstance.destroy(); accContractorChartInstance = null; }
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    var txt = dark ? '#cbd5e1' : '#334155';
+    var palette = ['#0d9488', '#0284c7', '#d97706', '#059669', '#0891b2', '#64748b', '#e11d48', '#475569'];
+
+    var range = (typeof getPeriodRange === 'function' && typeof getCurrentCycleMonthStr === 'function')
+        ? getPeriodRange(getCurrentCycleMonthStr())
+        : null;
+    var sums = {};
+    (rentalData || []).forEach(function(r) {
+        var rate = parseFloat(r.dailyRate) || 0;
+        if (rate <= 0) return;
+        var ct = (contractorsData || []).find(function(x) { return x.id === r.contractorId; });
+        var name = ct ? ct.name : (r.company || 'بدون مقاول');
+        var val = rate;
+        if (range && typeof computeRentalStatementTotal === 'function') {
+            try {
+                var tot = computeRentalStatementTotal(r, range.from, range.to);
+                if (tot && isFinite(tot.total)) val = tot.total;
+                else if (isFinite(tot)) val = tot;
+            } catch (e) {}
+        }
+        sums[name] = (sums[name] || 0) + (val > 0 ? val : 0);
+    });
+    var keys = Object.keys(sums).sort(function(a, b) { return sums[b] - sums[a]; }).slice(0, 7);
+    if (!keys.length) return;
+    var vals = keys.map(function(k) { return Math.round(sums[k]); });
+    var grand = vals.reduce(function(s, v) { return s + v; }, 0);
+    var pill = document.getElementById('acc-contractor-chart-pill');
+    if (pill) pill.textContent = keys.length + ' مقاول';
+
+    accContractorChartInstance = new Chart(cv, {
+        type: 'doughnut',
+        data: {
+            labels: keys,
+            datasets: [{
+                data: vals,
+                backgroundColor: keys.map(function(_, i) { return palette[i % palette.length]; }),
+                borderWidth: 3,
+                borderColor: dark ? '#161f30' : '#f8fafc',
+                hoverOffset: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: {
+                legend: { position: 'bottom', labels: { color: txt, font: { family: 'Cairo', size: 10.5, weight: '600' }, usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 10 } },
+                tooltip: {
+                    backgroundColor: '#0f172a',
+                    cornerRadius: 10,
+                    padding: 11,
+                    callbacks: {
+                        label: function(c) {
+                            var pct = grand > 0 ? Math.round((c.parsed / grand) * 100) : 0;
+                            return ' ' + c.label + ': ' + c.parsed.toLocaleString() + ' ج.م (' + pct + '%)';
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+window.renderAccContractorChart = renderAccContractorChart;
+
 function renderAccountsRentalList() {
     var c = document.getElementById('accounts-rental-list');
     if (!c) return;
     populateAccountsContractorFilter();
+    try { renderAccProKpis(); } catch (e) {}
+    try { renderAccContractorChart(); } catch (e) {}
     var q = ((document.getElementById('accounts-search') || {}).value || '').toLowerCase().trim();
     var list = rentalData.filter(function(r) {
         if (!accountsContractorMatches(r)) return false;
+        var hasRate = (parseFloat(r.dailyRate) || 0) > 0;
+        if (eaccRateFilter === 'priced' && !hasRate) return false;
+        if (eaccRateFilter === 'unpriced' && hasRate) return false;
         if (!q) return true;
         var eq = equipmentData.find(function(e) { return e.id === r.equipmentId; });
-        var hay = ((eq ? (eq.code + ' ' + eq.name) : (r.equipmentCode || '')) + ' ' + (r.company || '')).toLowerCase();
+        var ct = contractorsData.find(function(x) { return x.id === r.contractorId; });
+        var hay = ((eq ? (eq.code + ' ' + eq.name + ' ' + (eq.type || '')) : (r.equipmentCode || '')) + ' ' + (r.company || '') + ' ' + (ct ? ct.name : '')).toLowerCase();
         return hay.indexOf(q) !== -1;
     });
-    if (!list.length) { c.innerHTML = '<div class="empty-state">🚧 لا توجد عقود إيجار مسجّلة</div>'; return; }
+    if (!list.length) { c.innerHTML = '<div class="empty-state" style="grid-column:1/-1">🚧 لا توجد عقود مطابقة للبحث أو التصفية</div>'; return; }
     c.innerHTML = list.map(function(r) {
         var eq = equipmentData.find(function(e) { return e.id === r.equipmentId; });
         var drv = driversData.find(function(d) { return d.id === r.driverId; });
         var contractor = contractorsData.find(function(ct) { return ct.id === r.contractorId; });
-        var hasRate = (r.dailyRate || 0) > 0;
-        return '<div style="background:white;border-radius:16px;border-right:4px solid #0e7490;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.06)">' +
-            '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">' +
-            '<div style="font-size:14px;font-weight:700;color:#0d1b2a">🚧 ' + escapeHtml(eq ? (eq.code || eq.name || '—') : (r.equipmentCode || '—')) + '</div>' +
-            (hasRate ? '<span style="background:#0e749022;color:#0e7490;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:700;white-space:nowrap">' + (r.dailyRate).toLocaleString() + ' / يوم</span>' : '<span style="background:#fef3c7;color:#92400e;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:700;white-space:nowrap">⚠️ لا يوجد سعر</span>') +
+        var hasRate = (parseFloat(r.dailyRate) || 0) > 0;
+        var title = eq ? (eq.name || eq.code || '—') : (r.equipmentCode || '—');
+        var codeSub = eq && eq.code ? ('#' + eq.code + (eq.type ? ' • ' + eq.type : '')) : (r.equipmentCode ? '#' + r.equipmentCode : 'عقد إيجار');
+        return '<div class="eacc-card' + (hasRate ? '' : ' no-rate') + '">' +
+            '<span class="eacc-card-accent"></span>' +
+            '<div class="eacc-card-top">' +
+              '<div style="min-width:0;flex:1">' +
+                '<div class="eacc-eq-title">🚧 ' + escapeHtml(title) + '</div>' +
+                '<div class="eacc-eq-sub">' + escapeHtml(codeSub) + '</div>' +
+              '</div>' +
+              (hasRate
+                ? '<span class="eacc-rate-badge ok">' + (parseFloat(r.dailyRate)).toLocaleString() + ' ج.م / يوم</span>'
+                : '<span class="eacc-rate-badge missing">⚠️ بدون سعر</span>') +
             '</div>' +
-            '<div style="font-size:11.5px;color:#6b7a8d;margin-top:4px">🏢 ' + escapeHtml(r.company || '—') + (drv ? ' &nbsp;|&nbsp; 👨‍✈️ ' + escapeHtml(drv.name) : '') + (contractor ? ' &nbsp;|&nbsp; 👷 ' + escapeHtml(contractor.name) : '') + '</div>' +
-            '<div style="display:flex;gap:6px;margin-top:10px">' +
-            '<button onclick="showRentalReport(\'' + r.id + '\', \'accounts\')" style="flex:1;padding:9px;background:linear-gradient(135deg,#0e7490,#155e75);color:white;border:none;border-radius:9px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer">🧾 حساب المستخلص</button>' +
-            '<button class="edit-btn" onclick="openEditRentalRate(\'' + r.id + '\')" style="padding:9px 12px;background:linear-gradient(135deg,#0e7490,#155e75);color:#fff;border:none;border-radius:9px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer">💰 تعديل السعر</button>' +
-            '</div></div>';
+            '<div class="eacc-meta-chips">' +
+              '<span class="eacc-meta-chip">🏢 ' + escapeHtml(r.company || 'غير محددة') + '</span>' +
+              (contractor ? '<span class="eacc-meta-chip">👷 ' + escapeHtml(contractor.name) + '</span>' : '') +
+              (drv ? '<span class="eacc-meta-chip">👨‍✈️ ' + escapeHtml(drv.name) + '</span>' : '') +
+            '</div>' +
+            '<div class="eacc-card-btns">' +
+              '<button type="button" class="eacc-btn-stmt" onclick="showRentalReport(\'' + r.id + '\', \'accounts\')">🧾 حساب المستخلص</button>' +
+              '<button type="button" class="eacc-btn-rate edit-btn" onclick="openEditRentalRate(\'' + r.id + '\')">💰 تعديل السعر</button>' +
+            '</div>' +
+        '</div>';
     }).join('');
 }
 window.renderAccountsRentalList = renderAccountsRentalList;
@@ -35141,6 +35784,8 @@ function toggleAppTheme(){
       var _eqT = getVisibleEquipment();
       if (typeof renderHomeUsageCharts === 'function') renderHomeUsageCharts(_eqT);
       if (typeof renderHomeDashboardCharts === 'function') renderHomeDashboardCharts(_eqT);
+      if (typeof renderAccountsSummary === 'function') renderAccountsSummary();
+      if (typeof renderAccContractorChart === 'function') renderAccContractorChart();
     }
   } catch (e) {}
 }
@@ -40164,136 +40809,6 @@ function renderEhxExtraCharts(eqList) {
         }
         if (tries++ < 40) setTimeout(bootExtras, 400);
     })();
-})();
-</script>
-<script id="ems-custom-templates">
-/* ===== استيراد النماذج وتعبئتها تلقائيًا ===== */
-(function(){
-var list=[], DBP='appSettings/customTemplates', LS='ems_custom_templates';
-var SRC={owned:['معدات الملك','equipment'],rented:['معدات الإيجار','rental'],tools:['العدد والأدوات','equipment'],employees:['الموظفين','employees'],equipment:['بيانات معدة واحدة','equipment'],faults:['بلاغات الأعطال','maintenance'],inventory:['المخزون','inventory']};
-function norm(s){return String(s||'').toLowerCase().replace(/[\u064B-\u065F\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/[ىئ]/g,'ي').replace(/[^a-z0-9\u0621-\u064A]/g,'');}
-var COLS=[['seq',/^(م|no|مسلسل)$/],['code',/كود|code|رقماللوحه/],['contractor',/مقاول|contractor/],['diesel',/سولار|diesel/],['datein',/تاريخالدخول|datein/],['dateout',/تاريخالخروج|dateout/],['phone',/موبايل|تليفون|هاتف|mobile|phone/],['emptype',/معينسركي|hiredcasual/],['title',/مهنه|وظيفه|title/],['ename',/اسمالموظف|employeename/],['driver',/سايق|driver/],['good',/صالح|goodcondition/],['scrap',/هالك|scrap/],['qty',/كميه|quantity|qty/],['partno',/رقمالجزء|partn/],['unit',/وحده|unit/],['chassis',/شاسيه|serialno/],['hours',/عدادالساعات|ساعاتالتشغيل|hourskm/],['status',/الحاله|status/],['project',/مشروع|موقع|project/],['notes',/ملاحظات|notes|remarks/],['desc',/وصف|description|اسمالمعده|الصنف/]];
-var LBL={project:['اسمالمشروع','المشروع','projectname','project','المشروعالاداره'],engineer:['المهندسالمسيول','المهندسالمسوول','المهندسالمسول','doneby','مهندسالصيانه'],date:['التاريخ','date','تاريخالطلب'],code:['كودالمعده','كودالمعدهالداخلي','code','machinecode'],type:['نوعالمعده','type','المعده'],driver:['اسمالسايق','driver'],chassis:['رقمالشاسيه','sn','serialno'],capacity:['القدره'],status:['الحاله'],engineModel:['موديلالمحرك','enginemodel'],engineSN:['رقمالمحرك','enginesn'],contractor:['اسمالمقاول'],hours:['hourmeterreading','عدادالساعات']};
-function colOf(t){var n=norm(t);if(!n)return'';var f=COLS.filter(function(c){return c[1].test(n);})[0];return f?f[0]:'';}
-function lblOf(t){var n=norm(t);for(var k in LBL)if(LBL[k].indexOf(n)>=0)return k;return'';}
-function arr(x){return Array.isArray(x)?x:[];}
-function g(n){return arr(window[n]);}
-function eqs(){return typeof getVisibleEquipment==='function'?getVisibleEquipment():g('equipmentData');}
-function tool(e){return typeof isToolEquipment==='function'&&isToolEquipment(e);}
-function dmy(d){var m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||'');return m?m[3]+'/'+m[2]+'/'+m[1]:(d||'');}
-function eqRow(e){return{code:e.code,desc:((e.type||'')+' '+(e.name||'')).trim(),type:e.type,project:e.projectSite,chassis:e.chassis,hours:e.hours,status:e.status,capacity:e.capacity,engineModel:e.engineModel,engineSN:e.engineSN,driver:e.assignedDriverName,datein:dmy(e.arrivalDate),qty:1,notes:e.notes,good:e.status==='هالك'?'':'✓',scrap:e.status==='هالك'?'✓':''};}
-function siteOk(s){return typeof userCanAccessSite!=='function'||userCanAccessSite(s||'غير محدد');}
-function rowsFor(src){
- if(src==='owned'||src==='tools')return eqs().filter(function(e){return e.ownership!=='إيجار'&&(src==='tools')===!!tool(e);}).map(eqRow);
- if(src==='equipment')return eqs().map(function(e){var r=eqRow(e);r.id=e.id;return r;});
- if(src==='rented')return g('rentalData').map(function(r){var e=g('equipmentData').filter(function(x){return x.id===r.equipmentId;})[0]||{name:r.equipmentName,type:r.equipmentType};var c=g('contractorsData').filter(function(x){return x.id===r.contractorId;})[0];var o=eqRow(e);o.contractor=c?c.name:r.company;o.diesel=/غير/.test(r.fuelMode||'')?'لا':'نعم';o.datein=dmy(r.startDate);o.dateout=dmy(r.endDate);return o;}).filter(function(o){return siteOk(o.project);});
- if(src==='employees')return g('employeesData').filter(function(e){return e.status!=='منتهي الخدمة'&&siteOk(e.projectSite);}).map(function(e){return{ename:e.name,desc:e.name,title:e.title,phone:e.phone,emptype:e.employmentType,code:e.jobCode,project:e.projectSite,status:e.status,notes:e.notes};});
- if(src==='faults')return g('maintenanceReportsData').map(function(r){var e=g('equipmentData').filter(function(x){return x.id===r.equipmentId;})[0]||{};return{code:r.equipmentCode,desc:r.equipmentName,project:e.projectSite,notes:r.description,datein:dmy(r.reportedAt),status:r.status,driver:r.reportedBy};}).filter(function(o){return siteOk(o.project);});
- return g('inventoryData').map(function(i){return{code:i.code,desc:i.name,partno:i.partNumber||i.partNo,unit:i.unit,qty:typeof totalQty==='function'?totalQty(i):i.quantity,notes:i.notes};});
-}
-function jszip(){return new Promise(function(ok,no){if(window.JSZip)return ok();var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=ok;s.onerror=function(){no(new Error('تعذر تحميل مكتبة الملفات، راجع الإنترنت'));};document.head.appendChild(s);});}
-function els(n,tag){return[].slice.call(n.getElementsByTagName(tag));}
-function kids(n,tag){return[].slice.call(n.childNodes).filter(function(c){return c.nodeName===tag;});}
-function ph(s,v){return s.replace(/\{\{\s*([^}]+?)\s*\}\}/g,function(m,k){var key=v[k]!==undefined?k:(lblOf(k)||colOf(k));return v[key]!==undefined?v[key]:m;});}
-
-/* جدول عام: كل خلية {t:النص, c:رقم العمود, set(), f:معادلة} */
-function fillGrid(rows,data,v,grow){
- var head=-1,map={},last=-1,done={};
- for(var i=0;i<rows.length&&head<0;i++){var m={};rows[i].cells.forEach(function(c){var k=colOf(c.t);if(k&&!lblOf(c.t.replace(/م$/,''))||k==='code'||k==='desc')if(k)m[c.c]=k;});
-  if(Object.keys(m).length>=2&&!rows[i].cells.some(function(c){return/[:：]\s*-?\s*$/.test(c.t);})){head=i;map=m;last=i;
-   if(rows[i+1]){var sub=rows[i+1].cells.filter(function(c){var k=colOf(c.t);return k==='good'||k==='scrap';});if(sub.length){sub.forEach(function(c){map[c.c]=colOf(c.t);});last=i+1;}}}}
- rows.forEach(function(r,ri){if(ri>=head&&head>=0&&ri<=last)return;r.cells.forEach(function(c,j){var k=lblOf(c.t);if(!k||done[k]||!v[k])return;var n=r.cells[j+1];if(n&&!n.t.trim()&&!n.f){n.set(v[k]);n.t=String(v[k]);done[k]=1;}else if(/[:：]\s*-?\s*$/.test(c.t)){c.set(c.t+' '+v[k]);done[k]=1;}});});
- if(head<0||!data)return{cap:0};
- var cols=Object.keys(map),slots=[],seqCol=cols.filter(function(c){return map[c]==='seq';})[0];
- for(var r=last+1;r<rows.length&&slots.length<200;r++){var cs=rows[r].cells;if(cs.some(function(c){return c.t.trim()&&!c.f&&isNaN(c.t);}))break;if(seqCol!==undefined&&!cs.some(function(c){return c.c==seqCol&&c.t.trim();})&&slots.length)break;slots.push(rows[r]);}
- while(grow&&slots.length&&slots.length<data.length)slots.push(grow(slots[slots.length-1]));
- slots.forEach(function(row,n){var d=data[n];row.cells.forEach(function(c){var k=map[c.c];if(!k||c.f)return;if(k==='seq'){if(d)c.set(n+1);}else if(d&&d[k]!==undefined&&d[k]!==null)c.set(d[k]);});});
- return{cap:slots.length};
-}
-
-function docxSet(cell,val){var d=cell.ownerDocument,W=cell.namespaceURI,p=cell.localName==='p'?cell:els(cell,'w:p')[0];if(!p)return;var rp=els(p,'w:rPr').filter(function(x){return x.parentNode.nodeName==='w:r';})[0]||els(p,'w:rPr')[0];rp=rp&&rp.cloneNode(true);els(cell,'w:r').forEach(function(x){x.parentNode.removeChild(x);});var run=d.createElementNS(W,'w:r'),t=d.createElementNS(W,'w:t');if(rp)run.appendChild(rp);t.setAttribute('xml:space','preserve');t.textContent=String(val);run.appendChild(t);p.appendChild(run);}
-function docxRow(tr){var col=0,o={el:tr,cells:[]};kids(tr,'w:tc').forEach(function(tc){var span=els(tc,'w:gridSpan')[0];o.cells.push({c:col,t:els(tc,'w:t').map(function(x){return x.textContent;}).join(''),set:function(x){docxSet(tc,x);}});col+=span?+span.getAttribute('w:val'):1;});return o;}
-async function fillDocx(zip,data,v){
- var names=Object.keys(zip.files).filter(function(n){return/^word\/(document|header\d*)\.xml$/.test(n);});
- for(var n of names){var d=new DOMParser().parseFromString(await zip.file(n).async('string'),'application/xml');
-  els(d,'w:p').forEach(function(p){var s=els(p,'w:t').map(function(x){return x.textContent;}).join('');if(s.indexOf('{{')>=0)docxSet(p,ph(s,v));});
-  els(d,'w:tbl').forEach(function(tb){fillGrid(kids(tb,'w:tr').map(docxRow),data,v,function(prev){var tr=prev.el.cloneNode(true);prev.el.parentNode.insertBefore(tr,prev.el.nextSibling);return docxRow(tr);});});
-  zip.file(n,new XMLSerializer().serializeToString(d));}
-}
-function colNum(r){return r.replace(/\d/g,'').split('').reduce(function(a,c){return a*26+c.charCodeAt(0)-64;},0);}
-async function fillXlsx(zip,data,v){
- var name=Object.keys(zip.files).filter(function(n){return/^xl\/worksheets\/sheet\d+\.xml$/.test(n);}).sort(function(a,b){return a.localeCompare(b,'en',{numeric:true});})[0];
- var P=new DOMParser(),ss=zip.file('xl/sharedStrings.xml'),strs=ss?els(P.parseFromString(await ss.async('string'),'application/xml'),'si').map(function(s){return els(s,'t').map(function(t){return t.textContent;}).join('');}):[];
- var d=P.parseFromString(await zip.file(name).async('string'),'application/xml'),hidden={};
- els(d,'mergeCell').forEach(function(m){var a=m.getAttribute('ref').split(':'),r1=+a[0].replace(/\D/g,''),r2=+a[1].replace(/\D/g,'');for(var r=r1;r<=r2;r++)for(var c=colNum(a[0]);c<=colNum(a[1]);c++)if(r!==r1||c!==colNum(a[0]))hidden[r+':'+c]=1;});
- var rows=els(d,'row').map(function(row){var rn=row.getAttribute('r');return{cells:kids(row,'c').filter(function(c){return!hidden[rn+':'+colNum(c.getAttribute('r'))];}).map(function(c){
-   var type=c.getAttribute('t'),ve=kids(c,'v')[0],t=type==='s'&&ve?strs[+ve.textContent]:type==='inlineStr'?els(c,'t').map(function(x){return x.textContent;}).join(''):ve?ve.textContent:'';
-   return{c:colNum(c.getAttribute('r')),t:t||'',f:!!kids(c,'f')[0],set:function(x){while(c.firstChild)c.removeChild(c.firstChild);var N=d.documentElement.namespaceURI,isNum=typeof x==='number',val=d.createElementNS(N,isNum?'v':'is');if(isNum){c.removeAttribute('t');val.textContent=x;}else{c.setAttribute('t','inlineStr');var tt=d.createElementNS(N,'t');tt.textContent=String(x);val.appendChild(tt);}c.appendChild(val);}};})};});
- rows.forEach(function(r){r.cells.forEach(function(c){if(c.t.indexOf('{{')>=0&&!c.f)c.set(c.t=ph(c.t,v));});});
- var res=fillGrid(rows,data,v);
- zip.file(name,new XMLSerializer().serializeToString(d));
- return res;
-}
-async function generate(t,v,data){
- await jszip();
- var page=0,offset=0;
- do{var zip=await JSZip.loadAsync(t.data,{base64:true}),part=data.slice(offset),cap=0;
-  if(t.ext==='docx')await fillDocx(zip,part,v);else cap=(await fillXlsx(zip,part,v)).cap;
-  var a=document.createElement('a');a.href=URL.createObjectURL(await zip.generateAsync({type:'blob'}));a.download=t.name+(page?'_'+(page+1):'')+'.'+t.ext;a.click();
-  offset+=cap;page++;
- }while(cap&&offset<data.length);
-}
-
-function save(){try{localStorage.setItem(LS,JSON.stringify(list));}catch(e){}
- if(window.fbDb)return fbDb.ref(DBP).set(list).catch(function(){showToast('⚠️ النموذج اتحفظ على هذا الجهاز فقط (صلاحيات قاعدة البيانات)',true);});
- return Promise.resolve();}
-var loaded=false;
-function load(){if(loaded)return;try{list=JSON.parse(localStorage.getItem(LS)||'[]');}catch(e){}
- if(window.fbDb){loaded=true;fbDb.ref(DBP).on('value',function(s){var x=s.val();if(x){list=Object.values(x);}sync();var p=document.getElementById('view-reports');if(p&&p.style.display!=='none')render();},function(){loaded=false;});}}
-function overlay(html){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px';o.innerHTML='<div dir="rtl" style="background:#fff;color:#0d1b2a;border-radius:16px;padding:16px;width:100%;max-width:420px;max-height:90vh;overflow:auto">'+html+'<button class="save-btn" data-x style="background:#64748b;margin-top:8px">إغلاق</button></div>';o.addEventListener('click',function(e){if(e.target===o||e.target.hasAttribute('data-x'))o.remove();});document.body.appendChild(o);return o;}
-function field(label,html){return'<label class="form-label">'+label+'</label>'+html;}
-function options(a){return a.map(function(x){return'<option value="'+escapeHtml(x[0])+'">'+escapeHtml(x[1])+'</option>';}).join('');}
-
-function manage(){
- if(!hasPermission('all'))return showToast('⛔ للمدير فقط',true);
- var o=overlay('<h3>📥 استيراد نموذج</h3>'+field('ملف النموذج (Word أو Excel)','<input type="file" class="form-input" accept=".docx,.xlsx">')+field('اسم الزرار','<input class="form-input" data-n>')+field('يتعبا من','<select class="form-select" data-s>'+options(Object.keys(SRC).map(function(k){return[k,SRC[k][0]];}))+'</select>')+'<button class="save-btn" data-add>➕ إضافة النموذج</button>'+
-  list.map(function(t){return'<div style="display:flex;gap:8px;padding:6px 0;border-top:1px solid #e2e8f0"><span style="flex:1">'+escapeHtml(t.name)+' ('+t.ext+')</span><button data-del="'+t.id+'">🗑️</button></div>';}).join(''));
- var file=o.querySelector('input[type=file]'),nm=o.querySelector('[data-n]'),src=o.querySelector('[data-s]');
- file.onchange=function(){var f=file.files[0];if(!f)return;nm.value=f.name.replace(/\.\w+$/,'');var n=norm(f.name);src.value=/rented|مؤجر|ايجار/.test(n)?'rented':/tool|ادوات/.test(n)?'tools':/employee|موظف/.test(n)?'employees':/spare|قطعغيار/.test(n)?'inventory':/owned|مملوك/.test(n)?'owned':'equipment';};
- o.addEventListener('click',function(e){
-  var del=e.target.getAttribute('data-del');
-  if(del){list=list.filter(function(t){return t.id!==del;});save();o.remove();render();manage();return;}
-  if(!e.target.hasAttribute('data-add'))return;
-  var f=file.files[0],ext=f&&f.name.split('.').pop().toLowerCase();
-  if(!f||(ext!=='docx'&&ext!=='xlsx'))return showToast('اختار ملف docx أو xlsx',true);
-  if(f.size>2e6)return showToast('حجم النموذج أكبر من 2 ميجا',true);
-  var rd=new FileReader();rd.onload=function(){list.push({id:'t'+Date.now(),name:nm.value.trim()||f.name,ext:ext,src:src.value,data:rd.result.split(',')[1]});save();o.remove();sync();render();showToast('✅ تمت إضافة النموذج');};rd.readAsDataURL(f);
- });
-}
-function exportDlg(t){
- var all=rowsFor(t.src),one=t.src==='equipment',projects=all.map(function(r){return r.project;}).filter(function(p,i,a){return p&&a.indexOf(p)===i;}).sort();
- var o=overlay('<h3>'+escapeHtml(t.name)+'</h3>'+(one?field('المعدة','<select class="form-select" data-e>'+options(all.map(function(r){return[r.id,(r.code||'')+' — '+r.desc];}))+'</select>'):field('المشروع','<select class="form-select" data-p><option value="">كل المشاريع</option>'+options(projects.map(function(p){return[p,p];}))+'</select>'))+
-  field('المهندس المسؤول','<input class="form-input" data-g>')+field('التاريخ','<input type="date" class="form-input" data-d>')+'<button class="save-btn" data-go>📥 تحميل النموذج معبأ</button>');
- var q=function(s){return o.querySelector(s);};
- q('[data-g]').value=(window.currentUser&&(currentUser.name||currentUser.username))||'';
- q('[data-d]').value=localDateStr(new Date());
- q('[data-go]').onclick=function(){
-  var v={engineer:q('[data-g]').value,date:dmy(q('[data-d]').value)},data;
-  if(one){var r=all.filter(function(x){return x.id===q('[data-e]').value;})[0];if(!r)return showToast('لا توجد معدة',true);Object.keys(r).forEach(function(k){if(r[k]!==undefined&&r[k]!==null)v[k]=r[k];});data=null;}
-  else{var p=q('[data-p]').value;data=all.filter(function(x){return!p||x.project===p;});v.project=p||'كل المشاريع';if(!data.length)return showToast('لا توجد بيانات مسجلة',true);}
-  generate(t,v,data).then(function(){o.remove();}).catch(function(e){console.error(e);showToast('تعذر تعبئة النموذج: '+e.message,true);});
- };
-}
-var group={key:'custom',ico:'🗂️',en:'My Templates',ar:'نماذجي',sec:['equipment','rental','employees','maintenance','inventory'],hideVO:true,items:[]};
-function sync(){
- group.items=list.map(function(t){return{k:t.ext==='docx'?'word':'excel',ico:'📄',en:escapeHtml(t.name),ar:escapeHtml(t.name),sec:[(SRC[t.src]||SRC.owned)[1]],c:'#7c3aed,#4c1d95',run:function(){exportDlg(t);}};});
- if(window.currentUser&&hasPermission('all'))group.items.unshift({k:'excel',ico:'📥',en:'Import Template',ar:'استيراد نموذج',c:'#059669,#047857',run:manage});
-}
-RP_TAGS.word='DOCX';
-REPORTS_GROUPS.unshift(group);
-var orig=window.renderReportsHub;
-function render(){window.renderReportsHub();}
-window.renderReportsHub=function(){load();sync();orig.apply(this,arguments);};
 })();
 </script>
 </body>
