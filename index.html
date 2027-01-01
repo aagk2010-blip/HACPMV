@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ✅ EMS UPDATED BUILD: v7 (2026-12-31 EXECUTIVE-REPORTS-PRO) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
+<!-- ✅ EMS UPDATED BUILD: v8 (2026-12-31 EXECUTIVE-IMPORT-PRO) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
 <html lang="ar" dir="rtl">
 <head>
 <!-- ═══════════════════════════════════════════════════════════════════════════════════
@@ -194,7 +194,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b192c'/%3E%3Ctext y='44' x='32' text-anchor='middle' font-size='36'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230d1b2a'/%3E%3Ctext y='130' x='96' text-anchor='middle' font-size='110' font-family='Arial'%3E⚙️%3C/text%3E%3C/svg%3E">
-<title>EMS — PRO v7 Executive Reports</title>
+<title>EMS — PRO v8 Executive Import</title>
 <script id="deployment-config">
 /* ═══════════════════════════════════════════════════════════════════════
    ⚙️ إعدادات النسخة (DEPLOYMENT CONFIG) — هذا هو الجزء الوحيد الذي يُعدَّل لكل عميل
@@ -6599,6 +6599,296 @@ html[data-theme="dark"] #view-reports .rp-kind.on {
 }
 </style>
 
+
+<style id="ems-import-executive-v8">
+/* ═══════════════════════════════════════════════════════════════════════
+   PART 10K — EXECUTIVE IMPORT CENTER v8 DESIGN SYSTEM
+   Organized, zero-clutter tabbed Excel Import Center • Zero Purple
+   Full Light & Dark Mode • Responsive 3-column card grid
+   ═══════════════════════════════════════════════════════════════════════ */
+#view-import {
+  padding: 16px 18px 28px !important;
+  max-width: 1580px;
+  margin: 0 auto;
+}
+#view-import > div { padding: 0 !important; }
+@media (max-width: 680px) {
+  #view-import { padding: 12px 12px 24px !important; }
+}
+
+/* Executive Hero */
+.eimp-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 22px 26px;
+  margin-bottom: 14px;
+  background:
+    radial-gradient(circle at 12% 20%, rgba(13, 148, 136, 0.28) 0%, transparent 44%),
+    radial-gradient(circle at 88% 82%, rgba(2, 132, 199, 0.22) 0%, transparent 46%),
+    linear-gradient(125deg, #07111e 0%, #0d223a 56%, #0f3a47 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 18px 42px -14px rgba(2, 6, 23, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  color: #fff;
+}
+.eimp-hero-text { flex: 1 1 300px; min-width: 0; }
+.eimp-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(20, 184, 166, 0.16);
+  border: 1px solid rgba(45, 212, 191, 0.28);
+  color: #99f6e4;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 9px;
+}
+.eimp-hero-title {
+  font-size: clamp(20px, 2.3vw, 26px);
+  font-weight: 900;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  margin-bottom: 6px;
+}
+.eimp-hero-sub {
+  font-size: 12.5px;
+  color: rgba(226, 232, 240, 0.82);
+  line-height: 1.55;
+  max-width: 600px;
+}
+.eimp-order-box {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  padding: 11px 15px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 245px;
+}
+.eimp-order-title {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #7dd3fc;
+  letter-spacing: 0.02em;
+}
+.eimp-order-steps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.eimp-step-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+/* Category Tabs Toolbar */
+.eimp-tabs-bar {
+  background: var(--ehx-surface);
+  border: 1px solid var(--ehx-border);
+  border-radius: var(--ehx-radius);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  box-shadow: var(--ehx-shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.eimp-tabs {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.eimp-tab {
+  border: 1px solid var(--ehx-border);
+  background: var(--ehx-surface-2);
+  color: var(--ehx-text-2);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.18s ease;
+}
+.eimp-tab:hover {
+  border-color: var(--ehx-primary);
+  color: var(--ehx-primary);
+}
+.eimp-tab.active {
+  background: #0b192c;
+  color: #ffffff;
+  border-color: #0b192c;
+  box-shadow: 0 4px 12px rgba(11, 25, 44, 0.24);
+}
+html[data-theme="dark"] .eimp-tab.active {
+  background: #0d9488;
+  border-color: #0d9488;
+}
+.eimp-tab-cnt {
+  font-size: 10.5px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.20);
+  color: inherit;
+}
+.eimp-tab.active .eimp-tab-cnt {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Import Cards Responsive Grid */
+.eimp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+@media (max-width: 520px) {
+  .eimp-grid { grid-template-columns: 1fr; }
+}
+.eimp-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--ehx-surface);
+  border: 1px solid var(--ehx-border);
+  border-radius: var(--ehx-radius);
+  padding: 18px;
+  box-shadow: var(--ehx-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+.eimp-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--ehx-shadow-lg);
+  border-color: var(--imp-color, var(--ehx-primary));
+}
+.eimp-card-accent {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  height: 3.5px;
+  background: var(--imp-color, #0284c7);
+}
+.eimp-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.eimp-ico {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  flex-shrink: 0;
+  background: var(--imp-soft, rgba(2, 132, 199, 0.12));
+  border: 1px solid var(--imp-border, rgba(2, 132, 199, 0.22));
+}
+.eimp-meta {
+  flex: 1;
+  min-width: 0;
+}
+.eimp-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  background: var(--imp-soft, rgba(2, 132, 199, 0.12));
+  color: var(--imp-color, #0284c7);
+  margin-bottom: 5px;
+}
+.eimp-title {
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--ehx-text);
+  line-height: 1.3;
+}
+.eimp-desc {
+  font-size: 12px;
+  color: var(--ehx-muted);
+  line-height: 1.58;
+  flex: 1;
+}
+.eimp-btn {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--imp-border, rgba(2, 132, 199, 0.28));
+  border-radius: 11px;
+  background: var(--imp-grad, linear-gradient(135deg, #0284c7, #0369a1));
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10);
+}
+.eimp-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.16);
+}
+
+/* Preview & History Cards Dark/Light Theme */
+#import-preview,
+#inventory-import-preview,
+#import-history {
+  background: var(--ehx-surface) !important;
+  border: 1px solid var(--ehx-border) !important;
+  border-radius: var(--ehx-radius) !important;
+  padding: 18px !important;
+  margin-bottom: 14px !important;
+  box-shadow: var(--ehx-shadow-md) !important;
+}
+#import-preview .section-title,
+#inventory-import-preview .section-title,
+#import-history .section-title {
+  color: var(--ehx-text) !important;
+  font-weight: 800 !important;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ehx-border);
+}
+#pm-import-status {
+  border-radius: 11px !important;
+  font-weight: 700 !important;
+  margin-bottom: 12px !important;
+}
+</style>
+
 </head>
 <body>
 <!-- ═══════════════════════════════════════════════════════════════════════
@@ -7451,73 +7741,138 @@ html[data-theme="dark"] #view-reports .rp-kind.on {
   </div>
 
   <div id="view-import" style="display:none">
-    <div style="padding:14px">
-      <div style="font-size:13px;font-weight:800;color:#0d1b2a;margin:2px 4px 12px">📥 استيراد البيانات من ملفات إكسل</div>
-
-      <div style="background:white; border-radius:16px; padding:16px; margin-bottom:12px; display:flex; align-items:center; gap:14px; box-shadow:0 1px 3px rgba(0,0,0,.06)">
-        <div style="width:48px; height:48px; border-radius:12px; background:linear-gradient(135deg,#0e7490,#065f46); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0">🏗️</div>
-        <div style="flex:1; min-width:0">
-          <div style="font-weight:800; font-size:14px; color:#0d1b2a; margin-bottom:2px">ملف معدات الموقع</div>
-          <div style="font-size:11.5px; color:var(--gray); line-height:1.5">ملف واحد شامل بيحدّث كل حاجة: بيانات المعدات والعدادات (الاسم، الكود، الشاسيه، المحرك، التواريخ) + صرف الوقود اليومي + مجموعات الفلاتر + أذونات الصيانة، كلها في رفعة واحدة. مخزون الفلاتر بيفضل من ملف SOH</div>
+    <div>
+      <!-- Executive Hero -->
+      <div class="eimp-hero">
+        <div class="eimp-hero-text">
+          <div class="eimp-eyebrow"><span class="ehx-live-dot"></span> EXCEL &amp; SAP • Import Center</div>
+          <div class="eimp-hero-title">📥 مركز استيراد البيانات الموحّد</div>
+          <div class="eimp-hero-sub">ارفع ملفات الإكسل و SAP بسهولة عبر أقسام واضحة ومنظمة بدون تكرار أو تداخل، مع معاينة كاملة قبل الحفظ وسجل لآخر عمليات الاستيراد.</div>
         </div>
-        <input type="file" id="equipment-excel-input" accept=".xlsx, .xls" style="display:none">
-        <button id="upload-equipment-excel-btn" style="padding:9px 16px; border:none; border-radius:10px; background:linear-gradient(135deg,#0284c7,#075985); color:white; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; flex-shrink:0; white-space:nowrap">📂 رفع</button>
+        <div class="eimp-order-box">
+          <div class="eimp-order-title">💡 الترتيب الموصى به للاستيراد:</div>
+          <div class="eimp-order-steps">
+            <span class="eimp-step-pill">1️⃣ معدات الموقع</span>
+            <span>←</span>
+            <span class="eimp-step-pill">2️⃣ المخزون SOH</span>
+            <span>←</span>
+            <span class="eimp-step-pill">3️⃣ فلاتر PM</span>
+          </div>
+        </div>
       </div>
 
-      <div style="background:white; border-radius:16px; padding:16px; margin-bottom:12px; display:flex; align-items:center; gap:14px; box-shadow:0 1px 3px rgba(0,0,0,.06)">
-        <div style="width:48px; height:48px; border-radius:12px; background:#0d1b2a; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0">📦</div>
-        <div style="flex:1; min-width:0">
-          <div style="font-weight:800; font-size:14px; color:#0d1b2a; margin-bottom:2px">ملف المخزون (SOH)</div>
-          <div style="font-size:11.5px; color:var(--gray); line-height:1.5">تحديث بيانات الفلاتر والزيوت وقطع الغيار</div>
+      <!-- Category Tabs -->
+      <div class="eimp-tabs-bar">
+        <div class="eimp-tabs">
+          <button type="button" class="eimp-tab active" data-cat="all" onclick="eimpFilterCat('all')">✨ الكل <span class="eimp-tab-cnt">6</span></button>
+          <button type="button" class="eimp-tab" data-cat="fleet" onclick="eimpFilterCat('fleet')">🏗️ المعدات والمخزون <span class="eimp-tab-cnt">2</span></button>
+          <button type="button" class="eimp-tab" data-cat="maint" onclick="eimpFilterCat('maint')">🔧 الصيانة والـ SAP <span class="eimp-tab-cnt">3</span></button>
+          <button type="button" class="eimp-tab" data-cat="hr" onclick="eimpFilterCat('hr')">👥 الموارد البشرية <span class="eimp-tab-cnt">1</span></button>
         </div>
-        <input type="file" id="inventory-excel-input" accept=".xlsx, .xls" style="display:none">
-        <button id="upload-inventory-soh-btn" style="padding:9px 16px; border:none; border-radius:10px; background:linear-gradient(135deg,#0284c7,#075985); color:white; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; flex-shrink:0; white-space:nowrap">📂 رفع</button>
       </div>
 
-      <div style="background:white; border-radius:16px; padding:16px; margin-bottom:12px; display:flex; align-items:center; gap:14px; box-shadow:0 1px 3px rgba(0,0,0,.06)">
-        <div style="width:48px; height:48px; border-radius:12px; background:linear-gradient(135deg,#d97706,#b45309); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0">🔧</div>
-        <div style="flex:1; min-width:0">
-          <div style="font-weight:800; font-size:14px; color:#0d1b2a; margin-bottom:2px">ملف سجل الصيانات (PM)</div>
-          <div style="font-size:11.5px; color:var(--gray); line-height:1.5">استيراد تاريخ الصيانات الدورية والفلاتر والزيوت المستخدمة لكل معدة</div>
+      <!-- Status Banner for PM History -->
+      <div id="pm-import-status" style="display:none; padding:10px 14px; font-size:13px"></div>
+
+      <!-- Clean Organized Import Cards Grid -->
+      <div class="eimp-grid" id="eimp-cards-grid">
+
+        <!-- 1. Site Equipment Master Excel -->
+        <div class="eimp-card" data-cat="fleet" style="--imp-color:#0284c7;--imp-soft:rgba(2,132,199,.12);--imp-border:rgba(2,132,199,.24);--imp-grad:linear-gradient(135deg,#0284c7,#0369a1)">
+          <span class="eimp-card-accent"></span>
+          <div class="eimp-card-top">
+            <span class="eimp-ico">🏗️</span>
+            <div class="eimp-meta">
+              <span class="eimp-tag">شامل • الخطوة 1</span>
+              <div class="eimp-title">ملف معدات الموقع</div>
+            </div>
+          </div>
+          <div class="eimp-desc">ملف واحد شامل يحدّث بيانات المعدات والعدادات (الاسم، الكود، الشاسيه، المحرك، التواريخ) + صرف الوقود اليومي + مجموعات الفلاتر + أذونات الصيانة.</div>
+          <input type="file" id="equipment-excel-input" accept=".xlsx, .xls" style="display:none">
+          <button type="button" id="upload-equipment-excel-btn" class="eimp-btn">📂 اختيار ورفع الملف</button>
         </div>
-        <input type="file" id="pm-history-excel-input" accept=".xlsx, .xls" style="display:none">
-        <button id="upload-pm-history-btn" style="padding:9px 16px; border:none; border-radius:10px; background:linear-gradient(135deg,#0284c7,#075985); color:white; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; flex-shrink:0; white-space:nowrap">📂 رفع</button>
-      </div>
-      <div id="pm-import-status" style="display:none; margin:-4px 0 12px; padding:10px; border-radius:10px; font-size:13px"></div>
 
-      <div style="background:white; border-radius:16px; padding:16px; margin-bottom:16px; display:flex; align-items:center; gap:14px; box-shadow:0 1px 3px rgba(0,0,0,.06); border:1px solid #dcfce7">
-        <div style="width:48px; height:48px; border-radius:12px; background:linear-gradient(135deg,#166534,#14532d); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0">🧾</div>
-        <div style="flex:1; min-width:0">
-          <div style="font-weight:800; font-size:14px; color:#0d1b2a; margin-bottom:2px">أذون الصرف من المخزن (SAP)</div>
-          <div style="font-size:11.5px; color:var(--gray); line-height:1.5">استيراد أذون الصرف المسحوبة من SAP وربطها تلقائيًا بكل معدة</div>
+        <!-- 2. Inventory SOH Excel -->
+        <div class="eimp-card" data-cat="fleet" style="--imp-color:#0f766e;--imp-soft:rgba(15,118,110,.12);--imp-border:rgba(15,118,110,.24);--imp-grad:linear-gradient(135deg,#0d9488,#0f766e)">
+          <span class="eimp-card-accent"></span>
+          <div class="eimp-card-top">
+            <span class="eimp-ico">📦</span>
+            <div class="eimp-meta">
+              <span class="eimp-tag">مخزون • الخطوة 2</span>
+              <div class="eimp-title">ملف المخزون (SOH)</div>
+            </div>
+          </div>
+          <div class="eimp-desc">تحديث أرصدة الفلاتر والزيوت وقطع الغيار الفعلية بالمخزن، ويُستخدم تلقائيًا في حساب النواقص عند المطابقة مع ملف PM.</div>
+          <input type="file" id="inventory-excel-input" accept=".xlsx, .xls" style="display:none">
+          <button type="button" id="upload-inventory-soh-btn" class="eimp-btn">📂 اختيار ورفع الملف</button>
         </div>
-        <button onclick="openIssueVoucherImportModal()" style="padding:9px 16px; border:none; border-radius:10px; background:linear-gradient(135deg,#0284c7,#075985); color:white; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; flex-shrink:0; white-space:nowrap">📂 رفع</button>
-      </div>
 
-      <div style="background:white; border-radius:16px; padding:16px; margin-bottom:12px; display:flex; align-items:center; gap:14px; box-shadow:0 1px 3px rgba(0,0,0,.06); border:1px solid #dbeafe">
-        <div style="width:48px; height:48px; border-radius:12px; background:linear-gradient(135deg,#4f46e5,#3730a3); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0">📋</div>
-        <div style="flex:1; min-width:0">
-          <div style="font-weight:800; font-size:14px; color:#0d1b2a; margin-bottom:2px">موظفو الموقع — تحديث شهري</div>
-          <div style="font-size:11.5px; color:var(--gray); line-height:1.5">تحديث بيانات الشهر بالكامل من كشف الحضور (1/0) أو ملف الأجور: كل شهر مستقل بموظفيه، والبيانات القديمة للشهر نفسه بتتبدّل</div>
+        <!-- 3. PM Filters Matching (Distinct label!) -->
+        <div class="eimp-card" data-cat="maint" style="--imp-color:#0891b2;--imp-soft:rgba(8,145,178,.12);--imp-border:rgba(8,145,178,.24);--imp-grad:linear-gradient(135deg,#0891b2,#0e7490)">
+          <span class="eimp-card-accent"></span>
+          <div class="eimp-card-top">
+            <span class="eimp-ico">🧩</span>
+            <div class="eimp-meta">
+              <span class="eimp-tag">مطابقة نواقص • الخطوة 3</span>
+              <div class="eimp-title">فلاتر الصيانة (PM ↔ SOH)</div>
+            </div>
+          </div>
+          <div class="eimp-desc">رفع ملف PM المحدّث لتحديث مجموعات المعدات وأرقام الفلاتر ومطابقتها تلقائيًا مع آخر رصيد SOH لاستخراج النواقص.</div>
+          <button type="button" class="eimp-btn" onclick="pmOpenImport()">📂 اختيار ورفع الملف</button>
         </div>
-        <button onclick="openAttendanceDaysImportModal()" style="padding:9px 16px; border:none; border-radius:10px; background:linear-gradient(135deg,#0284c7,#075985); color:white; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; flex-shrink:0; white-space:nowrap">📂 اختيار الملف</button>
-      </div>
 
-      <div style="background:white; border-radius:16px; padding:16px; margin-bottom:12px; display:flex; align-items:center; gap:14px; box-shadow:0 1px 3px rgba(0,0,0,.06); border:1px solid #ede9fe">
-        <div style="width:48px; height:48px; border-radius:12px; background:linear-gradient(135deg,#7c3aed,#5b21b6); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0">🧩</div>
-        <div style="flex:1; min-width:0">
-          <div style="font-weight:800; font-size:14px; color:#0d1b2a; margin-bottom:2px">ملف PM — فلاتر الصيانة</div>
-          <div style="font-size:11.5px; color:var(--gray); line-height:1.5">رفع ملف PM المحدّث لتحديث مجموعات المعدات وأرقام الفلاتر، ومطابقتها تلقائيًا مع آخر ملف SOH لحساب نواقص الفلاتر</div>
+        <!-- 4. PM Maintenance History Log (Distinct label!) -->
+        <div class="eimp-card" data-cat="maint" style="--imp-color:#d97706;--imp-soft:rgba(217,119,6,.12);--imp-border:rgba(217,119,6,.24);--imp-grad:linear-gradient(135deg,#d97706,#b45309)">
+          <span class="eimp-card-accent"></span>
+          <div class="eimp-card-top">
+            <span class="eimp-ico">🔧</span>
+            <div class="eimp-meta">
+              <span class="eimp-tag">سجل تاريخي</span>
+              <div class="eimp-title">سجل الصيانات السابقة (PM History)</div>
+            </div>
+          </div>
+          <div class="eimp-desc">استيراد أرشيف وتاريخ الصيانات الدورية والفلاتر والزيوت التي تم استخدامها سابقًا لكل معدة.</div>
+          <input type="file" id="pm-history-excel-input" accept=".xlsx, .xls" style="display:none">
+          <button type="button" id="upload-pm-history-btn" class="eimp-btn">📂 اختيار ورفع الملف</button>
         </div>
-        <button onclick="pmOpenImport()" style="padding:9px 16px; border:none; border-radius:10px; background:linear-gradient(135deg,#7c3aed,#5b21b6); color:white; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; flex-shrink:0; white-space:nowrap">📂 اختيار الملف</button>
+
+        <!-- 5. SAP Issue Vouchers -->
+        <div class="eimp-card" data-cat="maint" style="--imp-color:#059669;--imp-soft:rgba(5,150,105,.12);--imp-border:rgba(5,150,105,.24);--imp-grad:linear-gradient(135deg,#059669,#047857)">
+          <span class="eimp-card-accent"></span>
+          <div class="eimp-card-top">
+            <span class="eimp-ico">🧾</span>
+            <div class="eimp-meta">
+              <span class="eimp-tag">SAP مخزن</span>
+              <div class="eimp-title">أذون الصرف من المخزن (SAP)</div>
+            </div>
+          </div>
+          <div class="eimp-desc">استيراد أذون الصرف المسحوبة من نظام SAP وربط كل إذن صرف تلقائيًا بالمعدة الخاصة به.</div>
+          <button type="button" class="eimp-btn" onclick="openIssueVoucherImportModal()">📂 اختيار ورفع الملف</button>
+        </div>
+
+        <!-- 6. Site Employees Monthly Attendance -->
+        <div class="eimp-card" data-cat="hr" style="--imp-color:#334155;--imp-soft:rgba(51,65,85,.12);--imp-border:rgba(51,65,85,.24);--imp-grad:linear-gradient(135deg,#334155,#1e293b)">
+          <span class="eimp-card-accent"></span>
+          <div class="eimp-card-top">
+            <span class="eimp-ico">📋</span>
+            <div class="eimp-meta">
+              <span class="eimp-tag">تحديث شهري</span>
+              <div class="eimp-title">موظفو الموقع (كشف الحضور والأجور)</div>
+            </div>
+          </div>
+          <div class="eimp-desc">تحديث بيانات الشهر بالكامل من كشف الحضور (1/0) أو ملف الأجور؛ كل شهر مستقل بموظفيه وبياناته.</div>
+          <button type="button" class="eimp-btn" onclick="openAttendanceDaysImportModal()">📂 اختيار ورفع الملف</button>
+        </div>
+
       </div>
 
+      <!-- Previews -->
+      <div id="import-preview" style="display:none"><div class="section-title" style="margin-bottom:12px">📋 معاينة بيانات المعدات</div><div id="preview-content" class="import-preview"></div><div class="grid-2" style="margin-top:16px; gap:10px"><button id="confirm-import-btn" class="save-btn" style="margin:0; background:linear-gradient(135deg,#0d9488,#0f766e)">✅ تأكيد الاستيراد</button><button id="cancel-import-btn" class="save-btn" style="margin:0; background:var(--gray)">❌ <span class="i18n-label" data-en="Cancel" data-ar="إلغاء"></span></button></div></div>
 
-<div id="import-preview" style="display:none; background:white; border-radius:18px; padding:16px; margin-bottom:16px"><div class="section-title" style="margin-bottom:12px">📋 معاينة البيانات</div><div id="preview-content" class="import-preview"></div><div class="grid-2" style="margin-top:16px; gap:10px"><button id="confirm-import-btn" class="save-btn" style="margin:0; background:linear-gradient(135deg,#0284c7,#075985)">✅ تأكيد الاستيراد</button><button id="cancel-import-btn" class="save-btn" style="margin:0; background:var(--gray)">❌ <span class="i18n-label" data-en="Cancel" data-ar="إلغاء"></span></button></div></div>
-      
-      <div id="inventory-import-preview" style="display:none; background:white; border-radius:18px; padding:16px; margin-bottom:16px"><div class="section-title" style="margin-bottom:12px">📋 معاينة بيانات المخزون (SOH)</div><div id="inventory-preview-content" class="import-preview"></div><div class="grid-2" style="margin-top:16px; gap:10px"><button id="confirm-inventory-import-btn" class="save-btn" style="margin:0; background:linear-gradient(135deg,#0284c7,#075985)">✅ تأكيد استيراد المخزون</button><button id="cancel-inventory-import-btn" class="save-btn" style="margin:0; background:var(--gray)">❌ <span class="i18n-label" data-en="Cancel" data-ar="إلغاء"></span></button></div></div>
-      
-      <div id="import-history" style="background:white; border-radius:18px; padding:16px"><div class="section-title" style="margin-bottom:12px">📜 آخر عمليات الاستيراد</div><div id="import-history-list"></div></div>
+      <div id="inventory-import-preview" style="display:none"><div class="section-title" style="margin-bottom:12px">📋 معاينة بيانات المخزون (SOH)</div><div id="inventory-preview-content" class="import-preview"></div><div class="grid-2" style="margin-top:16px; gap:10px"><button id="confirm-inventory-import-btn" class="save-btn" style="margin:0; background:linear-gradient(135deg,#0d9488,#0f766e)">✅ تأكيد استيراد المخزون</button><button id="cancel-inventory-import-btn" class="save-btn" style="margin:0; background:var(--gray)">❌ <span class="i18n-label" data-en="Cancel" data-ar="إلغاء"></span></button></div></div>
+
+      <!-- Import History -->
+      <div id="import-history"><div class="section-title" style="margin-bottom:12px">📜 سجل آخر عمليات الاستيراد</div><div id="import-history-list"></div></div>
     </div>
   </div>
   
@@ -41322,6 +41677,20 @@ function renderEhxExtraCharts(eqList) {
         if (tries++ < 40) setTimeout(bootExtras, 400);
     })();
 })();
+</script>
+
+<script id="ems-import-tabs-v8">
+function eimpFilterCat(cat) {
+    var mode = cat || 'all';
+    document.querySelectorAll('#view-import .eimp-tab').forEach(function(b) {
+        b.classList.toggle('active', b.getAttribute('data-cat') === mode);
+    });
+    document.querySelectorAll('#eimp-cards-grid .eimp-card').forEach(function(card) {
+        var ok = (mode === 'all') || (card.getAttribute('data-cat') === mode);
+        card.style.display = ok ? '' : 'none';
+    });
+}
+window.eimpFilterCat = eimpFilterCat;
 </script>
 </body>
 </html>
