@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ✅ EMS UPDATED BUILD: v8 (2026-12-31 EXECUTIVE-IMPORT-PRO) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
+<!-- ✅ EMS UPDATED BUILD: v10 (2027-01-01 EQ-PM-HISTORY-LABEL) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
 <html lang="ar" dir="rtl">
 <head>
 <!-- ═══════════════════════════════════════════════════════════════════════════════════
@@ -194,7 +194,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b192c'/%3E%3Ctext y='44' x='32' text-anchor='middle' font-size='36'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230d1b2a'/%3E%3Ctext y='130' x='96' text-anchor='middle' font-size='110' font-family='Arial'%3E⚙️%3C/text%3E%3C/svg%3E">
-<title>EMS — PRO v8 Executive Import</title>
+<title>EMS — PRO v10 Executive Import</title>
 <script id="deployment-config">
 /* ═══════════════════════════════════════════════════════════════════════
    ⚙️ إعدادات النسخة (DEPLOYMENT CONFIG) — هذا هو الجزء الوحيد الذي يُعدَّل لكل عميل
@@ -7756,7 +7756,7 @@ html[data-theme="dark"] .eimp-tab.active {
             <span>←</span>
             <span class="eimp-step-pill">2️⃣ المخزون SOH</span>
             <span>←</span>
-            <span class="eimp-step-pill">3️⃣ فلاتر PM</span>
+            <span class="eimp-step-pill">3️⃣ EQ PM History</span>
           </div>
         </div>
       </div>
@@ -7764,9 +7764,9 @@ html[data-theme="dark"] .eimp-tab.active {
       <!-- Category Tabs -->
       <div class="eimp-tabs-bar">
         <div class="eimp-tabs">
-          <button type="button" class="eimp-tab active" data-cat="all" onclick="eimpFilterCat('all')">✨ الكل <span class="eimp-tab-cnt">6</span></button>
+          <button type="button" class="eimp-tab active" data-cat="all" onclick="eimpFilterCat('all')">✨ الكل <span class="eimp-tab-cnt">4</span></button>
           <button type="button" class="eimp-tab" data-cat="fleet" onclick="eimpFilterCat('fleet')">🏗️ المعدات والمخزون <span class="eimp-tab-cnt">2</span></button>
-          <button type="button" class="eimp-tab" data-cat="maint" onclick="eimpFilterCat('maint')">🔧 الصيانة والـ SAP <span class="eimp-tab-cnt">3</span></button>
+          <button type="button" class="eimp-tab" data-cat="maint" onclick="eimpFilterCat('maint')">🔧 الصيانة <span class="eimp-tab-cnt">1</span></button>
           <button type="button" class="eimp-tab" data-cat="hr" onclick="eimpFilterCat('hr')">👥 الموارد البشرية <span class="eimp-tab-cnt">1</span></button>
         </div>
       </div>
@@ -7806,21 +7806,6 @@ html[data-theme="dark"] .eimp-tab.active {
           <input type="file" id="inventory-excel-input" accept=".xlsx, .xls" style="display:none">
           <button type="button" id="upload-inventory-soh-btn" class="eimp-btn">📂 اختيار ورفع الملف</button>
         </div>
-
-        <!-- 3. PM Filters Matching (Distinct label!) -->
-        <div class="eimp-card" data-cat="maint" style="--imp-color:#0891b2;--imp-soft:rgba(8,145,178,.12);--imp-border:rgba(8,145,178,.24);--imp-grad:linear-gradient(135deg,#0891b2,#0e7490)">
-          <span class="eimp-card-accent"></span>
-          <div class="eimp-card-top">
-            <span class="eimp-ico">🧩</span>
-            <div class="eimp-meta">
-              <span class="eimp-tag">مطابقة نواقص • الخطوة 3</span>
-              <div class="eimp-title">فلاتر الصيانة (PM ↔ SOH)</div>
-            </div>
-          </div>
-          <div class="eimp-desc">رفع ملف PM المحدّث لتحديث مجموعات المعدات وأرقام الفلاتر ومطابقتها تلقائيًا مع آخر رصيد SOH لاستخراج النواقص.</div>
-          <button type="button" class="eimp-btn" onclick="pmOpenImport()">📂 اختيار ورفع الملف</button>
-        </div>
-
         <!-- 4. PM Maintenance History Log (Distinct label!) -->
         <div class="eimp-card" data-cat="maint" style="--imp-color:#d97706;--imp-soft:rgba(217,119,6,.12);--imp-border:rgba(217,119,6,.24);--imp-grad:linear-gradient(135deg,#d97706,#b45309)">
           <span class="eimp-card-accent"></span>
@@ -7828,28 +7813,13 @@ html[data-theme="dark"] .eimp-tab.active {
             <span class="eimp-ico">🔧</span>
             <div class="eimp-meta">
               <span class="eimp-tag">سجل تاريخي</span>
-              <div class="eimp-title">سجل الصيانات السابقة (PM History)</div>
+              <div class="eimp-title">EQ PM History</div>
             </div>
           </div>
           <div class="eimp-desc">استيراد أرشيف وتاريخ الصيانات الدورية والفلاتر والزيوت التي تم استخدامها سابقًا لكل معدة.</div>
           <input type="file" id="pm-history-excel-input" accept=".xlsx, .xls" style="display:none">
           <button type="button" id="upload-pm-history-btn" class="eimp-btn">📂 اختيار ورفع الملف</button>
         </div>
-
-        <!-- 5. SAP Issue Vouchers -->
-        <div class="eimp-card" data-cat="maint" style="--imp-color:#059669;--imp-soft:rgba(5,150,105,.12);--imp-border:rgba(5,150,105,.24);--imp-grad:linear-gradient(135deg,#059669,#047857)">
-          <span class="eimp-card-accent"></span>
-          <div class="eimp-card-top">
-            <span class="eimp-ico">🧾</span>
-            <div class="eimp-meta">
-              <span class="eimp-tag">SAP مخزن</span>
-              <div class="eimp-title">أذون الصرف من المخزن (SAP)</div>
-            </div>
-          </div>
-          <div class="eimp-desc">استيراد أذون الصرف المسحوبة من نظام SAP وربط كل إذن صرف تلقائيًا بالمعدة الخاصة به.</div>
-          <button type="button" class="eimp-btn" onclick="openIssueVoucherImportModal()">📂 اختيار ورفع الملف</button>
-        </div>
-
         <!-- 6. Site Employees Monthly Attendance -->
         <div class="eimp-card" data-cat="hr" style="--imp-color:#334155;--imp-soft:rgba(51,65,85,.12);--imp-border:rgba(51,65,85,.24);--imp-grad:linear-gradient(135deg,#334155,#1e293b)">
           <span class="eimp-card-accent"></span>
