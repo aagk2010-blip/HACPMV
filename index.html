@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ✅ EMS UPDATED BUILD: v6 (2026-12-30 EXECUTIVE-ACCOUNTS-PRO) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
+<!-- ✅ EMS UPDATED BUILD: v7 (2026-12-31 EXECUTIVE-REPORTS-PRO) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
 <html lang="ar" dir="rtl">
 <head>
 <!-- ═══════════════════════════════════════════════════════════════════════════════════
@@ -194,7 +194,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b192c'/%3E%3Ctext y='44' x='32' text-anchor='middle' font-size='36'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230d1b2a'/%3E%3Ctext y='130' x='96' text-anchor='middle' font-size='110' font-family='Arial'%3E⚙️%3C/text%3E%3C/svg%3E">
-<title>EMS — PRO v6 Executive Accounts</title>
+<title>EMS — PRO v7 Executive Reports</title>
 <script id="deployment-config">
 /* ═══════════════════════════════════════════════════════════════════════
    ⚙️ إعدادات النسخة (DEPLOYMENT CONFIG) — هذا هو الجزء الوحيد الذي يُعدَّل لكل عميل
@@ -6162,6 +6162,443 @@ html[data-theme="dark"] .eacc-rate-badge.ok { color: #2dd4bf; }
 }
 </style>
 
+
+<style id="ems-reports-executive-v7">
+/* ═══════════════════════════════════════════════════════════════════════
+   PART 10J — EXECUTIVE REPORTS CENTER v7 DESIGN SYSTEM
+   Harmonious Maritime Navy + Steel Teal + Emerald + Amber + Crimson + Slate
+   Zero Purple • Full Light & Dark Mode • Clean 2-Column Enterprise Grid
+   ═══════════════════════════════════════════════════════════════════════ */
+#view-reports {
+  padding: 16px 18px 28px !important;
+  max-width: 1580px;
+  margin: 0 auto;
+}
+#view-reports .rp-wrap {
+  padding: 0 !important;
+  max-width: none !important;
+}
+@media (max-width: 680px) {
+  #view-reports { padding: 12px 12px 24px !important; }
+}
+
+/* Executive Hero */
+.erp-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 22px 26px;
+  margin-bottom: 16px;
+  background:
+    radial-gradient(circle at 14% 22%, rgba(2, 132, 199, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 86% 80%, rgba(13, 148, 136, 0.22) 0%, transparent 48%),
+    linear-gradient(125deg, #07111e 0%, #0d223a 56%, #0f3348 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 18px 42px -14px rgba(2, 6, 23, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  color: #fff;
+}
+.erp-hero-text { flex: 1 1 300px; min-width: 0; }
+.erp-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #bae6fd;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 9px;
+}
+.erp-hero-title {
+  font-size: clamp(20px, 2.3vw, 26px);
+  font-weight: 900;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  margin-bottom: 6px;
+}
+.erp-hero-sub {
+  font-size: 12.5px;
+  color: rgba(226, 232, 240, 0.82);
+  line-height: 1.55;
+  max-width: 580px;
+}
+.erp-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.erp-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.10);
+  color: #f8fafc;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.erp-hero-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.30);
+  transform: translateY(-1px);
+}
+.erp-hero-btn.primary {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  border-color: rgba(125, 211, 252, 0.42);
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.34);
+}
+.erp-hero-btn.teal {
+  background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+  border-color: rgba(94, 234, 212, 0.36);
+}
+
+/* KPI Strip */
+#rp-pro-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.erp-kpi {
+  position: relative;
+  overflow: hidden;
+  background: var(--ehx-surface);
+  border: 1px solid var(--ehx-border);
+  border-radius: var(--ehx-radius);
+  padding: 14px 16px 12px;
+  box-shadow: var(--ehx-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.erp-kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ehx-shadow-md);
+  border-color: var(--rk-color, var(--ehx-primary));
+}
+.erp-kpi.active {
+  border-color: var(--rk-color, var(--ehx-primary));
+  box-shadow: 0 0 0 2px var(--rk-soft, rgba(2, 132, 199, 0.16)), var(--ehx-shadow-sm);
+}
+.erp-kpi-bar {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  height: 3px;
+  background: var(--rk-color, #0284c7);
+}
+.erp-kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.erp-kpi-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  background: var(--rk-soft, rgba(2, 132, 199, 0.12));
+}
+.erp-kpi-val {
+  font-size: 23px;
+  font-weight: 900;
+  color: var(--ehx-text);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.erp-kpi-lbl {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ehx-muted);
+}
+
+/* Unified Tools Bar */
+#view-reports .rp-tools {
+  background: var(--ehx-surface) !important;
+  border: 1px solid var(--ehx-border) !important;
+  border-radius: var(--ehx-radius) !important;
+  padding: 13px 16px !important;
+  margin-bottom: 16px !important;
+  box-shadow: var(--ehx-shadow-sm) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  flex-wrap: wrap !important;
+}
+#view-reports .rp-search {
+  flex: 1 1 260px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  background: var(--ehx-surface-2) !important;
+  border: 1px solid var(--ehx-border-strong) !important;
+  border-radius: 12px !important;
+  padding: 8px 13px !important;
+  margin: 0 !important;
+}
+#view-reports .rp-search input {
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  color: var(--ehx-text) !important;
+  font-family: inherit !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  width: 100% !important;
+}
+.erp-match-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--ehx-surface-3);
+  color: var(--ehx-text-2);
+  border: 1px solid var(--ehx-border);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#view-reports .rp-kinds {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-wrap: wrap !important;
+}
+#view-reports .rp-kind {
+  border: 1px solid var(--ehx-border) !important;
+  background: var(--ehx-surface-2) !important;
+  color: var(--ehx-text-2) !important;
+  border-radius: 999px !important;
+  padding: 6px 13px !important;
+  font-family: inherit !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  transition: all 0.18s ease !important;
+}
+#view-reports .rp-kind:hover {
+  border-color: var(--ehx-primary) !important;
+  color: var(--ehx-primary) !important;
+}
+#view-reports .rp-kind.on {
+  background: #0b192c !important;
+  color: #ffffff !important;
+  border-color: #0b192c !important;
+  box-shadow: 0 4px 12px rgba(11, 25, 44, 0.25) !important;
+}
+html[data-theme="dark"] #view-reports .rp-kind.on {
+  background: #0d9488 !important;
+  border-color: #0d9488 !important;
+}
+
+/* Reports Cards Responsive 2-Column Grid */
+#reports-hub-body {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)) !important;
+  gap: 14px !important;
+}
+@media (max-width: 520px) {
+  #reports-hub-body { grid-template-columns: 1fr !important; }
+}
+#view-reports .rp-card {
+  position: relative !important;
+  overflow: hidden !important;
+  background: var(--ehx-surface) !important;
+  border: 1px solid var(--ehx-border) !important;
+  border-radius: var(--ehx-radius) !important;
+  padding: 16px 17px !important;
+  box-shadow: var(--ehx-shadow-sm) !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 11px !important;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease !important;
+}
+#view-reports .rp-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ehx-shadow-md) !important;
+  border-color: var(--ehx-border-strong) !important;
+}
+.erp-card-accent {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  height: 3px;
+  background: var(--g-accent, #0284c7);
+}
+#view-reports .rp-head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  padding-bottom: 10px !important;
+  border-bottom: 1px solid var(--ehx-border) !important;
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  color: var(--ehx-text) !important;
+  margin: 0 !important;
+}
+.erp-head-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  background: var(--g-soft, rgba(2, 132, 199, 0.12));
+  flex-shrink: 0;
+}
+#view-reports .rp-n {
+  margin-inline-start: auto !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  padding: 2px 9px !important;
+  border-radius: 999px !important;
+  background: var(--g-soft, rgba(2, 132, 199, 0.12)) !important;
+  color: var(--g-accent, #0284c7) !important;
+}
+
+/* Inline Period Bar */
+#view-reports .rp-period {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  background: var(--ehx-surface-2) !important;
+  border: 1px solid var(--ehx-border) !important;
+  border-radius: 11px !important;
+  padding: 8px 11px !important;
+  margin: 0 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: var(--ehx-text-2) !important;
+}
+#view-reports .rp-period input,
+#view-reports .rp-period select {
+  background: var(--ehx-surface) !important;
+  border: 1px solid var(--ehx-border-strong) !important;
+  color: var(--ehx-text) !important;
+  border-radius: 8px !important;
+  padding: 4px 8px !important;
+  font-family: inherit !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+#view-reports .rp-hint {
+  color: var(--ehx-muted) !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  margin-inline-start: auto;
+}
+
+/* Modern Report Chips */
+#view-reports .rp-chips {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)) !important;
+  gap: 8px !important;
+}
+@media (max-width: 480px) {
+  #view-reports .rp-chips { grid-template-columns: 1fr !important; }
+}
+#view-reports .rp-chip {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  padding: 10px 12px !important;
+  border-radius: 12px !important;
+  background: var(--ehx-surface-2) !important;
+  border: 1px solid var(--ehx-border) !important;
+  color: var(--ehx-text) !important;
+  font-family: inherit !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  text-align: start !important;
+  box-shadow: none !important;
+  transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+#view-reports .rp-chip:hover {
+  background: var(--ehx-surface) !important;
+  border-color: var(--tag-clr, var(--ehx-primary)) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.12) !important;
+}
+#view-reports .rp-chip .rp-i {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 8px !important;
+  background: var(--ehx-surface) !important;
+  border: 1px solid var(--ehx-border) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 14px !important;
+  flex-shrink: 0 !important;
+}
+#view-reports .rp-chip .rp-tag {
+  margin-inline-start: auto !important;
+  font-size: 9.5px !important;
+  font-weight: 900 !important;
+  padding: 2px 7px !important;
+  border-radius: 999px !important;
+  letter-spacing: 0.03em !important;
+  flex-shrink: 0 !important;
+  background: var(--tag-bg, rgba(2,132,199,.12)) !important;
+  color: var(--tag-clr, #0284c7) !important;
+}
+#view-reports .rp-chip[data-kind="print"] { --tag-clr: #dc2626; --tag-bg: rgba(220,38,38,.12); }
+#view-reports .rp-chip[data-kind="excel"] { --tag-clr: #059669; --tag-bg: rgba(5,150,105,.12); }
+#view-reports .rp-chip[data-kind="wa"]    { --tag-clr: #15803d; --tag-bg: rgba(22,163,74,.13); }
+#view-reports .rp-chip[data-kind="ai"]    { --tag-clr: #0d9488; --tag-bg: rgba(13,148,136,.13); }
+
+/* Footnote */
+#view-reports .rp-foot {
+  margin-top: 16px !important;
+  background: var(--ehx-surface) !important;
+  border: 1px dashed var(--ehx-border-strong) !important;
+  border-radius: 12px !important;
+  padding: 10px 14px !important;
+  font-size: 11.5px !important;
+  color: var(--ehx-muted) !important;
+  text-align: center !important;
+}
+#view-reports .rp-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 28px 14px;
+  color: var(--ehx-muted);
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--ehx-surface);
+  border: 1px dashed var(--ehx-border-strong);
+  border-radius: 16px;
+}
+</style>
+
 </head>
 <body>
 <!-- ═══════════════════════════════════════════════════════════════════════
@@ -6369,12 +6806,32 @@ html[data-theme="dark"] .eacc-rate-badge.ok { color: #2dd4bf; }
   </div></div>
   
   <div id="view-reports" style="display:none"><div class="rp-wrap">
-    <div class="rp-tools">
-      <label class="rp-search"><span>🔍</span><input type="text" id="rp-search" data-en-ph="Search reports..." data-ar-ph="ابحث في التقارير..." placeholder="ابحث في التقارير..." autocomplete="off"></label>
-      <div class="rp-kinds" id="rp-kinds"></div>
+    <!-- Executive Reports Hero -->
+    <div class="erp-hero">
+      <div class="erp-hero-text">
+        <div class="erp-eyebrow"><span class="ehx-live-dot"></span> LIVE • Reports &amp; Export Center</div>
+        <div class="erp-hero-title">🧾 مركز التقارير والطباعة الموحّد</div>
+        <div class="erp-hero-sub">جميع تقارير النظام (PDF / Excel / واتساب / ذكية) مجمّعة ومنظمة حسب القسم مع فلاتر الفترة الزمنية والبحث الفوري، وتعمل بنفس صلاحيات ودوال النظام الأصلية.</div>
+      </div>
+      <div class="erp-hero-actions">
+        <button type="button" class="erp-hero-btn primary" onclick="openExecutiveDashboard()">📊 اللوحة التنفيذية</button>
+        <button type="button" class="erp-hero-btn teal" onclick="if(typeof openAiReportModal==='function') openAiReportModal()">🤖 تقرير AI الذكي</button>
+      </div>
     </div>
+
+    <!-- Live Report KPIs -->
+    <div id="rp-pro-kpis"></div>
+
+    <!-- Unified Tools Toolbar -->
+    <div class="rp-tools">
+      <label class="rp-search"><span>🔍</span><input type="text" id="rp-search" data-en-ph="Search reports..." data-ar-ph="ابحث باسم التقرير أو القسم..." placeholder="ابحث باسم التقرير أو القسم..." autocomplete="off"></label>
+      <div class="rp-kinds" id="rp-kinds"></div>
+      <span class="erp-match-pill" id="rp-match-count">— تقرير</span>
+    </div>
+
+    <!-- Organized Report Group Cards Grid -->
     <div id="reports-hub-body"></div>
-    <div class="rp-foot">كل تقرير هنا يعمل بنفس دالة زره الأصلي، والأزرار القديمة لسه في أماكنها في كل صفحة.</div>
+    <div class="rp-foot">💡 كل تقرير هنا يعمل مباشرةً بنفس دالة زره الأصلي، وجميع الأزرار القديمة ما زالت متوفرة في أماكنها داخل كل صفحة.</div>
   </div></div>
 
   <div id="view-equipment" style="display:none"><div style="padding:14px">
@@ -28760,8 +29217,26 @@ function renderReportsHub() {
                    '<span class="rp-i">' + it.ico + '</span><span>' + RL(it.en, it.ar) + '</span>' +
                    '<span class="rp-tag">' + RP_TAGS[it.k] + '</span></button>';
         }).join('');
-        html += '<div class="rp-card" data-g="' + g.key + '">' +
-                '<div class="rp-head"><span>' + g.ico + '</span><span>' + RL(g.en, g.ar) + '</span><span class="rp-n">' + _items.length + '</span></div>' +
+        var _gColors = {
+            ownrent: ['#0284c7','rgba(2,132,199,.12)'],
+            'inventory-pdf': ['#0d9488','rgba(13,148,136,.12)'],
+            equipment: ['#0284c7','rgba(2,132,199,.12)'],
+            timesheet: ['#059669','rgba(5,150,105,.12)'],
+            'rental-all-pdf': ['#d97706','rgba(217,119,6,.12)'],
+            iso: ['#334155','rgba(51,65,85,.12)'],
+            sites: ['#0f766e','rgba(15,118,110,.12)'],
+            rental: ['#d97706','rgba(217,119,6,.12)'],
+            accounts: ['#059669','rgba(5,150,105,.12)'],
+            fuel: ['#0891b2','rgba(8,145,178,.12)'],
+            maintenance: ['#dc2626','rgba(220,38,38,.11)'],
+            inventory: ['#0d9488','rgba(13,148,136,.12)'],
+            employees: ['#0369a1','rgba(3,105,161,.12)'],
+            smart: ['#0d9488','rgba(13,148,136,.12)']
+        };
+        var _gc = _gColors[g.key] || ['#0284c7','rgba(2,132,199,.12)'];
+        html += '<div class="rp-card" data-g="' + g.key + '" style="--g-accent:' + _gc[0] + ';--g-soft:' + _gc[1] + '">' +
+                '<span class="erp-card-accent"></span>' +
+                '<div class="rp-head"><span class="erp-head-ico">' + g.ico + '</span><span>' + RL(g.en, g.ar) + '</span><span class="rp-n">' + _items.length + ' تقارير</span></div>' +
                 (g.period ? _rpPeriodHtml(g.period) : '') +
                 '<div class="rp-chips">' + chips + '</div></div>';
     });
@@ -28839,10 +29314,47 @@ function applyReportsFilter() {
         if (shown) any = true;
     });
     var empty = host.querySelector('.rp-empty-filter');
+    var totalShown = 0;
+    host.querySelectorAll('.rp-chip').forEach(function(ch) { if (ch.style.display !== 'none') totalShown++; });
+    var mcEl = document.getElementById('rp-match-count');
+    if (mcEl) mcEl.textContent = totalShown + ' تقرير معروض';
+
+    var kpiEl = document.getElementById('rp-pro-kpis');
+    if (kpiEl && Array.isArray(_rpRegistry)) {
+        var cAll = _rpRegistry.length;
+        var cPrint = _rpRegistry.filter(function(x) { return x.k === 'print'; }).length;
+        var cExcel = _rpRegistry.filter(function(x) { return x.k === 'excel'; }).length;
+        var cWa = _rpRegistry.filter(function(x) { return x.k === 'wa'; }).length;
+        var cAi = _rpRegistry.filter(function(x) { return x.k === 'ai'; }).length;
+        function rk(kKey, ico, val, lbl, clr, soft) {
+            var act = _rpKindSel === kKey ? ' active' : '';
+            return '<div class="erp-kpi' + act + '" style="--rk-color:' + clr + ';--rk-soft:' + soft + '" onclick="erpQuickKind(\'' + kKey + '\')">' +
+                '<span class="erp-kpi-bar"></span>' +
+                '<div class="erp-kpi-top"><span class="erp-kpi-ico">' + ico + '</span></div>' +
+                '<div class="erp-kpi-val">' + val + '</div>' +
+                '<div class="erp-kpi-lbl">' + lbl + '</div>' +
+            '</div>';
+        }
+        kpiEl.innerHTML =
+            rk('all', '📑', cAll, 'إجمالي التقارير', '#0284c7', 'rgba(2,132,199,.12)') +
+            rk('print', '🖨️', cPrint, 'طباعة / PDF', '#dc2626', 'rgba(220,38,38,.11)') +
+            rk('excel', '📊', cExcel, 'ملفات Excel', '#059669', 'rgba(5,150,105,.12)') +
+            rk('wa', '📱', cWa, 'واتساب', '#15803d', 'rgba(22,163,74,.13)') +
+            rk('ai', '🤖', cAi, 'ذكي / تنفيذي', '#0d9488', 'rgba(13,148,136,.12)');
+    }
+
     if (!any && host.querySelector('.rp-card')) {
-        if (!empty) { empty = document.createElement('div'); empty.className = 'rp-empty rp-empty-filter'; empty.textContent = 'لا توجد تقارير مطابقة'; host.appendChild(empty); }
+        if (!empty) { empty = document.createElement('div'); empty.className = 'rp-empty rp-empty-filter'; empty.textContent = 'لا توجد تقارير مطابقة لبحثك'; host.appendChild(empty); }
     } else if (empty) empty.remove();
 }
+function erpQuickKind(k) {
+    _rpKindSel = k || 'all';
+    document.querySelectorAll('#rp-kinds .rp-kind').forEach(function(b) {
+        b.classList.toggle('on', b.getAttribute('data-k') === _rpKindSel);
+    });
+    applyReportsFilter();
+}
+window.erpQuickKind = erpQuickKind;
 
 function switchView(view) {
     // التحقق من صلاحية الوصول للقسم
