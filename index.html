@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ✅ EMS UPDATED BUILD: v20 (2027-01-01 SITES-INVENTORY-PRO) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
+<!-- ✅ EMS UPDATED BUILD: v26 (2027-01-02 PROJECT-MANAGE) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
 <html lang="ar" dir="rtl">
 <head>
 <!-- ═══════════════════════════════════════════════════════════════════════════════════
@@ -194,7 +194,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b192c'/%3E%3Ctext y='44' x='32' text-anchor='middle' font-size='36'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230d1b2a'/%3E%3Ctext y='130' x='96' text-anchor='middle' font-size='110' font-family='Arial'%3E⚙️%3C/text%3E%3C/svg%3E">
-<title>EMS — PRO v20</title>
+<title>EMS — PRO v26</title>
 <script id="deployment-config">
 /* ═══════════════════════════════════════════════════════════════════════
    ⚙️ إعدادات النسخة (DEPLOYMENT CONFIG) — هذا هو الجزء الوحيد الذي يُعدَّل لكل عميل
@@ -547,6 +547,286 @@ window.APP_DEPLOYMENT = {
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+/* ═══ تعدد المشاريع: كل مشروع له فرع مستقل في قاعدة البيانات وتخزين محلي منفصل ═══
+   المشروع "main" = البيانات الحالية في مكانها (بدون نقل). المشاريع الجديدة تحت projects/{id}/data */
+(function () {
+    var KEY = 'hah_project', HAND = 'hah_handoff';
+    var PID = sessionStorage.getItem(KEY) || 'main';
+    if (!/^[\w-]+$/.test(PID)) PID = 'main';
+    // مسارات مشتركة بين كل المشاريع (المستخدمين وطلبات الحسابات)
+    var GLOBAL = /^(\.info|appUsers|uidIndex|accountRequests|accountRequestUsernames|passwordResetRequests|passwordResetRequestUsernames|loginLogs|projectRegistry|projects)(\/|$)/;
+    var GLOBAL_LS = /^(hah_|firebase:|fb_config|lic_|ems-theme|ems-lang)|user|gemini|gmaps/i;
+    var rawRef = null;
+    if (window.firebase && firebase.database && firebase.database.Database) {
+        // نعدّل الكلاس مباشرةً بدون إنشاء أي تطبيق Firebase (البرنامج يعتمد على firebase.apps.length)
+        var proto = firebase.database.Database.prototype, orig = proto.ref;
+        rawRef = function (p) { return orig.call(firebase.database(), p); };
+        if (PID !== 'main') proto.ref = function (path) {
+            if (path != null && typeof path !== 'string') return orig.call(this, path);
+            var p = String(path || '').replace(/^\/+/, '');
+            return orig.call(this, GLOBAL.test(p) ? p : 'projects/' + PID + '/data' + (p ? '/' + p : ''));
+        };
+    }
+    if (PID !== 'main') {
+        var SP = Storage.prototype;
+        ['getItem', 'setItem', 'removeItem'].forEach(function (m) {
+            var f = SP[m];
+            SP[m] = function (k) {
+                var a = [].slice.call(arguments);
+                if (this === window.localStorage && !GLOBAL_LS.test(k)) a[0] = 'p:' + PID + ':' + k;
+                return f.apply(this, a);
+            };
+        });
+        if (window.indexedDB) { var open = indexedDB.open.bind(indexedDB); indexedDB.open = function (n, v) { return open(n === 'OfflineOperations' ? n + '_' + PID : n, v); }; }
+    }
+
+    var passed = false;
+    var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+    var isAdmin = function () { return currentUser && currentUser.role === 'admin'; };
+    async function load() {
+        var late = new Promise(function (ok, no) { setTimeout(function () { no(new Error('timeout')); }, 8000); });
+        var v = (await Promise.race([rawRef('projectRegistry').once('value'), late])).val() || {};
+        var list = Object.assign({ main: { name: 'المشروع الحالي' } }, v.list || {});
+        return { list: list, access: v.access || {} };
+    }
+    function allowed(reg) {
+        var ids = Object.keys(reg.list);
+        if (isAdmin()) return ids;
+        var a = reg.access[currentUser.id];           // مستخدم بدون تحديد = المشروع الحالي فقط
+        return a ? ids.filter(function (i) { return a[i]; }).slice(0, 1) : ['main'];
+    }
+    function go(id) {
+        var o = document.getElementById('hah-projects'); if (o) o.remove();
+        if (id === PID) { passed = true; proceedToApp(); return; }
+        sessionStorage.setItem(KEY, id);
+        sessionStorage.setItem(HAND, JSON.stringify({ user: currentUser.id, at: Date.now() }));
+        location.reload();
+    }
+    function box(html) {
+        var o = document.getElementById('hah-projects');
+        if (!o) { o = document.createElement('div'); o.id = 'hah-projects'; document.body.appendChild(o); }
+        o.setAttribute('dir', 'rtl');
+        o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0f172a;overflow:auto;padding:24px;color:#0f172a;font-family:inherit';
+        o.innerHTML = '<div style="max-width:440px;margin:auto;background:#fff;border-radius:16px;padding:18px">' + html + '</div>';
+        return o;
+    }
+    var BTN = 'display:block;width:100%;margin:8px 0;padding:12px;border:0;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;';
+    var home = function () { return choose(false); };
+    async function choose(auto) {
+        var reg;
+        home = function () { return choose(false); };
+        try { reg = await load(); }
+        catch (e) {
+            var saved = JSON.parse(localStorage.getItem('hah_allowed_' + currentUser.id) || 'null');
+            var ok = saved ? saved.indexOf(PID) >= 0 : PID === 'main';
+            if (ok) { showToast('⚠️ تعذّر تحميل قائمة المشاريع — تحقق من قواعد Firebase', true); passed = true; proceedToApp(); }
+            else { box('<p>تعذّر التحقق من صلاحية المشروع. تحقق من الاتصال ثم أعد المحاولة.</p>').onclick = function () { sessionStorage.removeItem(KEY); location.reload(); }; }
+            return;
+        }
+        var ids = allowed(reg);
+        localStorage.setItem('hah_allowed_' + currentUser.id, JSON.stringify(ids));
+        if (!isAdmin() && ids.length) return go(ids[0]);
+        var o = box('<h3 style="margin:0 0 8px">📁 اختر المشروع</h3>' + (ids.length ? '' : '<p>لا يوجد مشروع مسموح لك. تواصل مع المدير.</p>') +
+            ids.map(function (i) { return '<button data-go="' + esc(i) + '" style="' + BTN + 'background:' + (i === PID ? '#bfdbfe' : '#e2e8f0') + '">' + esc(reg.list[i].name) + '</button>'; }).join('') +
+            (isAdmin() ? '<button data-act="add" style="' + BTN + 'background:#16a34a;color:#fff">➕ إضافة مشروع جديد</button>' +
+                         '<button data-act="del" style="' + BTN + 'background:#dc2626;color:#fff">🗑️ حذف مشروع</button>' +
+                         '<button data-act="perm" style="' + BTN + 'background:#1d4ed8;color:#fff">👥 صلاحيات المستخدمين</button>' : '') +
+            '<button data-act="out" style="' + BTN + 'background:#fee2e2">خروج</button>');
+        o.onclick = async function (ev) {
+            var t = ev.target;
+            if (t.dataset.go) return go(t.dataset.go);
+            if (t.dataset.act === 'out') return location.reload();
+            if (t.dataset.act === 'perm') return perms(reg);
+            if (t.dataset.act === 'del') return removeList(reg);
+            if (t.dataset.act === 'add') return addProject(reg);
+        };
+    }
+    async function addProject(reg) {
+        if (!isAdmin()) return;
+                var name = (prompt('اسم المشروع الجديد:') || '').trim();
+                if (!name) return;
+                if (Object.keys(reg.list).some(function (i) { return reg.list[i].name === name; })) return showToast('الاسم موجود بالفعل', true);
+                var id = 'p' + Date.now().toString(36);
+                try {
+                    // نسخ الإعدادات العامة (هوية الشركة، الأسعار…) للمشروع الجديد، بدون أي بيانات تشغيل
+                    var s = (await rawRef('appSettings').once('value')).val();
+                    if (s) {
+                        var keep = {};
+                        ['companyIdentity', 'reportFooter', 'fuelPrices', 'hrSettings', 'rentalWorkDay', 'dataRetention', 'viewerSections', 'loginMode', 'notifSettings', 'geminiApiKey']
+                            .forEach(function (k) { if (s[k] != null) keep[k] = s[k]; });
+                        await rawRef('projects/' + id + '/data/appSettings').set(keep);
+                    }
+                    await rawRef('projectRegistry/list/' + id).set({ name: name, createdAt: new Date().toISOString(), cleaned: true });
+                    showToast('✅ تم إضافة المشروع');
+                } catch (e) { alert('تعذّر إنشاء المشروع. أضف المسارين projects و projectRegistry في قواعد Firebase.\n' + e.message); }
+        home();
+    }
+    // شاشة إدارة المشاريع (من الضبط)
+    async function manage() {
+        if (!isAdmin() || !rawRef) return;
+        var reg;
+        try { reg = await load(); } catch (e) { return showToast('⚠️ تعذّر تحميل المشاريع', true); }
+        home = manage;
+        var o = box('<h3 style="margin:0 0 8px">📁 إدارة المشاريع</h3>' + Object.keys(reg.list).map(function (i) {
+                return '<div style="display:flex;gap:6px;align-items:center;border:1px solid #e2e8f0;border-radius:10px;padding:8px;margin:6px 0">' +
+                    '<b style="flex:1">' + esc(reg.list[i].name) + (i === PID ? ' <small style="color:#16a34a">(مفتوح)</small>' : '') + '</b>' +
+                    '<button data-ren="' + esc(i) + '" style="border:0;border-radius:8px;padding:8px;cursor:pointer">✏️ تعديل الاسم</button>' +
+                    (i === PID ? '' : '<button data-go="' + esc(i) + '" style="border:0;border-radius:8px;padding:8px;cursor:pointer">📂 فتح</button>') + '</div>';
+            }).join('') +
+            '<button data-act="add" style="' + BTN + 'background:#16a34a;color:#fff">➕ إنشاء مشروع جديد</button>' +
+            '<button data-act="perm" style="' + BTN + 'background:#1d4ed8;color:#fff">👥 مشروع كل مستخدم</button>' +
+            '<button data-act="del" style="' + BTN + 'background:#dc2626;color:#fff">🗑️ حذف مشروع</button>' +
+            '<button data-act="close" style="' + BTN + 'background:#e2e8f0">إغلاق</button>');
+        o.onclick = async function (ev) {
+            var t = ev.target, d = t.dataset;
+            if (d.go) return go(d.go);
+            if (d.act === 'close') return o.remove();
+            if (d.act === 'add') return addProject(reg);
+            if (d.act === 'perm') return perms(reg);
+            if (d.act === 'del') return removeList(reg);
+            if (!d.ren) return;
+            var id = d.ren, name = (prompt('اسم المشروع:', reg.list[id].name) || '').trim();
+            if (!name || name === reg.list[id].name) return;
+            if (Object.keys(reg.list).some(function (i) { return i !== id && reg.list[i].name === name; })) return showToast('الاسم موجود بالفعل', true);
+            try {
+                await rawRef('projectRegistry/list/' + id + '/name').set(name);
+                var b = document.getElementById('hah-switch'); if (b && id === PID) b.textContent = '📁 ' + name;
+                showToast('✅ تم تعديل الاسم');
+            } catch (e) { alert('تعذّر تعديل الاسم: ' + e.message); }
+            manage();
+        };
+    }
+    function removeList(reg) {
+        var ids = Object.keys(reg.list).filter(function (i) { return i !== 'main'; });
+        var o = box('<h3 style="margin:0 0 8px">🗑️ حذف مشروع</h3>' +
+            '<p style="font-size:12px">لا يمكن حذف المشروع الأساسي (بياناتك الأصلية) ولا المشروع المفتوح الآن.</p>' +
+            ids.map(function (i) { return '<button data-del="' + esc(i) + '"' + (i === PID ? ' disabled' : '') + ' style="' + BTN + 'background:#fee2e2;opacity:' + (i === PID ? '.5' : '1') + '">' + esc(reg.list[i].name) + '</button>'; }).join('') +
+            (ids.length ? '' : '<p>لا توجد مشاريع يمكن حذفها.</p>') + '<button data-act="back" style="' + BTN + 'background:#e2e8f0">رجوع</button>');
+        o.onclick = async function (ev) {
+            if (ev.target.dataset.act === 'back') return home();
+            var id = ev.target.dataset.del;
+            if (!id || id === 'main' || id === PID || !isAdmin()) return;
+            var name = reg.list[id].name;
+            var typed = prompt('⚠️ سيتم حذف كل بيانات المشروع «' + name + '» نهائياً.\nسيتم تنزيل نسخة احتياطية أولاً.\nاكتب اسم المشروع للتأكيد:');
+            if (typed === null) return;
+            if (typed.trim() !== name) return showToast('تم الإلغاء — الاسم غير مطابق', true);
+            try {
+                var data = (await rawRef('projects/' + id + '/data').once('value')).val() || {};
+                var a = document.createElement('a');
+                a.href = URL.createObjectURL(new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), app: 'HACPMV', project: name, data: data })], { type: 'application/json' }));
+                a.download = 'project_backup_' + name.replace(/[\\\/:*?"<>|]/g, '_') + '.json';
+                document.body.appendChild(a); a.click(); a.remove();
+                if (!confirm('تأكد أن ملف النسخة الاحتياطية تم تنزيله.\nهل تريد حذف «' + name + '» الآن؟')) return;
+                var up = {};
+                up['projects/' + id] = null;
+                up['projectRegistry/list/' + id] = null;
+                Object.keys(reg.access).forEach(function (u) { if (reg.access[u][id]) up['projectRegistry/access/' + u + '/' + id] = null; });
+                await rawRef().update(up);
+                showToast('✅ تم حذف المشروع');
+            } catch (e) { alert('تعذّر حذف المشروع: ' + e.message); }
+            home();
+        };
+    }
+    function perms(reg) {
+        var users = APP_USERS.filter(function (u) { return u.role !== 'admin'; });
+        var o = box('<h3 style="margin:0 0 8px">👥 مشروع كل مستخدم</h3>' + users.map(function (u) {
+            var a = reg.access[u.id] || { main: true };
+            return '<fieldset data-u="' + esc(u.id) + '" style="border:1px solid #cbd5e1;border-radius:10px;margin:8px 0"><legend>' + esc(u.name || u.username) + '</legend>' +
+                Object.keys(reg.list).map(function (i) { return '<label style="display:inline-block;margin:4px 8px"><input type="radio" name="hah-' + esc(u.id) + '" value="' + esc(i) + '"' + (a[i] ? ' checked' : '') + '> ' + esc(reg.list[i].name) + '</label>'; }).join('') + '</fieldset>';
+        }).join('') + '<button data-act="save" style="' + BTN + 'background:#16a34a;color:#fff">💾 حفظ</button><button data-act="back" style="' + BTN + 'background:#e2e8f0">رجوع</button>');
+        o.onclick = async function (ev) {
+            var act = ev.target.dataset.act;
+            if (act === 'back') return home();
+            if (act !== 'save') return;
+            var up = {};
+            o.querySelectorAll('fieldset').forEach(function (f) {
+                var v = { none: true };     // يحفظ "لا يوجد مشروع" بدل الرجوع للافتراضي
+                f.querySelectorAll('input:checked').forEach(function (c) { v[c.value] = true; });
+                up[f.dataset.u] = v;
+            });
+            try { await rawRef('projectRegistry/access').update(up); showToast('✅ تم الحفظ'); home(); }
+            catch (e) { alert('تعذّر الحفظ: ' + e.message); }
+        };
+    }
+    async function cleanCopied() {
+        if (PID === 'main' || !isAdmin()) return;
+        try {
+            var flag = rawRef('projectRegistry/list/' + PID);
+            var info = (await flag.once('value')).val();
+            if (!info || info.cleaned) return;
+            var base = 'projects/' + PID + '/data/appSettings/';
+            var checks = ['pmOrders', 'filterGroups'];
+            for (var i = 0; i < checks.length; i++) {
+                var mine = (await rawRef(base + checks[i]).once('value')).val();
+                var main = (await rawRef('appSettings/' + checks[i]).once('value')).val();
+                if (mine != null && JSON.stringify(mine) === JSON.stringify(main)) await rawRef(base + checks[i]).remove();
+            }
+            await flag.update({ cleaned: true });
+        } catch (e) { console.warn('project cleanup:', e.message); }
+    }
+    function addSwitch() {
+        cleanCopied();
+        var old = document.getElementById('hah-switch');
+        if (!isAdmin()) { if (old) old.remove(); return; }   // التنقل بين المشاريع للمدير فقط
+        if (old) return;
+        var b = document.createElement('button'); b.id = 'hah-switch'; b.textContent = '📁 المشاريع';
+        b.style.cssText = 'position:fixed;left:10px;bottom:76px;z-index:9000;border:0;border-radius:20px;padding:8px 14px;background:#1e3a8a;color:#fff;font:inherit;font-size:12px;cursor:pointer';
+        b.onclick = function () { choose(false); };
+        document.getElementById('app-container').appendChild(b);
+        load().then(function (r) { if (r.list[PID]) b.textContent = '📁 ' + r.list[PID].name; }).catch(function () {});
+    }
+    window.HAHProjects = {
+        manage: manage,
+        userField: function (user, isNew) {
+            var btn = document.getElementById('uem-save');
+            if (!btn || !rawRef || !isAdmin()) return;
+            var d = document.createElement('div');
+            d.style.cssText = 'border-top:1px solid #f1f5f9;padding:10px 0';
+            d.innerHTML = '<div style="font-size:12px;font-weight:700;color:#374151;margin-bottom:6px">📁 المشروع المخصص للمستخدم</div>' +
+                '<select id="uem-project" disabled style="width:100%;padding:10px;border:1px solid #e2e8f0;border-radius:10px;font:inherit"><option value="">جاري التحميل…</option></select>' +
+                '<div style="font-size:11px;color:#94a3b8;margin-top:4px">المستخدم يدخل على هذا المشروع فقط. المدير يدخل كل المشاريع.</div>';
+            btn.parentNode.insertBefore(d, btn);
+            var sel = d.querySelector('select');
+            load().then(function (reg) {
+                var a = !isNew && reg.access[user.id];
+                var cur = a ? Object.keys(reg.list).filter(function (i) { return a[i]; })[0] || '' : 'main';
+                sel.innerHTML = '<option value="">— بدون مشروع (ممنوع الدخول) —</option>' +
+                    Object.keys(reg.list).map(function (i) { return '<option value="' + esc(i) + '">' + esc(reg.list[i].name) + '</option>'; }).join('');
+                sel.value = cur; sel.disabled = false;
+            }).catch(function () { sel.innerHTML = '<option value="">تعذّر تحميل المشاريع</option>'; });
+        },
+        saveUser: function (userId) {
+            var sel = document.getElementById('uem-project');
+            if (!sel || sel.disabled) return;      // لم تُحمَّل القائمة: لا نغيّر التخصيص الحالي
+            var v = { none: true };
+            if (sel.value) v[sel.value] = true;
+            rawRef('projectRegistry/access/' + userId).set(v).catch(function () { showToast('⚠️ تعذّر حفظ مشروع المستخدم', true); });
+        },
+        gate: function () {
+            if (passed) { passed = false; addSwitch(); return true; }
+            if (!rawRef) return true;
+            choose(true); return false;
+        }
+    };
+    // استكمال الدخول بعد تبديل المشروع (لمرة واحدة، خلال دقيقة، في نفس التبويب)
+    var hand = JSON.parse(sessionStorage.getItem(HAND) || 'null');
+    sessionStorage.removeItem(HAND);
+    if (hand && Date.now() - hand.at < 60000) {
+        var tries = 0, timer = setInterval(function () {
+            var u = typeof APP_USERS !== 'undefined' && typeof fbDb !== 'undefined' && fbDb && APP_USERS.filter(function (x) { return x.id === hand.user; })[0];
+            if (++tries > 60) clearInterval(timer);
+            if (!u || !u.active) return;
+            if (u.firebaseUid && firebase.auth && !firebase.auth().currentUser && tries < 33) return;
+            clearInterval(timer);
+            currentUid = u.id; currentUserRole = u.role === 'admin' ? 'admin' : 'custom';
+            currentUserPlan = u.role === 'admin' ? 'premium' : 'basic'; currentUserStatus = 'active';
+            currentUser = { id: u.id, username: u.username, name: u.name, role: u.role, sections: u.sections || {}, permissions: u.role === 'admin' ? ['all'] : ['view'] };
+            load().then(function (r) { if (allowed(r).indexOf(PID) >= 0) { passed = true; proceedToApp(); } else choose(true); }).catch(function () { choose(true); });
+        }, 300);
+    }
+})();
+</script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; }</script>
@@ -8591,6 +8871,7 @@ html[data-theme="dark"] .ems-istatus.ok  { color: #6ee7b7; }
   <!-- تبويبات لوحة المدير -->
   <div style="display:flex;gap:6px;padding:12px 14px 0;background:white;border-bottom:1px solid #e2e8f0;position:sticky;top:56px;z-index:9;overflow-x:auto">
     <button id="atab-users-btn" onclick="switchAdminTab('users')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:white;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">👥 المستخدمون</button>
+      <button type="button" onclick="window.HAHProjects && HAHProjects.manage()" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:#dbeafe;color:#1e3a8a;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">📁 المشاريع</button>
     <button id="atab-identity-btn" onclick="switchAdminTab('identity')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:#f1f5f9;color:#64748b;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">🏢 هوية الشركة</button>
     <button id="atab-fuel-btn" onclick="switchAdminTab('fuel')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:#f1f5f9;color:#64748b;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">⛽ أسعار الوقود</button>
     <button id="atab-workday-btn" onclick="switchAdminTab('workday')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:#f1f5f9;color:#64748b;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">🕖 مواعيد العمل</button>
@@ -9964,6 +10245,7 @@ function openEditUserModal(idx) {
         '</div></div>';
 
     document.body.appendChild(modal);
+    if (window.HAHProjects) window.HAHProjects.userField(user, isNew);
 
     document.getElementById('user-modal-close').onclick = function(){ modal.remove(); };
     modal.addEventListener('click', function(e){ if (e.target === modal) modal.remove(); });
@@ -10170,7 +10452,8 @@ function openEditUserModal(idx) {
                         currentUser.sites = sites;
                         currentUser.name = name;
                     }
-                    modal.remove();
+                    if (window.HAHProjects) window.HAHProjects.saveUser(savedId);
+                modal.remove();
                     renderUsersList();
                     showToast(isNew ? '✅ تم إضافة المستخدم' : '✅ تم تحديث البيانات');
                 }).catch(function() { /* رسالة الخطأ ظهرت من saveAppUsers، والنافذة تبقى مفتوحة */ });
@@ -10486,6 +10769,7 @@ function performFullBackup() {
     if (btn) { btn.disabled = true; btn.textContent = '⏳ جاري التجهيز...'; }
     fbDb.ref('/').once('value').then(function(snap) {
         var data = snap.val() || {};
+        delete data.projects; delete data.projectRegistry;   // المشاريع الأخرى لها نسخها المستقلة
         var payload = { exportedAt: new Date().toISOString(), exportedBy: (currentUser && currentUser.name) || 'admin', app: 'HACPMV', data: data };
         var jsonStr = JSON.stringify(payload, null, 2);
         var blob = new Blob([jsonStr], { type: 'application/json' });
@@ -10532,7 +10816,13 @@ function restoreFromBackupFile() {
         if (typed !== 'استعادة') { showToast('تم الإلغاء — الكلمة غير مطابقة', true); return; }
 
         if (status) { status.style.display = 'block'; status.style.background = '#fff7ed'; status.style.color = '#92400e'; status.textContent = '⏳ جاري الاستعادة...'; }
-        fbDb.ref('/').set(data).then(function() {
+        fbDb.ref('/').once('value').then(function(cur) {
+            // استبدال أقسام المشروع المفتوح فقط، بدون المساس بالمشاريع الأخرى
+            var up = {}, keep = { projects: 1, projectRegistry: 1 };
+            Object.keys(cur.val() || {}).forEach(function (k) { if (!keep[k]) up[k] = null; });
+            Object.keys(data).forEach(function (k) { if (!keep[k]) up[k] = data[k]; });
+            return fbDb.ref('/').update(up);
+        }).then(function() {
             if (status) { status.style.background = '#d1fae5'; status.style.color = '#065f46'; status.textContent = '✅ تمت الاستعادة بنجاح — سيُعاد تحميل الصفحة'; }
             showToast('✅ تمت الاستعادة بنجاح');
             setTimeout(function(){ location.reload(); }, 1800);
@@ -13304,6 +13594,7 @@ function saveLoginMode() {
 }
 
 function proceedToApp() {
+    if (window.HAHProjects && !window.HAHProjects.gate()) return;
     logLoginEvent('login');
     var loginScreen = document.getElementById('login-screen');
     var appContainer = document.getElementById('app-container');
